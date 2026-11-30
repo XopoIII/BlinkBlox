@@ -3,9 +3,10 @@
 --- and Ray. Each goes through an exported type's Write and Read and back, and each reader that can be
 --- handed what a hostile client would send refuses it by its own message.
 ---
---- Lune's constructors check less than Roblox's: its PhysicalProperties.new clamps nothing and its
---- NumberSequence.new accepts any keypoints at all, so here the reader is the only thing between a
---- bad packet and a listener, and a check taken out of it fails the spec that names it.
+--- LuneBlox's constructors check what Roblox's check since 0.12.3: PhysicalProperties.new clamps
+--- every field and NumberSequence.new refuses bad keypoints, so a bad value can no longer be built
+--- on this side. The reader is still the only thing between a bad packet and a listener, and a
+--- check taken out of it fails the spec that names it.
 local Assertions = require("./Assertions")
 local Harness = require("./Harness")
 local Isolated = require("./Isolated")
@@ -201,14 +202,28 @@ RunClosure("NumberSequence readers refuse what Roblox would throw on, and NaN", 
 	Refuses("NumberSequence negative envelope", Server.Curve, SequenceBytes({ { 0, 1, -1 }, { 1, 1, 0 } }), "envelope")
 end)
 
-RunClosure("NumberSequence refuses more than 20 keypoints on send", function()
+RunClosure("NumberSequence refuses more than 20 keypoints", function()
+	--> Roblox and LuneBlox 0.12.3 refuse 21 keypoints in the constructor, so a value to send can no
+	--> longer carry them; the writer keeps its own 2-to-20 bound for a value that did not come from
+	--> one, and the boundary it allows still round-trips.
 	local Keypoints = {}
 	for Index = 0, 20 do
 		table.insert(Keypoints, roblox.NumberSequenceKeypoint.new(Index / 20, 1, 0))
 	end
-	local Success, Failure = pcall(Server.Curve.Write, roblox.NumberSequence.new(Keypoints))
-	Check("NumberSequence send", not Success, "21 keypoints were written")
-	Check("NumberSequence send", string.find(tostring(Failure), "2 to 20", 1, true) ~= nil, `refused with "{Failure}"`)
+	local Success, Failure = pcall(roblox.NumberSequence.new, Keypoints)
+	Check("NumberSequence constructor", not Success, "21 keypoints were constructed")
+	Check(
+		"NumberSequence constructor",
+		string.find(tostring(Failure), "table is too long", 1, true) ~= nil,
+		`refused with "{Failure}"`
+	)
+
+	local Twenty = {}
+	for Index = 0, 19 do
+		table.insert(Twenty, roblox.NumberSequenceKeypoint.new(Index / 19, 1, 0))
+	end
+	local Got = Server.Curve.Read(Server.Curve.Write(roblox.NumberSequence.new(Twenty)))
+	Check("NumberSequence send", #Got.Keypoints == 20, `{#Got.Keypoints} keypoints arrived`)
 end)
 
 RunClosure("Rect and Ray round-trip", function()

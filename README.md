@@ -177,7 +177,7 @@ sh scripts/run-tests.sh    # test suite
 cd docs && npm install && npm run dev   # documentation site
 ```
 
-`CLAUDE.md` describes the architecture and the gates that CI and the git hooks run.
+`AGENTS.md` describes the architecture and the gates that CI and the git hooks run.
 
 ## License
 

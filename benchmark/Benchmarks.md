@@ -333,7 +333,7 @@ are one remote call, and that row is the same build with the gather turned off.
 [^input]: The gather removed seven remote calls a frame; what the remaining fire does is write into the
     batch, count the packet's three limits and frame the entry, where NetRay's single write does not.
 [^tiny]: What is left of BlinkBlox's fire is `Begin`, `Commit` and `Frame`. Written out beside the write
-    they measured slower both natively and interpreted, so they stay calls (`CLAUDE.md`, "Measured and
+    they measured slower both natively and interpreted, so they stay calls (`AGENTS.md`, "Measured and
     dropped"); NetRay reaches these payloads with none of them, which is the whole of its lead here.
 [^noise]: A few thousandths of a millisecond an event is this machine's own spread between runs of the
     same build: three runs moved single cells by up to a tenth, so a gap this size is a tie.
@@ -388,7 +388,7 @@ What the tables say:
   0.5 of flush against 3.2 and 0.43, with the same 95,000 bytes and 150 calls. Measured one at a
   time, validation alone added about half again to a `FireAll`'s fire time and nothing to its bytes
   or calls, and compression alone cost the rest: the `checked` row carries both. It is off by
-  default, and this is why an entropy-coded delta is deferred here rather than assumed (`CLAUDE.md`,
+  default, and this is why an entropy-coded delta is deferred here rather than assumed (`AGENTS.md`,
   "Settled decisions").
 
 

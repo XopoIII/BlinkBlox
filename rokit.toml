@@ -9,14 +9,14 @@
 
 [tools]
 rojo = "rojo-rbx/rojo@7.7.1"                # file <-> Studio sync, and sourcemaps for luau-lsp
-luneblox = "XopoIII/LuneBlox@0.12.2"        # Luau runtime: runs the compiler CLI, tests and benchmarks
+luneblox = "XopoIII/LuneBlox@0.12.3"        # Luau runtime: runs the compiler CLI, tests and benchmarks
 stylua = "JohnnyMorganz/StyLua@2.6.0"       # formatter
 selene = "Kampfkarren/selene@0.32.0"        # linter
 luau-lsp = "JohnnyMorganz/luau-lsp@1.70.1"  # editor LSP, and `luau-lsp analyze` for the type gate
 lefthook = "evilmartians/lefthook@2.2.4"    # git hooks
 darklua = "seaofvoices/darklua@0.19.0"      # bundler for release builds and the Studio plugin
 run-in-roblox = "rojo-rbx/run-in-roblox@0.3.0"
-# The two publishers, run by hand at a release (see "Releasing" in CLAUDE.md). Pinned because a release
+# The two publishers, run by hand at a release (see "Releasing" in AGENTS.md). Pinned because a release
 # is the one time they run, and an unpinned tool is then whichever version the machine happens to have.
 pesde = "pesde-pkg/pesde@0.7.6+registry.0.2.4"  # publishes the CLI as the pesde package xopoiii/blinkblox
 wally = "UpliftGames/wally@0.3.2"               # publishes the library from release/wally
