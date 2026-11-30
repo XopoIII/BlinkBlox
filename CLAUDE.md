@@ -144,7 +144,7 @@ easy to break without noticing.
   hitch Roblox delivers the backlog at once, and a refused reliable packet takes its events along.
 - Luau allows 200 locals a function. Each struct field is scoped (`src/Generator/Scope.luau`), or a
   struct of fifty CFrames fails to load.
-- Roblox runs Luau 0.740 (September 2026) with its own fast flags, and so does LuneBlox, which every
+- Roblox runs Luau 0.748 (November 2026) with its own fast flags, and so does LuneBlox, which every
   figure here is measured on. Until client 0.744 the flags included `DebugCodegenOptSize`, which
   skips block linearisation in native code; Roblox has turned it off, and LuneBlox 0.11.2 follows.
   Native rows taken on LuneBlox 0.11.1 or earlier carry it: on the M1, two builds differing only in
