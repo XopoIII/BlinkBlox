@@ -11209,7 +11209,10 @@ end)
 --> Only a new entry needs the check. An entry that exists has not been through PlayerRemoving yet,
 --> and one written in its narrow window is dropped by StepReplication; asking the DataModel on every
 --> send cost a reflected call per player per event, which is most of what a FireAll cost.
-local function SavePlayerBuffer(Player: Player)
+-->
+--> `WarnIfGone` is passed by a send the game made. A reply or a refusal passes nothing: a player
+--> leaving while an invocation is in flight is normal, and not a mistake the game made.
+local function SavePlayerBuffer(Player: Player, WarnIfGone: boolean?)
     --> Written into the entry the player already has, rather than a new one each time: this runs on
     --> every reliable send to a player, and the entry also carries its shrink count.
     local Entry = PlayersMap[Player]
@@ -11226,6 +11229,8 @@ local function SavePlayerBuffer(Player: Player)
                 Diverged[Player] = true
                 AnyDiverged = true
             end
+        elseif WarnIfGone then
+            warn(`[BlinkBlox]: Cannot fire {Player.Name}, they have already left the server.`)
         end
         return
     end
@@ -11270,7 +11275,8 @@ local function AppendRange(
     Size: number,
     Instances: {Instance},
     First: number,
-    CatchUp: number?
+    CatchUp: number?,
+    WarnIfGone: boolean?
 )
     local Entry = PlayersMap[Player]
     local UpTo = CatchUp or SharedCursor
@@ -11279,7 +11285,7 @@ local function AppendRange(
         local Position = Allocate(Size)
         buffer.copy(SendBuffer, Position, Buffer, Offset, Size)
         table.move(Instances, First, #Instances, #SendInstances + 1, SendInstances)
-        SavePlayerBuffer(Player)
+        SavePlayerBuffer(Player, WarnIfGone)
         return
     end
 
@@ -11311,7 +11317,7 @@ end
 
 --> The generated FireList and FireExcept append the whole of what they wrote in the scratch buffer.
 local function AppendPlayer(Player: Player, Buffer: buffer, Size: number, Instances: {Instance})
-    AppendRange(Player, Buffer, 0, Size, Instances, 1)
+    AppendRange(Player, Buffer, 0, Size, Instances, 1, nil, true)
 end
 
 --> Appends the FireAll just committed -- `Size` bytes from `Before`, Instances from
@@ -17268,7 +17274,7 @@ Returns.SendOccupiedCell = {
 			buffer.writei16(SendBuffer, BLOCK_START + 3, Vector.Y)
 			buffer.writei16(SendBuffer, BLOCK_START + 5, Vector.Z)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: Vector3): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -17637,7 +17643,7 @@ Returns.ServerPollEvent = {
 			buffer.writef64(SendBuffer, BLOCK_START + 7, Value.AnotherNested.Value)
 			buffer.writeu8(SendBuffer, BLOCK_START + 1, BITFIELD_1_0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: { Field: number?, Float16Field: number?, Enum: ("A" | "B" | "C" | "D"), Nested: { Guh: number, Array: { number }, OptionalArray: { number }? }, Map: {[string]: number}, Data: number, Struct: { Data: number, Array: { number }, Optional: { string }?, Nested: { Value: string } }, AnotherNested: { Value: number } }): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -17932,7 +17938,7 @@ Returns.ServerEmptyPollEvent = {
 			-- EVENT_ServerEmptyPollEvent (8)
 			buffer.writeu8(SendBuffer, BLOCK_START + 0, 8)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: nil): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -18081,7 +18087,7 @@ Returns.EmptyEvent = {
 			-- EVENT_EmptyEvent (10)
 			buffer.writeu8(SendBuffer, BLOCK_START + 0, 10)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: nil): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -18261,7 +18267,7 @@ Returns.Flags8 = {
 			if Value.F8 == true then SET_BITS += 0x80 end
 			buffer.writeu8(SendBuffer, BLOCK_START + 1, SET_BITS)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: {F1: boolean,F2: boolean,F3: boolean,F4: boolean,F5: boolean,F6: boolean,F7: boolean,F8: boolean,}): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -18346,7 +18352,7 @@ Returns.Flags16 = {
 			if Value.F16 == true then SET_BITS += 0x8000 end
 			buffer.writeu16(SendBuffer, BLOCK_START + 1, SET_BITS)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: {F1: boolean,F2: boolean,F3: boolean,F4: boolean,F5: boolean,F6: boolean,F7: boolean,F8: boolean,F9: boolean,F10: boolean,F11: boolean,F12: boolean,F13: boolean,F14: boolean,F15: boolean,F16: boolean,}): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -18455,7 +18461,7 @@ Returns.Flags32 = {
 			if Value.F32 == true then SET_BITS += 0x80000000 end
 			buffer.writeu32(SendBuffer, BLOCK_START + 1, SET_BITS)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: {F1: boolean,F2: boolean,F3: boolean,F4: boolean,F5: boolean,F6: boolean,F7: boolean,F8: boolean,F9: boolean,F10: boolean,F11: boolean,F12: boolean,F13: boolean,F14: boolean,F15: boolean,F16: boolean,F17: boolean,F18: boolean,F19: boolean,F20: boolean,F21: boolean,F22: boolean,F23: boolean,F24: boolean,F25: boolean,F26: boolean,F27: boolean,F28: boolean,F29: boolean,F30: boolean,F31: boolean,F32: boolean,}): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -18583,7 +18589,7 @@ Returns.Flags33 = {
 			if Value.F33 == true then SET_BITS += 0x1 end
 			buffer.writeu8(SendBuffer, BLOCK_START + 5, SET_BITS)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: {F1: boolean,F2: boolean,F3: boolean,F4: boolean,F5: boolean,F6: boolean,F7: boolean,F8: boolean,F9: boolean,F10: boolean,F11: boolean,F12: boolean,F13: boolean,F14: boolean,F15: boolean,F16: boolean,F17: boolean,F18: boolean,F19: boolean,F20: boolean,F21: boolean,F22: boolean,F23: boolean,F24: boolean,F25: boolean,F26: boolean,F27: boolean,F28: boolean,F29: boolean,F30: boolean,F31: boolean,F32: boolean,F33: boolean,}): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -18709,7 +18715,7 @@ Returns.DynamicMap = {
 			if not (Elements_1 <= 65535) then error(`Expected "Elements_1" to be smaller than or equal to 65535, got {Elements_1} instead.`) end
 			buffer.writeu16(SendBuffer, BLOCK_START + 1, Elements_1)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: {[number]: { Static: number, Dynamic: buffer }}): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -18828,7 +18834,7 @@ Returns.DynamicArray = {
 			end
 			-- END ARRAY
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: { { Static: number, Dynamic: buffer } }): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -18972,7 +18978,7 @@ Returns.PlayerEvent = {
 			end
 			buffer.writeu8(SendBuffer, BLOCK_START + 1, BITFIELD_1_0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: { Type: "Join", Name: string, UserId: number } | { Type: "Chat", UserId: number, Message: string } | { Type: "Leave", UserId: number }): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -19159,7 +19165,7 @@ Returns.Generic = {
 			buffer.writeu8(SendBuffer, BLOCK_START + 3, Value.Nested.Value)
 			buffer.writeu8(SendBuffer, BLOCK_START + 2, BITFIELD_1_0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: { Data: number, Array: { number }, Optional: number?, Nested: { Value: number } }): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -19340,7 +19346,7 @@ Returns.GenericArray = {
 			end
 			buffer.writeu8(SendBuffer, BLOCK_START + 1, BITFIELD_1_0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: { { Data: number, Array: { number }, Optional: number?, Nested: { Value: number } } }?): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -19475,7 +19481,7 @@ Returns.Unknown = {
 			Rollback(Cursor, Instances)
 			error(Failure, 0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: any): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -19554,7 +19560,7 @@ Returns.MapEvent = {
 			if not (Elements_1 <= 65535) then error(`Expected "Elements_1" to be smaller than or equal to 65535, got {Elements_1} instead.`) end
 			buffer.writeu16(SendBuffer, BLOCK_START + 1, Elements_1)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: {[string]: number}): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -19656,7 +19662,7 @@ Returns.MapStructEvent = {
 				buffer.writeu16(SendBuffer, BLOCK_START + 1, Elements_1)
 			end
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: { Map: {[string]: number} }): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -19774,7 +19780,7 @@ Returns.MapComplexEvent = {
 			if not (Elements_1 <= 65535) then error(`Expected "Elements_1" to be smaller than or equal to 65535, got {Elements_1} instead.`) end
 			buffer.writeu16(SendBuffer, BLOCK_START + 1, Elements_1)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: {[string]: { number }}): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -19911,7 +19917,7 @@ Returns.MapReferenceEvent = {
 			end
 			buffer.writeu8(SendBuffer, BLOCK_START + 1, BITFIELD_1_0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: {[("A" | "B" | "C" | "D")]: ("A" | "B" | "C" | "D")}?): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -20099,7 +20105,7 @@ Returns.ManyReliableSync = {
 			end
 			buffer.writeu8(SendBuffer, BLOCK_START + 1, Value)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: number): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -20164,7 +20170,7 @@ Returns.ManyReliableAsync = {
 			end
 			buffer.writeu8(SendBuffer, BLOCK_START + 1, Value)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: number): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -20313,7 +20319,7 @@ Returns.ReliableServer = {
 			end
 			buffer.writeu8(SendBuffer, BLOCK_START + 1, Value)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: number): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -20378,7 +20384,7 @@ Returns.ReliableServerAsync = {
 			end
 			buffer.writeu8(SendBuffer, BLOCK_START + 1, Value)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: number): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -20574,7 +20580,7 @@ Returns.InstanceAny = {
 			Rollback(Cursor, Instances)
 			error(Failure, 0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: Instance): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -20634,7 +20640,7 @@ Returns.InstanceOfType = {
 			Rollback(Cursor, Instances)
 			error(Failure, 0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: Sound): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -20695,7 +20701,7 @@ Returns.InstanceOptional = {
 			Rollback(Cursor, Instances)
 			error(Failure, 0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: Instance?): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -20756,7 +20762,7 @@ Returns.InstanceOfClassWithDigit = {
 			Rollback(Cursor, Instances)
 			error(Failure, 0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: Motor6D): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -20930,7 +20936,7 @@ Returns.Reference = {
 			end
 			buffer.writeu8(SendBuffer, BLOCK_START + 1, BITFIELD_1_0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: { Field: number?, Float16Field: number?, Enum: ("A" | "B" | "C" | "D"), Nested: { Guh: number, Array: { number }, OptionalArray: { number }? } }?): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -21223,7 +21229,7 @@ Returns.ReferenceArray = {
 			end
 			-- END ARRAY
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: { { Field: number?, Float16Field: number?, Enum: ("A" | "B" | "C" | "D"), Nested: { Guh: number, Array: { number }, OptionalArray: { number }? } } }): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -21516,7 +21522,7 @@ Returns.ReferenceOptional = {
 			end
 			buffer.writeu8(SendBuffer, BLOCK_START + 1, BITFIELD_1_0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: { Field: number?, Float16Field: number?, Enum: ("A" | "B" | "C" | "D"), Nested: { Guh: number, Array: { number }, OptionalArray: { number }? } }?): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -21720,7 +21726,7 @@ Returns.Tuple = {
 			Rollback(Cursor, Instances)
 			error(Failure, 0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value1: number, Value2: ("A" | "B" | "C" | "D"), Value3: number?, Value4: Instance, Value5: Instance?, Value6: { number }): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -21918,7 +21924,7 @@ Returns.AnotherScope = {
 				end
 				buffer.writeu8(SendBuffer, BLOCK_START + 1, Value)
 			end
-			SavePlayerBuffer(Player)
+			SavePlayerBuffer(Player, true)
 		end,
 		FireAll = function(Value: number): ()
 			if PendingShared >= 0 then RollbackShared() end
@@ -21984,7 +21990,7 @@ Returns.AnotherScope = {
 					end
 					buffer.writeu8(SendBuffer, BLOCK_START + 1, Value)
 				end
-				SavePlayerBuffer(Player)
+				SavePlayerBuffer(Player, true)
 			end,
 			FireAll = function(Value: number): ()
 				if PendingShared >= 0 then RollbackShared() end
@@ -22052,7 +22058,7 @@ Returns.ExampleScope = {
 				end
 				buffer.writeu8(SendBuffer, BLOCK_START + 1, Value)
 			end
-			SavePlayerBuffer(Player)
+			SavePlayerBuffer(Player, true)
 		end,
 		FireAll = function(Value: number): ()
 			if PendingShared >= 0 then RollbackShared() end
@@ -22170,7 +22176,7 @@ Returns.Issue33 = {
 				end
 				buffer.writeu8(SendBuffer, BLOCK_START + 3, BITFIELD_1_0)
 			end
-			SavePlayerBuffer(Player)
+			SavePlayerBuffer(Player, true)
 		end,
 		FireAll = function(Value1: {[("One" | "Two")]: number}, Value2: { Tag: "Variant", field: ("One" | "Two") }, Value3: { field: ("One" | "Two") }): ()
 			if PendingShared >= 0 then RollbackShared() end
@@ -22343,7 +22349,7 @@ Returns.NamedTuple = {
 			end
 			buffer.writeu8(SendBuffer, BLOCK_START + 9, BITFIELD_1_0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(chefId: number, dish: string, portions: number?): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -22485,7 +22491,7 @@ Returns.PartiallyNamedTuple = {
 			end
 			buffer.writeu16(SendBuffer, BLOCK_START + 2, Value3)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value1: number, named: string, Value3: number): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -22879,7 +22885,7 @@ Returns.QueuedHoles = {
 			end
 			buffer.writeu8(SendBuffer, BLOCK_START + 2, BITFIELD_1_0)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value1: number, Value2: number?, Value3: number?, Value4: number, Value5: number?): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -23748,7 +23754,7 @@ Returns.NamedLength = {
 			end
 			buffer.writeu16(SendBuffer, BLOCK_START + 1, Value2)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(s: string, Length: number): ()
 		if PendingShared >= 0 then RollbackShared() end
@@ -23835,7 +23841,7 @@ Returns.LengthFirst = {
 			Allocate(Length)
 			buffer.writestring(SendBuffer, SendOffset, Value2, Length)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Length: number, s: string): ()
 		if PendingShared >= 0 then RollbackShared() end
