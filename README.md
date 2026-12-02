@@ -55,8 +55,9 @@ Net.Damage.Fire({ Target = Humanoid, Amount = 25 })
   packet is still read, at no cost to decoding when everything arrives.
 - **Mistakes other libraries leave silent are named.** A second copy of the module in an Actor errors
   at require, a send made with `:` instead of `.` says so, a function's listener replaced by a second
-  `.On` warns, a client left waiting for a server that never started says why, and a file of events
-  imported twice warns at compile time. The client's queues are capped as the server's are.
+  `.On` warns, a reliable send to a player who has already left says so, a client left waiting for a
+  server that never started says why, and a file of events imported twice warns at compile time. The
+  client's queues are capped as the server's are.
 - **Mismatched builds refuse each other.** A client and a server built from different schemas stop
   at startup instead of decoding one event as another.
 - **The Roblox types games send.** `Vector2`, `UDim`, `UDim2`, `NumberRange`, `ColorSequence`,
