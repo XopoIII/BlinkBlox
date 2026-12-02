@@ -103,7 +103,7 @@ local function ServerFire(
 		Fire:Line("LoadPlayer(Player)")
 		Writer.Player(Fire)
 		Traffic.Sent(Fire, Counters, "SendCursor - Cursor", false)
-		Fire:Line("SavePlayerBuffer(Player)")
+		Fire:Line("SavePlayerBuffer(Player, true)")
 	else
 		Send.One(Fire, Outgoing)
 	end

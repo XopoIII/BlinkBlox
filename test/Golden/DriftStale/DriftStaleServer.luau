@@ -1121,7 +1121,10 @@ end)
 --> Only a new entry needs the check. An entry that exists has not been through PlayerRemoving yet,
 --> and one written in its narrow window is dropped by StepReplication; asking the DataModel on every
 --> send cost a reflected call per player per event, which is most of what a FireAll cost.
-local function SavePlayerBuffer(Player: Player)
+-->
+--> `WarnIfGone` is passed by a send the game made. A reply or a refusal passes nothing: a player
+--> leaving while an invocation is in flight is normal, and not a mistake the game made.
+local function SavePlayerBuffer(Player: Player, WarnIfGone: boolean?)
     --> Written into the entry the player already has, rather than a new one each time: this runs on
     --> every reliable send to a player, and the entry also carries its shrink count.
     local Entry = PlayersMap[Player]
@@ -1138,6 +1141,8 @@ local function SavePlayerBuffer(Player: Player)
                 Diverged[Player] = true
                 AnyDiverged = true
             end
+        elseif WarnIfGone then
+            warn(`[BlinkBlox]: Cannot fire {Player.Name}, they have already left the server.`)
         end
         return
     end
@@ -1182,7 +1187,8 @@ local function AppendRange(
     Size: number,
     Instances: {Instance},
     First: number,
-    CatchUp: number?
+    CatchUp: number?,
+    WarnIfGone: boolean?
 )
     local Entry = PlayersMap[Player]
     local UpTo = CatchUp or SharedCursor
@@ -1191,7 +1197,7 @@ local function AppendRange(
         local Position = Allocate(Size)
         buffer.copy(SendBuffer, Position, Buffer, Offset, Size)
         table.move(Instances, First, #Instances, #SendInstances + 1, SendInstances)
-        SavePlayerBuffer(Player)
+        SavePlayerBuffer(Player, WarnIfGone)
         return
     end
 
@@ -1223,7 +1229,7 @@ end
 
 --> The generated FireList and FireExcept append the whole of what they wrote in the scratch buffer.
 local function AppendPlayer(Player: Player, Buffer: buffer, Size: number, Instances: {Instance})
-    AppendRange(Player, Buffer, 0, Size, Instances, 1)
+    AppendRange(Player, Buffer, 0, Size, Instances, 1, nil, true)
 end
 
 --> Appends the FireAll just committed -- `Size` bytes from `Before`, Instances from
@@ -1486,7 +1492,7 @@ Returns.Alpha = {
 			-- Value: Alpha
 			buffer.writeu8(SendBuffer, BLOCK_START + 1, Value)
 		end
-		SavePlayerBuffer(Player)
+		SavePlayerBuffer(Player, true)
 	end,
 	FireAll = function(Value: number): ()
 		if PendingShared >= 0 then RollbackShared() end

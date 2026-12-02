@@ -58,6 +58,21 @@ RunClosure("A frame of broadcasts goes out as one FireAllClients", function()
 	assert(#Pair.Delivered == 1 and #Pair.Replies == 0, "the broadcasts did not go out as one FireAllClients")
 end)
 
+RunClosure("A player present before the module loads receives every send", function()
+	--> Upstream issue #92. A players map fed only by PlayerAdded leaves a player who was already in
+	--> the game when the module loaded without an entry: fire and fire_list errored, and fire_all
+	--> skipped them. Isolated.Build requires the server while Shared.Player is already in
+	--> Players:GetPlayers(), which is exactly that state.
+	local Received = Frame(function(Server)
+		Server.Note.Fire(Shared.Player, 1)
+		Server.Note.FireList({ Shared.Player }, 2)
+		Server.Note.FireAll(3)
+		Server.Note.FireExcept({}, 4)
+	end)
+
+	Expect("received", Received, { 1, 2, 3, 4 })
+end)
+
 RunClosure("A player's own events keep their order against the broadcasts around them", function()
 	local Received = Frame(function(Server)
 		Server.Note.Fire(Shared.Player, 1)

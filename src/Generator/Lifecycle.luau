@@ -156,7 +156,10 @@ function Lifecycle.Sources(Context: string, Options: Parser.Options): { string }
 	local Guarded = { Rest[1] }
 	for Index = 2, #Rest do
 		local Before = Rest[Index - 1]
-		local Guard = if string.find(Before, "local function SavePlayerBuffer%(Player: Player%)\n$")
+		local Guard = if string.find(
+				Before,
+				"local function SavePlayerBuffer%(Player: Player, WarnIfGone: boolean%?%)\n$"
+			)
 			then Start.Guard.SavePlayerBuffer
 			else Start.Guard.InvokePlayer
 		table.insert(Guarded, if Deferred then Guard .. Rest[Index] else Rest[Index])

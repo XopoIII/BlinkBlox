@@ -40,9 +40,11 @@ RunClosure("Firing at a player who left does not resurrect their buffer", functi
 	--> The player leaves.
 	Shared.SetPlayerInGame(false)
 	ServerEnvironment.Services.Players.PlayerRemoving:Fire(Shared.Player)
+	Shared.DrainWarnings()
 
-	--> This is the write a resumed listener performs. It must be dropped, not stored.
+	--> These are the writes a resumed listener performs. They must be dropped, not stored.
 	Server.ReliableServer.Fire(Shared.Player, 1)
+	Server.ReliableServer.FireList({ Shared.Player }, 2)
 
 	--> Long enough for several Heartbeats, so a resurrected entry would replicate at least once.
 	task.wait(0.5)
@@ -50,10 +52,20 @@ RunClosure("Firing at a player who left does not resurrect their buffer", functi
 	Disconnect()
 	Shared.SetPlayerInGame(true)
 
+	local Warned = 0
+	for _, Warning in Shared.DrainWarnings() do
+		if string.find(Warning, "already left the server", 1, true) then
+			Warned += 1
+		end
+	end
 	if Received ~= 0 then
 		ErrorPrint(
 			`Failed "Firing at a player who left": the client received {Received} event(s) after the player left.`
 		)
+	end
+
+	if Warned ~= 2 then
+		ErrorPrint(`Failed "Firing at a player who left": {Warned} warning(s), expected 2.`)
 	end
 
 	--> And the map must be usable again for a player who is present.
