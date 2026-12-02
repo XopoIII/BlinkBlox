@@ -171,6 +171,7 @@ report.
 | `There was an exception while processing "F".` | both | Raised by a `Coroutine` `Invoke` whose call failed. |
 | `32 calls are already awaiting a response, this call has been dropped.` | both | Raised by the 33rd outstanding `Invoke`. |
 | `Cannot invoke X, they are no longer in the game.` | server | Raised by `Invoke` on a player who has left. |
+| `Cannot fire X, they have already left the server.` | server | A reliable `Fire`, `FireList` or `FireExcept` targeted a player who had left; the send was dropped. |
 | `This client was built from a different schema than the server (client ..., server ...).` | client | Raised on require; see [Wire compatibility](/BlinkBlox/reference/wire-compatibility/). |
 | `The server did not publish a schema signature. ...` | client | Raised on require: the server is a build from before signatures, or not BlinkBlox. |
 | `The reliable remote is not a RemoteEvent.` / `The unreliable remote is not an UnreliableRemoteEvent.` | both | Something else holds the remote's name in `ReplicatedStorage`. |
