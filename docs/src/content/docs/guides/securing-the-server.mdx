@@ -318,3 +318,28 @@ declared ranges, at no more than the declared rate. It cannot know whether it is
   With `WriteValidations` off (the default) the server checks lengths on send but not types or
   ranges, so a bug in server code can still send a client a value outside its range -- which the
   client then refuses.
+
+## What the field has learned
+
+The Roblox developer forum has spent years on anti-cheat, and the consensus is worth stating because
+it draws the same boundary this page draws. It is not a list of checks to add; it is the reason the
+checks that matter live on the server.
+
+- **Client detection is a filter, not a boundary.** It catches the generic script and not the targeted
+  attacker. Every client check is patched eventually, and the cost of being wrong is a false positive
+  on an honest player. Use it as telemetry, not as the wall.
+- **Assets are always stealable.** Everything replicated can be read, decompiled and saved.
+  `ServerStorage` protects logic, not models.
+- **`Instance(Class)` checks the class, not ownership.** A client can name any instance it can see,
+  including another player's character.
+- **`unknown` is not validated.** It travels through Roblox's own serialisation and can be any type the
+  remote carries. Avoid it in anything a client sends.
+- **Timing is a claim.** A lag switch looks exactly like a network fault, and the inbound burst exists
+  to let an honest hitch through. Judge time by when the server received something; a
+  [stamp](/BlinkBlox/language/stamps/) is bounded, not verified.
+- **No automatic kick is the right default.** A false positive under server lag ejects a legitimate
+  player. Whether to strike or ban is the game's decision, on evidence it trusts.
+- **Server authority is the answer.** Validate every remote, accept primitives, rate-limit, and
+  simulate movement, hits and purchases on the server. [Server-authoritative
+  movement](/BlinkBlox/guides/server-authoritative-movement/) is that pattern for the most common
+  cheat class: fly, speed, teleport and noclip.

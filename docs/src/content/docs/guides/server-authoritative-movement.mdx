@@ -1,0 +1,352 @@
+---
+title: Server-authoritative movement
+description: The client sends intent, the server owns the transform -- an input event, server-side simulation, a streamed state and prediction that never writes a client value.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Every movement cheat is the same sentence: the client says where it is, and the server believes
+it. Fly, speed, teleport and noclip are all a `CFrame`, a `Position` or a `Velocity` that arrived from
+a client and was written into the world. BlinkBlox can prove that value is **well-formed** -- the
+declared type, inside the declared range, at no more than the declared rate. It cannot prove that the
+value is **possible**.
+
+The shape that makes it possible is older than any library: the client sends what it wants to do, the
+server decides what happened, and the client is told. This guide builds that shape from primitives
+BlinkBlox already has. It is not a movement system; it is the boundary around one.
+
+## The shape
+
+| Direction | What travels | BlinkBlox primitive |
+|---|---|---|
+| Client to server | What the player wants to do this frame: a direction, a jump, an aim. | [`OrderedUnreliable`](/BlinkBlox/language/events/#type) with a [`Stamp`](/BlinkBlox/language/stamps/). |
+| Server | Validates the intent, simulates the body, resolves collisions. | Ordinary Luau on the server. |
+| Server to client | The state the server decided on, at a fixed rate. | A [`Stream`](/BlinkBlox/language/streams/), one state per player. |
+| Client | Applies the same input locally, then reconciles with the server's state. | [`Predict`](/BlinkBlox/language/options/#predict) and `On`. |
+
+The important part is what does **not** travel: the client never sends a `CFrame`, a `Position` or a
+`Velocity` that the server accepts as final. It sends an input, and the server decides what that input
+does to the body.
+
+## The schema
+
+```blink title="Movement.blink"
+option Predict = true
+
+-- What the client wants to do this frame. A newer input replaces an older one, and the stamp
+-- bounds how far back the server may place it.
+event MoveInput {
+    From: Client,
+    Type: OrderedUnreliable,
+    Call: SingleSync,
+    Rate: 60,
+    Stamp: 250,
+    Data: (Move: vector<f24>, Jump: boolean, Yaw: f32(-180..180))
+}
+
+struct Motion {
+    Position: vector<f24>,
+    Velocity: vector<f24>,
+    Grounded: boolean
+}
+
+-- What the server decided. Each player has a state of their own.
+event Moved {
+    From: Server,
+    Type: OrderedUnreliable,
+    Call: SingleSync,
+    Stream: { Rate: 20, Fast: 30, Keepalive: 1, Epsilon: 0.01, Per: Player },
+    Data: Motion
+}
+```
+
+A few choices are deliberate:
+
+- **`OrderedUnreliable` for input.** Input is a current state, not a log: a packet that arrives after a
+  newer one is discarded rather than applied late. A lost input is replaced by the next one.
+- **`Rate: 60` and `Stamp: 250`.** The rate bounds how much input one player can send. The stamp gives
+  the server a `SentAt` no older than 250 ms, for the cases where the moment the player acted matters
+  -- a hit, not a movement step.
+- **`Per: Player` on the stream.** Movement is per body, so each player hears their own state. A global
+  stream would send every player's position to every client.
+- **`Epsilon: 0.01`.** A state that moved less than `0.01` on every axis counts as unchanged and is
+  skipped, which is what keeps a still player from costing a packet every step.
+- **`option Predict = true`.** It adds a local `Predict` entry point to the events this side listens
+  to. The client uses it to hand a predicted state to its own listeners without touching a remote.
+
+<Aside>
+A stream is already stamped with the server's clock. Do not add a `Stamp` to `Moved`: the listener
+receives `ServerTime` after the state, and the client puts it back on its own clock. Adding a stamp
+would carry the same moment twice.
+</Aside>
+
+## Server: validate the intent, own the state
+
+The server keeps the body. The client's input is one of the forces that may change it, beside gravity
+and collisions, and never the change itself.
+
+```luau title="Movement.server.luau"
+local SPEED, JUMP, GRAVITY = 16, 50, 196.2
+local MAX_STEP = 1 / 15 -- a hitch is one step, not a teleport
+
+type Body = {
+    Position: Vector3,
+    Velocity: Vector3,
+    Grounded: boolean,
+    At: number,
+}
+
+local Bodies: { [Player]: Body } = {}
+
+local function Step(Player: Player, Body: Body, Delta: number, Direction: Vector3, Jump: boolean)
+    -- The input is a direction, not a distance: clamp it before it is used.
+    local Wanted = if Direction.Magnitude > 1 then Direction.Unit else Direction
+
+    Body.Velocity = Vector3.new(Wanted.X * SPEED, Body.Velocity.Y, Wanted.Z * SPEED)
+    if Jump and Body.Grounded then
+        Body.Velocity = Vector3.new(Body.Velocity.X, JUMP, Body.Velocity.Z)
+        Body.Grounded = false
+    end
+    Body.Velocity += Vector3.new(0, -GRAVITY * Delta, 0)
+
+    -- Resolve the move against the world here -- raycasts, shapecasts, whatever the game uses.
+    -- The client's word for where a wall is does not enter this function.
+    Body.Position += Body.Velocity * Delta
+    Body.Grounded = Body.Position.Y <= 0
+    if Body.Grounded then
+        Body.Position = Vector3.new(Body.Position.X, 0, Body.Position.Z)
+        Body.Velocity = Vector3.new(Body.Velocity.X, 0, Body.Velocity.Z)
+    end
+
+    Net.Moved.Set(Player, Body)
+end
+
+Net.MoveInput.On(function(Player: Player, Move: Vector3, Jump: boolean, Yaw: number, SentAt: number)
+    local Body = Bodies[Player]
+    if not Body then
+        return
+    end
+
+    -- Movement is judged on the server's clock. SentAt is a claim for hit validation, not a
+    -- licence to move the body by the time the client says it took.
+    local Now = Workspace:GetServerTimeNow()
+    local Delta = math.clamp(Now - Body.At, 0, MAX_STEP)
+    Body.At = Now
+
+    Step(Player, Body, Delta, Move, Jump)
+end)
+
+Players.PlayerAdded:Connect(function(Player)
+    Player.CharacterAdded:Connect(function(Character)
+        local Root = Character:WaitForChild("HumanoidRootPart") :: BasePart
+        Bodies[Player] = {
+            Position = Root.Position,
+            Velocity = Vector3.zero,
+            Grounded = true,
+            At = Workspace:GetServerTimeNow(),
+        }
+    end)
+end)
+
+Players.PlayerRemoving:Connect(function(Player)
+    Bodies[Player] = nil
+end)
+```
+
+What this refuses, before any game logic runs:
+
+- **A teleport is just a direction.** `Move` is clamped to one unit, so a client that sends
+  `(500, 0, 0)` moves at `SPEED`, not five hundred studs.
+- **A speed hack is a rate problem.** `Rate: 60` bounds how many inputs arrive; `MAX_STEP` bounds how
+  much one of them can advance the simulation. A client that fires faster gets refused, and a client
+  that fires slower does not move faster.
+- **A noclip is a collision problem.** The server resolves the move against its own world. The client's
+  copy of the map is not consulted.
+- **A fly is a gravity problem.** The vertical velocity is the server's, changed only by `Jump` while
+  `Grounded` is true.
+
+The client still chooses its direction and its jump. That is the intent it is allowed to send. It does
+not choose the result.
+
+## Client: predict the same step, reconcile with the server
+
+The client runs the same rules against its own copy of the body so the game feels immediate, then
+accepts the server's state when it arrives. Prediction is presentation; the server's state is the
+truth.
+
+```luau title="Movement.client.luau"
+local SPEED, JUMP, GRAVITY = 16, 50, 196.2
+
+local Body = {
+    Position = Vector3.zero,
+    Velocity = Vector3.zero,
+    Grounded = true,
+}
+
+local function Step(Delta: number, Direction: Vector3, Jump: boolean)
+    local Wanted = if Direction.Magnitude > 1 then Direction.Unit else Direction
+    Body.Velocity = Vector3.new(Wanted.X * SPEED, Body.Velocity.Y, Wanted.Z * SPEED)
+    if Jump and Body.Grounded then
+        Body.Velocity = Vector3.new(Body.Velocity.X, JUMP, Body.Velocity.Z)
+        Body.Grounded = false
+    end
+    Body.Velocity += Vector3.new(0, -GRAVITY * Delta, 0)
+    Body.Position += Body.Velocity * Delta
+    Body.Grounded = Body.Position.Y <= 0
+    if Body.Grounded then
+        Body.Position = Vector3.new(Body.Position.X, 0, Body.Position.Z)
+        Body.Velocity = Vector3.new(Body.Velocity.X, 0, Body.Velocity.Z)
+    end
+end
+
+RunService.RenderStepped:Connect(function(Delta)
+    local Direction = readMoveVector()
+    local Jump = UserInputService:IsKeyDown(Enum.KeyCode.Space)
+
+    Net.MoveInput.Fire(Direction, Jump, cameraYaw())
+
+    -- The same step locally, then the same listeners, without a remote.
+    Step(Delta, Direction, Jump)
+    Net.Moved.Predict(Body, Workspace:GetServerTimeNow())
+end)
+
+Net.Moved.On(function(ServerState: Net.Motion?, ServerTime: number)
+    if ServerState then
+        Body = ServerState
+    end
+end)
+```
+
+`Predict` delivers to this client's own listeners exactly as an arriving event would. It sends
+nothing, and it does not pass through a rate limit, because nothing arrived from a client. That makes
+it the right way to tell the rest of the client -- a camera, a health bar, another system -- about the
+state the client has already predicted.
+
+<Aside type="caution">
+`Predict` is off by default because it is an entry point into your listeners that does not exist on
+the wire. This guide enables it for the client's own state. Leave it off in builds where a local
+caller should not be able to drive those listeners.
+</Aside>
+
+The reconciliation above snaps to the server's state. A game that wants a softer correction keeps a
+short history of predicted states and blends toward the server's, or replays the inputs it has not
+heard back yet. Either way the rule is the same: the server's state is the one that wins.
+
+## Hit validation: rewind to what the player saw
+
+A hit is the one place where the client's timing matters, and where `SentAt` earns its place. The
+client says what it hit and when it swung; the server rewinds its own history to that moment and
+judges the hit there.
+
+```blink
+event Swing {
+    From: Client,
+    Type: Reliable,
+    Call: SingleSync,
+    Rate: 2,
+    Stamp: 250,
+    Data: Instance(Player)
+}
+```
+
+```luau title="Combat.server.luau"
+local REACH = 8
+
+Net.Swing.On(function(Player: Player, Target: Player, SentAt: number)
+    local Attacker = Bodies[Player]
+    if not Attacker or Target == Player then
+        return
+    end
+
+    -- Where the target was when the attacker says they swung, from the server's own history.
+    local TargetAt = History.At(Target, SentAt)
+    if not TargetAt then
+        return
+    end
+
+    if (TargetAt.Position - Attacker.Position).Magnitude > REACH then
+        return
+    end
+
+    -- Also check line of sight, cooldowns and whatever else the game requires.
+    Net.Damaged.Fire(Target, DAMAGE)
+end)
+```
+
+Fill `History` from the server's own simulation -- the positions `Step` produced, not anything a
+client reported -- and keep it at least as long as the stamp's window, so the oldest moment a client
+may claim is still recorded.
+
+`SentAt` is a claim, like every value a client sends: it is clamped to the window, not verified. A
+client that lies about when it swung gets the edge of the window, and a lag switch looks the same as
+a late packet. What the server controls is the rest: its own record of where the target was, the reach
+it allows, and whether the attacker could see the target at all. Never judge a hit against a
+`HitPart` or a `CFrame` the client names.
+
+## Purchases: intent, not a receipt
+
+The same boundary applies to anything with a price. The client asks to buy; the server decides whether
+the player can, and grants only on its own confirmation.
+
+```blink
+function BuyItem {
+    Yield: Coroutine,
+    Rate: 1,
+    Burst: 3,
+    Concurrency: 1,
+    Data: u16(1..500),
+    Return: boolean
+}
+```
+
+```luau title="Shop.server.luau"
+Net.BuyItem.On(function(Player: Player, ItemId: number)
+    if not CanBuy(Player, ItemId) then
+        return false
+    end
+
+    -- The server starts the purchase. The client's answer is not a receipt.
+    MarketplaceService:PromptPurchase(Player, ItemId)
+    return true
+end)
+```
+
+A client can call `BuyItem` with any id inside `u16(1..500)`, as often as the rate allows. It cannot
+make `CanBuy` true, and it cannot make a purchase succeed. Grant the item from the server's own
+confirmation -- `ProcessReceipt` for a developer product, `UserOwnsGamePassAsync` for a pass -- never
+from a value the client sends back.
+
+## What this does not fix
+
+This shape removes the client's authority over the transform, the hit and the purchase. It does not
+make the client trustworthy.
+
+- **The client still chooses its intent.** It can ask to move in any direction, jump at any allowed
+  moment, and swing at any target in range. The server decides whether the request is possible.
+- **A modified client can call any event.** Rate limits, ranges and the server's own checks are the
+  boundary; the generated client module is not.
+- **`Instance(Class)` checks the class, not ownership.** A client can name any instance it can see.
+- **`unknown` is not validated at all.** Avoid it in anything a client sends.
+- **Timing is a claim.** `SentAt` is bounded, not proven; judge the present by when the server received
+  something.
+- **Assets are always stealable.** `ServerStorage` protects logic, not models; anything replicated can
+  be read and saved.
+- **No automatic kick.** A false positive under lag ejects an honest player. Whether to strike or ban
+  is the game's decision, on evidence it trusts.
+
+Well-formed is not legitimate. This guide is the part that makes the server's answer legitimate: the
+client sends intent, the server simulates, and the client is told what happened.
+
+## The rules in one list
+
+1. Never write a client's `CFrame`, `Position` or `Velocity` into the world.
+2. Send input as a direction or an intent, and clamp it on the server.
+3. Simulate movement, collisions and gravity on the server, on the server's clock.
+4. Stream the authoritative state back, one state per player.
+5. Predict locally for feel, and reconcile to the server's state.
+6. Judge a hit against the server's history at a bounded `SentAt`, never against a client's part.
+7. Grant a purchase only from the server's own confirmation.
+8. Rate-limit every inbound event, and bound every field it carries.
+
+See [Securing the server](/BlinkBlox/guides/securing-the-server/) for the checks the generated module
+already makes, and [Streaming state](/BlinkBlox/guides/streaming-state/) for the stream on its own.
