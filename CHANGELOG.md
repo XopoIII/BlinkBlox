@@ -406,7 +406,7 @@ runtime it is measured and built on.
   Clang 17 and interpreted about 30% slower than the same source allows (`Booleans` fired in
   15.8 ms interpreted, 11.0 built locally). 0.11.2's published binary matches a local build, native
   and interpreted. Interpreted rows taken on the M1 before this release carry the slower build.
-- **CLAUDE.md** says both, and that the reason a channel's decoder is a function called once an
+- **AGENTS.md** says both, and that the reason a channel's decoder is a function called once an
   event, rather than a loop with the dispatch inside it, was measured without linearisation and has
   not been measured again.
 
@@ -738,7 +738,7 @@ change, and nothing needs recompiling.
   asks it instead of testing the global itself. The benchmarks label a run from source `0.0.0`, as
   the CLI does, where they printed `(unbundled)`; no published figure is re-measured or changed.
 - `pesde` and `wally`, which publish a release, are pinned in `rokit.toml` beside the other tools,
-  and the release procedure is written down in `CLAUDE.md`.
+  and the release procedure is written down in `AGENTS.md`.
 
 ## 1.1.4 — 2026-10-05
 
