@@ -7,6 +7,8 @@
 ---     luneblox run Runtime -- --tools blink,zap  only these tools
 ---     luneblox run Runtime -- --traffic      BlinkBlox built with option TrafficStats, to price it
 ---     luneblox run Runtime -- --validations  BlinkBlox built with option WriteValidations, to price it
+---     luneblox run Runtime -- --workers 6 --rounds 3 --cpus 0,2,4,6,8,10
+---                                            six cells in parallel, three rounds, a P-core each
 ---
 --- Studio's own benchmark (run.luau, generate.luau) reports frame rate and bandwidth, and neither
 --- isolates a tool's own work: Studio caps the frame rate at 60, and Roblox compresses each packet
@@ -32,6 +34,7 @@ local serde = require("@lune/serde")
 local Attributes = require("../src/Modules/Attributes")
 local Generator = require("../src/Generator")
 local Names = require("./Names")
+local Parallel = require("./Parallel")
 local Parser = require("../src/Parser")
 local Tools = require("./runtime/Tools")
 local Version = require("../src/Modules/Version")
@@ -50,6 +53,9 @@ local Only: { string }? = nil
 local Traffic = false
 local Validations = false
 local SourcesDirectory: string? = nil
+local Workers = 1
+local Rounds = 1
+local Cpus: { number }? = nil
 --> Set in a child: the one bench, mode and tool it times; see the loop at the end.
 local Cell: { Bench: string, Native: boolean, Name: string }? = nil
 do
@@ -68,6 +74,18 @@ do
 			Traffic = true
 		elseif Argument == "--validations" then
 			Validations = true
+		elseif Argument == "--workers" then
+			Workers = assert(tonumber(process.args[Index + 1]), "--workers takes a number")
+			Index += 1
+		elseif Argument == "--rounds" then
+			Rounds = assert(tonumber(process.args[Index + 1]), "--rounds takes a number")
+			Index += 1
+		elseif Argument == "--cpus" then
+			Cpus = {}
+			for Cpu in string.gmatch(assert(process.args[Index + 1], "--cpus takes a list"), "[^,]+") do
+				Cpus[#Cpus + 1] = assert(tonumber(Cpu), "--cpus takes a list of numbers")
+			end
+			Index += 1
 		elseif Argument == "--cell" then
 			Cell = {
 				Bench = assert(process.args[Index + 1], "--cell takes a bench, a mode and a tool"),
@@ -264,6 +282,59 @@ print(
 )
 print(Tools.LIFTED)
 
+local Extra: { string } = {}
+if SourcesDirectory then
+	table.insert(Extra, "--sources")
+	table.insert(Extra, SourcesDirectory)
+end
+if Traffic then
+	table.insert(Extra, "--traffic")
+end
+if Validations then
+	table.insert(Extra, "--validations")
+end
+
+--> Each row in a process of its own. In one process every tool inherited the heap and the
+--> allocator's state the ones before it left, and the first paid for growing them: BlinkBlox,
+--> always first, decoded Booleans natively in 6.5 ms, and in 2.9 when it ran last, where QuickNet
+--> took 3.6 in sixth place and 7.4 in first. Every row now starts from the same process.
+local Keys: { string } = {}
+local Jobs: { { Args: { string } } } = {}
+for _, Bench in BENCHES do
+	if Filter and not string.find(Bench, Filter, 1, true) then
+		continue
+	end
+
+	for _, Native in { true, false } do
+		local Mode = if Native then "native" else "interpreted"
+		for _, Name in Selected do
+			if LOCAL_BENCHES[Bench] and not LOCAL_BENCHES[Bench][Name] then
+				continue
+			end
+
+			local Arguments: { string } = { "--cell", Bench, Mode, Name, "--frames", tostring(Frames) }
+			for _, Argument in Extra do
+				table.insert(Arguments, Argument)
+			end
+			table.insert(Keys, `{Bench}|{Mode}|{Name}`)
+			table.insert(Jobs, { Args = Arguments })
+		end
+	end
+end
+
+local Rows = Parallel.Run(Jobs, {
+	Script = "Runtime",
+	Workers = Workers,
+	Rounds = Rounds,
+	Cpus = Cpus,
+	Decimals = { 3, 3, 3, 3, 3, 2, 2 },
+})
+
+local ByKey: { [string]: { string } } = {}
+for Index, Key in Keys do
+	ByKey[Key] = Rows[Index]
+end
+
 for _, Bench in BENCHES do
 	if Filter and not string.find(Bench, Filter, 1, true) then
 		continue
@@ -275,37 +346,15 @@ for _, Bench in BENCHES do
 	print("|Tool|Code|Fire median|Fire p99|Flush median|Decode median|Decode p99|Bytes/event|zstd bytes/event|")
 	print("|---|---|---|---|---|---|---|---|---|")
 
-	--> Each row in a process of its own. In one process every tool inherited the heap and the
-	--> allocator's state the ones before it left, and the first paid for growing them: BlinkBlox,
-	--> always first, decoded Booleans natively in 6.5 ms, and in 2.9 when it ran last, where QuickNet
-	--> took 3.6 in sixth place and 7.4 in first. Every row now starts from the same process.
 	for _, Native in { true, false } do
+		local Mode = if Native then "native" else "interpreted"
 		for _, Name in Selected do
 			if LOCAL_BENCHES[Bench] and not LOCAL_BENCHES[Bench][Name] then
 				continue
 			end
 
-			local Arguments = { "run", "Runtime", "--", "--cell", Bench, if Native then "native" else "interpreted" }
-			table.insert(Arguments, Name)
-			table.insert(Arguments, "--frames")
-			table.insert(Arguments, tostring(Frames))
-			if SourcesDirectory then
-				table.insert(Arguments, "--sources")
-				table.insert(Arguments, SourcesDirectory)
-			end
-			if Traffic then
-				table.insert(Arguments, "--traffic")
-			end
-			if Validations then
-				table.insert(Arguments, "--validations")
-			end
-			local Child = process.exec(runtime.command, Arguments)
-			local Line = string.match(Child.stdout, "(|[^\n]*|)%s*$")
-			if Child.ok and Line then
-				print(Line)
-			else
-				error(`{Name} failed on {Bench}:\n{Child.stderr}{Child.stdout}`, 0)
-			end
+			local Row = assert(ByKey[`{Bench}|{Mode}|{Name}`], `{Name} has no row on {Bench}`)
+			print(`|{table.concat(Row, "|")}|`)
 		end
 	end
 end

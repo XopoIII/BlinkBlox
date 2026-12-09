@@ -3,11 +3,13 @@
 **No tool ran with a limit that refuses traffic.** The bench fires far faster than an honest client,
 so every cap is lifted: BlinkBlox's inbound limits (in its definition files), Packet's 8000-byte cap,
 QuickNet's rate limit and packet caps, Warp's 8000-byte cap (all three in `download.luau`), and
-Satset's token bucket (in its modes). NetRay's are off unless a schema declares them, so nothing is
-lifted for it beyond a decode-work cap raised to the most its compiler takes, which one bench packet
-needs. The checks behind those limits still run and are timed; only the refusals are gone. `Runtime`
-and `Rivals` stop if any event fired goes unheard, the Studio tables report a tool's loss, and both
-scripts print this line above their tables.
+Satset's token bucket (in its modes). NetRay ships most of its limits off, and the two it leaves on
+(`MaxBatchMessages` 65,535 and `MaxUnreliableBytes` 900) are above what the bench sends, so its
+default rows lift nothing; the `checked` rows opt into validation and budgets, and `MaxDecodeWork` is
+raised to the most its compiler takes, which one bench packet needs. The checks behind those limits
+still run and are timed; only the refusals are gone. `Runtime` and `Rivals` stop if any event fired
+goes unheard, the Studio tables report a tool's loss, and both scripts print this line above their
+tables.
 
 ## Methodology
 Each tool fires an event 1000 times a frame for 10 seconds. Each bench is a pool of payloads, fired in turn:
@@ -83,55 +85,55 @@ frames a second it runs: Entities came to 0.07 bytes an event native and 0.20 in
 
 ### Satset
 
-Satset v0.5.0 joined after the tables below were run. One run of `Runtime` and `Rivals` (and `Rivals -- --batch`)
-on 2026-10-25, on an Apple M1 MacBook Air with LuneBlox 0.10.18, no core pinned, load average about 2.5, BlinkBlox
-1.3.1 from this repository. Its token bucket is lifted in its modes, `Satset.start` taking `math.huge` for both its
-size and its refill; its batching is as it ships. It runs `Tiny` too: the bench exists for framing, and framing is
-where Satset differs.
+Satset v0.6.0 was measured beside BlinkBlox in the run below. Three runs of `Runtime` and `Rivals`
+on 2026-12-09, on an Intel Core i7-13700K with LuneBlox 0.12.3, each run alone on one performance core
+at high priority, BlinkBlox 1.6.3 from this repository. Its token bucket is lifted in its modes,
+`Satset.start` taking `math.huge` for both its size and its refill; its batching is as it ships. It
+runs `Tiny` too: the bench exists for framing, and framing is where Satset differs.
 
 |Bench|Tool|Code|Fire median|Fire p99|Flush median|Decode median|Decode p99|Bytes/event|zstd bytes/event|
 |---|---|---|---|---|---|---|---|---|---|
-|Booleans|BlinkBlox|native|3.023|3.158|0.005|2.864|3.597|128.00|0.02|
-||Satset|native|10.341|10.661|0.281|7.943|9.194|127.01|0.03|
-||BlinkBlox|interpreted|15.891|16.347|0.005|9.225|9.955|128.00|0.02|
-||Satset|interpreted|38.853|39.905|1.733|37.999|39.877|127.01|0.03|
-|Entities|BlinkBlox|native|2.452|2.509|0.012|4.546|11.764|602.00|0.70|
-||Satset|native|38.431|39.247|0.705|43.040|51.294|602.01|0.71|
-||BlinkBlox|interpreted|12.411|12.715|0.013|12.215|20.032|602.00|0.70|
-||Satset|interpreted|42.257|43.345|4.571|64.395|73.178|602.01|0.71|
-|BooleansRandom|BlinkBlox|native|6.006|6.061|0.006|2.819|4.032|128.00|128.01|
-||Satset|native|13.984|14.459|0.431|7.931|10.272|127.01|127.02|
-||BlinkBlox|interpreted|17.725|17.851|0.006|9.203|10.570|128.00|128.01|
-||Satset|interpreted|33.678|34.473|3.637|47.384|49.622|127.01|127.02|
-|EntitiesRandom|BlinkBlox|native|3.036|3.175|0.014|4.533|19.990|602.00|602.02|
-||Satset|native|38.771|39.881|0.763|42.825|58.638|602.01|602.03|
-||BlinkBlox|interpreted|12.590|12.995|0.015|12.471|27.731|602.00|602.02|
-||Satset|interpreted|42.723|44.725|4.658|64.760|80.766|602.01|602.03|
-|Tiny|BlinkBlox|native|0.049|0.053|0.000|0.058|0.070|2.00|0.02|
-||Satset|native|0.364|0.390|0.113|0.531|0.569|1.01|0.03|
-||BlinkBlox|interpreted|0.124|0.137|0.000|0.175|0.186|2.00|0.02|
-||Satset|interpreted|0.507|0.526|0.287|0.693|0.718|1.01|0.03|
+|Booleans|BlinkBlox|native|1.831|3.292|0.010|7.026|14.336|127.01|0.04|
+||Satset|native|4.298|6.420|0.249|10.353|18.685|127.01|0.03|
+||BlinkBlox|interpreted|14.376|18.269|0.014|14.559|21.758|127.01|0.04|
+||Satset|interpreted|36.388|50.600|1.531|41.901|58.936|127.01|0.03|
+|Entities|BlinkBlox|native|1.356|1.576|0.027|3.015|8.214|601.01|0.71|
+||Satset|native|34.295|38.523|0.597|38.802|49.258|602.01|0.71|
+||BlinkBlox|interpreted|11.331|14.091|0.025|11.565|17.136|601.01|0.71|
+||Satset|interpreted|39.213|47.834|5.373|66.970|80.839|602.01|0.71|
+|BooleansRandom|BlinkBlox|native|4.739|7.676|0.009|6.191|14.381|127.01|127.02|
+||Satset|native|10.376|13.393|0.377|10.289|19.555|127.01|127.02|
+||BlinkBlox|interpreted|18.234|23.816|0.015|14.905|24.235|127.01|127.02|
+||Satset|interpreted|31.952|40.533|2.874|46.854|56.425|127.01|127.02|
+|EntitiesRandom|BlinkBlox|native|1.900|3.059|0.031|3.237|16.034|601.01|601.03|
+||Satset|native|36.549|44.805|1.121|40.029|54.867|602.01|602.03|
+||BlinkBlox|interpreted|12.439|16.055|0.038|12.080|24.554|601.01|601.03|
+||Satset|interpreted|40.227|47.657|12.083|65.577|83.953|602.01|602.03|
+|Tiny|BlinkBlox|native|0.041|0.067|0.000|0.048|0.111|1.01|0.03|
+||Satset|native|0.303|0.659|0.123|0.547|1.056|1.01|0.02|
+||BlinkBlox|interpreted|0.202|0.486|0.001|0.159|0.364|1.01|0.03|
+||Satset|interpreted|0.441|0.782|0.382|0.698|1.335|1.01|0.02|
 
 |Scenario|Tool|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|
 |---|---|---|---|---|---|---|---|
-|Broadcast|BlinkBlox|native|0.021|0.001|0.031|1.0|85000.0|
-||Satset|native|0.081|0.009|0.084|1.0|85250.0|
-|UnreliableInput|BlinkBlox|native|0.005|0.000|0.004|8.0|40.0|
-||BlinkBlox `--batch`|native|0.004|0.001|0.001|1.0|40.0|
-||Satset|native|0.005|0.001|0.006|1.0|52.0|
-|WorldState|BlinkBlox|native|0.002|0.000|0.003|1.0|12900.0|
-||Satset|native|0.018|0.026|0.009|50.0|14050.0|
-|SelfState|BlinkBlox|native|0.014|0.000|0.001|50.0|850.0|
-||Satset|native|0.042|0.025|0.001|50.0|1100.0|
+|Broadcast|BlinkBlox|native|0.014|0.001|0.034|1.0|85000.0|
+||Satset|native|0.077|0.010|0.087|1.0|85250.0|
+|UnreliableInput|BlinkBlox|native|0.004|0.001|0.001|1.0|40.0|
+||Satset|native|0.004|0.001|0.006|1.0|52.0|
+|WorldState|BlinkBlox|native|0.002|0.001|0.004|1.0|12900.0|
+||Satset|native|0.016|0.025|0.009|50.0|14050.0|
+|SelfState|BlinkBlox|native|0.016|0.000|0.001|50.0|850.0|
+||Satset|native|0.039|0.022|0.002|50.0|1100.0|
 
 Satset encodes each field through a function its schema holds, so it is slower to fire and decode everywhere, and
 its flush scans the frame's batch a second time to merge runs: consecutive events of one id go under one 3-byte
-header (5 past 255 events), with no index or length each. That is the one place it is smaller, by the byte of
-index BlinkBlox writes before every event: 1.01 bytes a `Tiny` to 2.00. Compression keeps that byte on random
-payloads: `BooleansRandom` cost Satset 127.02 bytes an event compressed to BlinkBlox's 128.01, and 127.15 to 128.26
-in Studio (Results below). It batches unreliable events by default, one call for `UnreliableInput`
-where BlinkBlox makes eight unless built with `BatchUnreliable`; an unreliable `FireAll` it copies to each player,
-50 calls for `WorldState`. It has no Instance type and sits out `Instances`.
+header (5 past 255 events), with no index or length each. That is where it used to be smaller, by the byte of
+index BlinkBlox wrote before every event; since 1.6.3 both send `Tiny` in 1.01 bytes. Compression keeps the tie on
+random payloads: `BooleansRandom` cost both 127.02 bytes an event. A thousand Satset booleans take 36.4 ms to send
+interpreted where BlinkBlox's take 14.4. It batches unreliable events by default, and so does BlinkBlox since 1.6.0:
+one call for `UnreliableInput` each, where the `BatchUnreliable = false` row in the NetRay table is the eight calls
+every release before 1.6.0 shipped. An unreliable `FireAll` Satset copies to each player, 50 calls for `WorldState`
+against BlinkBlox's one. It has no Instance type and sits out `Instances`.
 
 The mock players and Instances are userdata, as they are in a game. Before 0.40.0 they were tables, and native code
 sends a function whose parameter is annotated `Player` or `Instance` back to the interpreter when a table arrives, so
@@ -222,109 +224,119 @@ some native figures in earlier tables were interpreted ones.
 
 ### NetRay
 
-NetRay Compile v0.2.0 joined on 2026-11-23. It is an IDL compiler like BlinkBlox and zap, so the
+NetRay Compile v0.2.1 joined on 2026-12-07. It is an IDL compiler like BlinkBlox and zap, so the
 comparison is the one this fork exists to publish. `--download` fetches its source, pinned at the
-`v0.2.0` tag, and its own compiler builds `definitions/Definition.netray` and `Scenarios.netray` on
-LuneBlox, as Blink's does; its CLI ships binaries for x86_64 alone, and none for the Apple silicon
-this run was made on. Its generated Server and Client require a `Types` module beside them, so the
-output directory is mounted as instances and the siblings resolve through `script.Parent`, as Rojo
-builds it.
+`v0.2.1` tag, and its own compiler builds `definitions/Definition.netray` and `Scenarios.netray` on
+LuneBlox, as Blink's does; its CLI ships binaries for x86_64 alone, so the bench runs the compiler
+from source on every platform and needs no release binary. Its generated Server and Client require a
+`Types` module beside them, so the output directory is mounted as instances and the siblings resolve
+through `script.Parent`, as Rojo builds it.
 
-Its defaults are the inverse of every other rival's: validation off, and its per-event and
-per-module limits off unless the schema declares them, so nothing is lifted to run it -- its own
-`MaxDecodeWork` only has to cover what one bench packet decodes, 1000 events of 1000 elements, and
-is raised to the most its compiler accepts because no honest client sends that. `option
-DecodeStruct = Table` gives each struct payload one table argument, which is the shape every other
-tool's mode presents; its `Instance` is a passthrough, a remote argument beside the buffer rather
-than a reference inside one, and Roblox's own serialisation of it is not in the Bytes column.
+Its defaults are the inverse of BlinkBlox's: `Validate = Off`, and most of its per-event and
+per-module limits off unless the schema declares them, so the default rows lift nothing. `Off` is not
+unguarded -- NetRay still checks buffer bounds, encoded lengths and tags -- but since v0.2.1 it does
+not check numeric ranges on receive; `Basic` adds schema and range checks, `Full` adds type and shape
+checks. Blink, which this fork comes from, has no inbound validation at all: its `WriteValidations`
+is off by default too, but it only checks what your own code sends. `option DecodeStruct = Table`
+gives each struct payload one table argument, which is the shape every other tool's mode presents;
+its `Instance` is a passthrough, a remote argument beside the buffer rather than a reference inside
+one, and Roblox's own serialisation of it is not in the Bytes column.
 
-Three runs of `Runtime` and `Rivals` on 2026-11-24, an Apple M1 MacBook Air with LuneBlox 0.11.4, no
-core pinned, BlinkBlox 1.6.0 from this repository, each figure the median of the three and each run
-alone in its own process, with the machine's ordinary background load (the quiet check in
-`.lune/libs/runtime.luau` stayed silent). `NetRay `checked`` is the same events with
+The default rows also stay under `MaxBatchMessages` (65,535) and `MaxUnreliableBytes` (900), the two
+limits NetRay v0.2.1 leaves on; the `checked` rows opt into validation and the rest of the budgets,
+with `MaxDecodeWork` raised to the most its compiler accepts because one bench packet decodes a
+million array elements.
+
+Three runs of `Runtime` and `Rivals` on 2026-12-09, an Intel Core i7-13700K with LuneBlox 0.12.3,
+each cell in its own process, pinned to one performance core at high priority, BlinkBlox 1.6.3 from
+this repository, each figure the median of the three (the quiet check in `.lune/libs/runtime.luau`
+stayed silent). `NetRay `checked`` is the same events with
 `Validate = Full`, receive budgets sized to fit, and `Compression: Repeat` on `Snapshot` -- the
 configuration a live server wanting NetRay's safety features would run. `NetRay `fields`` is the
 same with `Compression: Fields`, and `BatchUnreliable = false` rows are `Rivals -- --no-batch`: since
 1.6.0 a client gathers a frame's unreliable events by default, so `UnreliableInput`'s eight fires
-are one remote call, and that row is the same build with the gather turned off.
+are one remote call, and that row is the same build with the gather turned off. `Rivals` mounts one
+client module for a crowd of fifty server players, so before a compressed `Broadcast` it primes the
+other forty-nine with the same history request a real client sends; that is what lets NetRay's
+one-packet `FireAll` be measured instead of its per-recipient fallback.
 
 |Bench|Tool|Code|Fire median|Fire p99|Flush median|Decode median|Decode p99|Bytes/event|zstd bytes/event|
-|---|---|---|---|---|---|---|---|---|
-|Booleans|BlinkBlox|native|2.339|2.382|0.004|1.742|2.502|127.01|0.04|
-||NetRay|native|3.535|3.612|0.045|3.474|4.285|127.00|0.03|
-||NetRay `checked`|native|29.439|29.735|0.047|3.474|4.498|127.00|0.03|
-||BlinkBlox|interpreted|11.268|11.774|0.004|7.680|8.498|127.01|0.04|
-||NetRay|interpreted|13.013|13.259|0.124|15.521|16.646|127.00|0.03|
-||NetRay `checked`|interpreted|106.486|107.926|0.137|15.949|18.712|127.00|0.03|
-|Entities|BlinkBlox|native|1.625|1.784|0.012|3.816|11.324|601.01|0.71|
-||NetRay|native|1.550[^noise]|1.611|0.064|10.015|17.341|602.00|0.71|
-||NetRay `checked`|native|16.448|16.745|0.063|10.079|17.536|602.00|0.71|
-||BlinkBlox|interpreted|9.712|9.928|0.012|9.905|17.365|601.01|0.71|
-||NetRay|interpreted|8.738|8.959|0.138|14.384|21.855|602.00|0.71|
-||NetRay `checked`|interpreted|59.883|60.170|0.145|14.409|21.986|602.00|0.71|
-|BooleansRandom|BlinkBlox|native|5.250|5.494|0.006|1.751|2.946|127.01|127.02|
-||NetRay|native|9.574|9.814|0.047|3.468|5.428|127.00|127.01|
-||NetRay `checked`|native|35.441|35.811|0.051|3.465|5.544|127.00|127.01|
-||BlinkBlox|interpreted|15.587|15.904|0.007|7.874|9.110|127.01|127.02|
-||NetRay|interpreted|19.984|20.184|0.127|22.815|24.900|127.00|127.01|
-||NetRay `checked`|interpreted|113.200|113.923|0.129|22.849|24.887|127.00|127.01|
-|EntitiesRandom|BlinkBlox|native|2.287|2.654|0.014|3.863|18.313|601.01|601.03|
-||NetRay|native|2.184[^noise]|2.495|0.064|10.224|24.096|602.00|602.02|
-||NetRay `checked`|native|16.840|17.207|0.066|10.207|25.169|602.00|602.02|
-||BlinkBlox|interpreted|9.906|10.292|0.016|10.059|25.017|601.01|601.03|
-||NetRay|interpreted|9.031|9.294|0.140|14.487|28.629|602.00|602.02|
-||NetRay `checked`|interpreted|61.216|61.645|0.140|14.331|30.035|602.00|602.02|
-|Tiny|BlinkBlox|native|0.065[^tiny]|0.076|0.000|0.067|0.079|1.01|0.03|
-||NetRay|native|0.033[^tiny]|0.038|0.036|0.085|0.095|1.00|0.02|
-||NetRay `checked`|native|0.042|0.045|0.036|0.085|0.098|1.00|0.02|
-||BlinkBlox|interpreted|0.217|0.233|0.000|0.157|0.171|1.01|0.03|
-||NetRay|interpreted|0.094|0.106|0.114|0.147|0.161|1.00|0.02|
-||NetRay `checked`|interpreted|0.134|0.145|0.114|0.147|0.156|1.00|0.02|
+|---|---|---|---|---|---|---|---|---|---|
+|Booleans|BlinkBlox|native|1.831|3.292|0.010|7.026|14.336|127.01|0.04|
+||NetRay|native|1.766|3.225|0.077|9.719|17.814|127.00|0.03|
+||NetRay `checked`|native|27.713|32.929|0.102|9.767|16.570|127.00|0.03|
+||BlinkBlox|interpreted|14.376|18.269|0.014|14.559|21.758|127.01|0.04|
+||NetRay|interpreted|16.504|20.266|0.164|24.247|35.009|127.00|0.03|
+||NetRay `checked`|interpreted|88.308|101.379|0.170|23.545|31.645|127.00|0.03|
+|Entities|BlinkBlox|native|1.356|1.576|0.027|3.015|8.214|601.01|0.71|
+||NetRay|native|1.252|1.596|0.085|9.611|15.681|602.00|0.71|
+||NetRay `checked`|native|9.691|11.586|0.088|9.442|14.807|602.00|0.71|
+||BlinkBlox|interpreted|11.331|14.091|0.025|11.565|17.136|601.01|0.71|
+||NetRay|interpreted|11.760|15.581|0.167|17.271|23.184|602.00|0.71|
+||NetRay `checked`|interpreted|53.704|63.975|0.181|17.527|25.388|602.00|0.71|
+|BooleansRandom|BlinkBlox|native|4.739|7.676|0.009|6.191|14.381|127.01|127.02|
+||NetRay|native|7.355|11.487|0.076|10.299|19.129|127.00|127.01|
+||NetRay `checked`|native|33.649|41.603|0.094|9.776|17.896|127.00|127.01|
+||BlinkBlox|interpreted|18.234|23.816|0.015|14.905|24.235|127.01|127.02|
+||NetRay|interpreted|21.279|25.140|0.162|28.478|37.498|127.00|127.01|
+||NetRay `checked`|interpreted|90.112|99.893|0.145|27.987|36.163|127.00|127.01|
+|EntitiesRandom|BlinkBlox|native|1.900|3.059|0.031|3.237|16.034|601.01|601.03|
+||NetRay|native|1.843[^noise]|2.561|0.103|10.080|20.853|602.00|602.02|
+||NetRay `checked`|native|10.334|12.889|0.113|9.718|21.958|602.00|602.02|
+||BlinkBlox|interpreted|12.439|16.055|0.038|12.080|24.554|601.01|601.03|
+||NetRay|interpreted|12.206|17.497|0.175|15.807|28.329|602.00|602.02|
+||NetRay `checked`|interpreted|54.465|61.789|0.197|15.878|29.541|602.00|602.02|
+|Tiny|BlinkBlox|native|0.041[^tiny]|0.067|0.000|0.048|0.111|1.01|0.03|
+||NetRay|native|0.025[^tiny]|0.044|0.032|0.084|0.260|1.00|0.02|
+||NetRay `checked`|native|0.027|0.063|0.032|0.084|0.198|1.00|0.02|
+||BlinkBlox|interpreted|0.202|0.486|0.001|0.159|0.364|1.01|0.03|
+||NetRay|interpreted|0.085|0.296|0.097|0.126|0.347|1.00|0.02|
+||NetRay `checked`|interpreted|0.108|0.178|0.098|0.126|0.286|1.00|0.02|
 
 |Scenario|Tool|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|
-|---|---|---|---|---|---|---|
-|Broadcast|BlinkBlox|native|0.013|0.001|0.030|1.0|85000.0|
-||NetRay|native|0.012[^noise]|0.007|0.031|1.0|85150.0|
-||NetRay `checked`|native|3.216[^checked]|0.430|0.146|150.0|95000.0|
-||NetRay `fields`|native|3.577|0.503|0.141|150.0|95000.0|
-||BlinkBlox|interpreted|0.026|0.001|0.029|1.0|85000.0|
-||NetRay|interpreted|0.029|0.017|0.050|1.0|85150.0|
-||NetRay `checked`|interpreted|5.111|0.742|0.188|150.0|95000.0|
-||NetRay `fields`|interpreted|5.806|0.907|0.186|150.0|95000.0|
-|Instances|BlinkBlox|native|0.027[^instances]|0.001|0.013|1.0|103.0|
-||NetRay|native|0.004[^instances]|0.006|0.008|1.0|103.0|
-||NetRay `checked`|native|0.006|0.007|0.011|1.0|103.0|
-||NetRay `fields`|native|0.007|0.007|0.011|1.0|103.0|
-||BlinkBlox|interpreted|0.027|0.001|0.019|1.0|103.0|
-||NetRay|interpreted|0.011|0.016|0.019|1.0|103.0|
-||NetRay `checked`|interpreted|0.021|0.020|0.024|1.0|103.0|
-||NetRay `fields`|interpreted|0.021|0.020|0.024|1.0|103.0|
+|---|---|---|---|---|---|---|---|
+|Broadcast|BlinkBlox|native|0.014|0.001|0.034|1.0|85000.0|
+||NetRay|native|0.013[^noise]|0.004|0.037|1.0|80150.0|
+||NetRay `checked`|native|0.015[^checked]|0.010|0.171|1.0|85150.0|
+||NetRay `fields`|native|0.015|0.007|0.169|1.0|73433.5|
+||BlinkBlox|interpreted|0.032|0.001|0.034|1.0|85000.0|
+||NetRay|interpreted|0.029|0.013|0.056|1.0|80150.0|
+||NetRay `checked`|interpreted|0.046|0.030|0.213|1.0|85150.0|
+||NetRay `fields`|interpreted|0.045|0.049|0.234|1.0|73433.5|
+|Instances|BlinkBlox|native|0.026[^instances]|0.001|0.011|1.0|103.0|
+||NetRay|native|0.003[^instances]|0.004|0.008|1.0|103.0|
+||NetRay `checked`|native|0.004|0.005|0.010|1.0|103.0|
+||NetRay `fields`|native|0.004|0.005|0.010|1.0|103.0|
+||BlinkBlox|interpreted|0.026|0.001|0.020|1.0|103.0|
+||NetRay|interpreted|0.010|0.013|0.015|1.0|103.0|
+||NetRay `checked`|interpreted|0.016|0.013|0.019|1.0|103.0|
+||NetRay `fields`|interpreted|0.017|0.013|0.020|1.0|103.0|
 |UnreliableInput|BlinkBlox|native|0.004[^input]|0.001|0.001|1.0|40.0|
 ||NetRay|native|0.001[^input]|0.001|0.002|1.0|43.0|
 ||NetRay `checked`|native|0.001|0.001|0.002|1.0|43.0|
 ||NetRay `fields`|native|0.001|0.001|0.002|1.0|43.0|
 ||BlinkBlox|interpreted|0.004|0.001|0.002|1.0|40.0|
-||NetRay|interpreted|0.002|0.002|0.003|1.0|43.0|
+||NetRay|interpreted|0.002|0.002|0.004|1.0|43.0|
 ||NetRay `checked`|interpreted|0.003|0.002|0.004|1.0|43.0|
 ||NetRay `fields`|interpreted|0.003|0.002|0.004|1.0|43.0|
-||... with `BatchUnreliable = false`|BlinkBlox|native|0.004|0.000|0.004|8.0|40.0|
-||... the same|BlinkBlox|interpreted|0.004|0.000|0.006|8.0|40.0|
-|WorldState|BlinkBlox|native|0.001|0.001|0.003|1.0|12900.0|
-||NetRay|native|0.001|0.001|0.004|1.0|13700.0|
-||NetRay `checked`|native|0.003|0.001|0.004|1.0|13700.0|
-||NetRay `fields`|native|0.003|0.001|0.004|1.0|13700.0|
-||BlinkBlox|interpreted|0.003|0.001|0.003|1.0|12900.0|
-||NetRay|interpreted|0.003|0.001|0.005|1.0|13700.0|
-||NetRay `checked`|interpreted|0.009|0.001|0.006|1.0|13700.0|
-||NetRay `fields`|interpreted|0.009|0.001|0.006|1.0|13700.0|
-|SelfState|BlinkBlox|native|0.015|0.000|0.001|50.0|850.0|
-||NetRay|native|0.016|0.000|0.001|50.0|900.0|
-||NetRay `checked`|native|0.021|0.000|0.001|50.0|900.0|
-||NetRay `fields`|native|0.021|0.000|0.001|50.0|900.0|
-||BlinkBlox|interpreted|0.025|0.000|0.001|50.0|850.0|
-||NetRay|interpreted|0.023|0.000|0.001|50.0|900.0|
-||NetRay `checked`|interpreted|0.033|0.000|0.001|50.0|900.0|
-||NetRay `fields`|interpreted|0.033|0.000|0.001|50.0|900.0|
+||BlinkBlox `BatchUnreliable = false`|native|0.005|0.000|0.004|8.0|40.0|
+||BlinkBlox `BatchUnreliable = false`|interpreted|0.005|0.000|0.007|8.0|40.0|
+|WorldState|BlinkBlox|native|0.002|0.001|0.004|1.0|12900.0|
+||NetRay|native|0.002|0.001|0.005|1.0|13700.0|
+||NetRay `checked`|native|0.003|0.001|0.005|1.0|13700.0|
+||NetRay `fields`|native|0.003|0.001|0.005|1.0|13700.0|
+||BlinkBlox|interpreted|0.004|0.001|0.004|1.0|12900.0|
+||NetRay|interpreted|0.004|0.001|0.007|1.0|13700.0|
+||NetRay `checked`|interpreted|0.008|0.001|0.007|1.0|13700.0|
+||NetRay `fields`|interpreted|0.008|0.001|0.007|1.0|13700.0|
+|SelfState|BlinkBlox|native|0.016|0.000|0.001|50.0|850.0|
+||NetRay|native|0.020|0.014|0.001|50.0|850.0|
+||NetRay `checked`|native|0.021|0.014|0.001|50.0|850.0|
+||NetRay `fields`|native|0.022|0.014|0.001|50.0|850.0|
+||BlinkBlox|interpreted|0.029|0.001|0.001|50.0|850.0|
+||NetRay|interpreted|0.032|0.022|0.001|50.0|850.0|
+||NetRay `checked`|interpreted|0.040|0.023|0.001|50.0|850.0|
+||NetRay `fields`|interpreted|0.040|0.023|0.001|50.0|850.0|
 
 [^instances]: NetRay's `Instance` is a passthrough argument beside the buffer, so its fire writes one thing
     the less and its 103 bytes are the buffer alone; BlinkBlox's is a reference inside the packet, checked
@@ -338,58 +350,56 @@ are one remote call, and that row is the same build with the gather turned off.
 [^noise]: A few thousandths of a millisecond an event is this machine's own spread between runs of the
     same build: three runs moved single cells by up to a tenth, so a gap this size is a tie.
 [^checked]: NetRay's own opt-in configuration, kept on here so its cost is published: validation alone
-    costs it eight times its fire time, and compression turns the broadcast into a per-recipient send.
+    costs it 15 times its fire time on Booleans and eight on Entities, and `Compression: Repeat` keeps
+    a broadcast in one packet once every simulated client has answered its history request.
 
 What the tables say:
 
-- **BlinkBlox decodes a struct faster, by more than two and a half times on the thousand-event
-  benches.** On `Entities` natively it decodes 1000 events in 3.8 ms where NetRay takes 10.0, and on
-  `EntitiesRandom` 3.9 against 10.2. The gap is the read path: every guard BlinkBlox emits is
+- **BlinkBlox decodes a struct more than three times faster on the thousand-event benches.** On
+  `Entities` natively it decodes 1000 events in 3.0 ms where NetRay takes 9.6, and on
+  `EntitiesRandom` 3.2 against 10.1. The gap is the read path: every guard BlinkBlox emits is
   written to a shape the native compiler keeps straight, while NetRay's decode returns an offset
   per field and re-checks the buffer bounds a field at a time; the two agree on what they refuse.
-- **NetRay fires a struct as fast, and BlinkBlox's gather closes the call gap on inputs.** NetRay's
-  `FireAll` writes straight into the outgoing arena; since 1.6.0 BlinkBlox splices the event's own
-  write into its `FireAll` the same way, so on `Broadcast` its 100 structs cost 0.013 ms to fire to
-  NetRay's 0.012 natively, and 0.026 against 0.029 interpreted -- the swap is gone. On `Tiny` --
-  where the cost is framing, not data -- NetRay's 0.033 against BlinkBlox's 0.065: what is left of
-  that gap is `Begin`, `Commit` and `Frame`, which measured cheaper as calls than written out.
-  BlinkBlox's client write takes a lazy rollback, commits a run, and hands every fire to `Frame`
-  before the packet is cut, and `Entities` interpreted stays NetRay's by the write's own shape,
-  9.7 against 8.8.
+- **NetRay fires a struct at least as fast natively, and BlinkBlox's gather closes the call gap on
+  inputs.** NetRay's `FireAll` writes straight into the outgoing arena; since 1.6.0 BlinkBlox splices the
+  event's own write into its `FireAll` the same way, so on `Broadcast` its 100 structs cost 0.014 ms
+  to fire to NetRay's 0.013 natively, and 0.032 against 0.029 interpreted. On `Tiny` -- where the
+  cost is framing, not data -- NetRay's 0.025 against BlinkBlox's 0.041: what is left of that gap is
+  `Begin`, `Commit` and `Frame`, which measured cheaper as calls than written out. BlinkBlox's
+  client write takes a lazy rollback, commits a run, and hands every fire to `Frame` before the
+  packet is cut; interpreted, `Entities` is BlinkBlox's by a hair now, 11.3 against 11.8.
 - **The gather makes an input frame one call, as NetRay's is.** `UnreliableInput` fires eight
   events a frame: BlinkBlox's is one remote call, 40 bytes, 0.004 ms of fire, where the
   `BatchUnreliable = false` rows beside it are eight calls -- the shape every release before 1.6.0
   shipped. The decode is level, 0.001 against NetRay's 0.002. It is the client's fire that batched,
-  not the server's send: a `Fire` to one player still goes at once (`SelfState`: 0.015 against
-  NetRay's 0.016, 50 calls either way).
-- **NetRay wins `Instances` -- on fire, decode and calls -- and BlinkBlox's bytes are the whole
-  story there.** Its passthrough carries the part outside the buffer, so the 103 bytes a frame both
+  not the server's send: a `Fire` to one player still goes at once (`SelfState`: 0.016 against
+  NetRay's 0.020, 50 calls either way).
+- **NetRay wins `Instances` -- on fire and decode -- and BlinkBlox's bytes are the whole story
+  there.** Its passthrough carries the part outside the buffer, so the 103 bytes a frame both
   report is BlinkBlox's entire encoding against NetRay's buffer plus an Instance Roblox serialises
-  beside it, which this column does not count. Its fire is 0.004 ms to BlinkBlox's 0.027 natively
+  beside it, which this column does not count. Its fire is 0.003 ms to BlinkBlox's 0.026 natively
   because BlinkBlox's client writes the event through `Begin`/`Settle`, checks the packet's three
   limits and runs `Frame` -- a failed write must leave nothing behind, and that is what it costs.
-  Interpreted, the decode is level, 0.019 apiece: a reference is an index into the packet's
-  Instance list either way.
-- **BlinkBlox writes fewer bytes wherever both send state.** `WorldState` costs it 12,900 bytes a
-  frame to NetRay's 13,700 and `SelfState` 850 to 900: NetRay puts a `u16` index on every event
-  where BlinkBlox frames a run of one index in three bytes, and its `u8`/`f32` struct is a byte
-  longer. On `Broadcast` the two are a byte and a half an event apart, 85,150 to 85,000.
-- **`Validate = Full` costs NetRay eight times its fire time, and buys nothing this harness can
-  see.** A thousand booleans take 29.4 ms to fire natively rather than 3.5, a thousand entity
-  structs 16.4 rather than 1.6, and the decode is the same: the checks are on the sending side,
-  per element. Its receive budgets cost nothing measurable, as the `checked` rows beside the
-  defaults show.
-- **Its opt-in compression turns a broadcast into fifty sends.** `Compression: Repeat` keeps a
-  baseline per recipient, so `FireAll` becomes a per-recipient `FireClient` per event: 150 calls a
-  frame and 3.2 ms of fire to BlinkBlox's 0.013 and one call, and a frame's bytes rise to 95,000
-  from 85,000 because the payloads differ index by index and the delta carries more than it saves.
-  `Compression: Fields` -- a mask of the fields that moved -- finds nothing to mask in payloads that
-  differ every frame, and costs more than `Repeat`'s scan where it is measured: 3.6 ms of fire and
-  0.5 of flush against 3.2 and 0.43, with the same 95,000 bytes and 150 calls. Measured one at a
-  time, validation alone added about half again to a `FireAll`'s fire time and nothing to its bytes
-  or calls, and compression alone cost the rest: the `checked` row carries both. It is off by
-  default, and this is why an entropy-coded delta is deferred here rather than assumed (`AGENTS.md`,
-  "Settled decisions").
+  Interpreted the decode is NetRay's too, 0.015 against 0.020: a reference is an index into the
+  packet's Instance list either way.
+- **NetRay's v0.2.1 shared boolean byte makes its broadcast smaller than BlinkBlox's.** A
+  `Broadcast` frame costs NetRay 80,150 bytes to BlinkBlox's 85,000, where `WorldState` still costs
+  BlinkBlox 12,900 to NetRay's 13,700 and `SelfState` is 850 apiece. The `u8`/`f32` struct is still a
+  byte longer in NetRay, and BlinkBlox still frames a run of one `SelfState` index in three bytes
+  where NetRay puts a `u16` on every event.
+- **`Validate = Full` costs NetRay 15 times its fire time on Booleans and eight on Entities, and
+  buys nothing this harness can see.** A thousand booleans take 27.7 ms to fire natively rather
+  than 1.8, a thousand entity structs 9.7 rather than 1.3, and the decode is the same: the checks
+  are on the sending side, per element. Its receive budgets cost nothing measurable, as the
+  `checked` rows beside the defaults show.
+- **Its compression now keeps a broadcast in one packet.** `Compression: Repeat` costs 0.015 ms of
+  fire and one call, with 85,150 bytes a frame against the 85,000 default; `Compression: Fields` --
+  a mask of the fields that moved -- finds enough in these payloads to cut that to 73,434 bytes at
+  the same 0.015 ms and one call. The `checked` row carries validation and `Repeat` together, and
+  `fields` swaps `Repeat` for `Fields`; the harness primes all fifty simulated clients with the
+  history request a real client sends, so the one-packet path is what these rows measure. It is off
+  by default, and this is why an entropy-coded delta is deferred here rather than assumed
+  (`AGENTS.md`, "Settled decisions").
 
 
 `luneblox run Runtime -- --tools blink --sources <dir>` times the modules in a directory instead of generating them.
@@ -628,7 +638,7 @@ modules loaded from files:
 Both native rows there equal the interpreted ones: Lune 0.10.5's Luau leaves a whole module interpreted once one
 function is too large, and a module's top-level function grows with every declaration -- about 70 events on the
 server, 85 on the client. Luau 0.740 leaves only that function interpreted, and on the i7 above the same decode takes
-0.008 ms natively and 0.020 ms interpreted in 0.42.0 (the `ManyEvents` rows under Streams).
+0.006 ms natively and 0.020 ms interpreted in 1.6.3's `Scenarios` run.
 
 ### 1.4.0's run framing, every tool current -- 2026-11-14
 Three full runs of `Runtime` and `Rivals`, each alone on one performance core, on the i7-13700K below
@@ -859,9 +869,9 @@ together.
 
 `P[NUMBER]` = [NUMBER] Percentile  
 *The tables below were automatically generated by this [script](https://github.com/XopoIII/BlinkBlox/blob/main/benchmark/generate.luau).*
-## Last Updated 2026-11-24 (LuneBlox tables above; the Results below are Studio's, last recorded 2026-10-25)
+## Last Updated 2026-12-09 (LuneBlox tables above; the Results below are Studio's, last recorded 2026-10-25 on an Apple M1)
 ## Tool Versions
-BlinkBlox: v1.4.0, compiled from this repository  
+BlinkBlox: v1.6.3, compiled from this repository  
 Blink: v0.18.9  
 zap: v0.6.29  
 ByteNet: v0.4.3  
@@ -869,8 +879,9 @@ Packet: 1.7.0
 QuickNet: v0.4.0-beta (edba9a2)  
 Warp: 1.1.0-pre8  
 Satset: v0.6.0  
+NetRay: v0.2.1  
 ## Computer Specs
-Processor: `Apple M1`  
+Processor: `Apple M1` (Studio run, 2026-10-25)  
 Memory: `16GB`  
 ## [Booleans](https://github.com/XopoIII/BlinkBlox/blob/main/benchmark/src/shared/benches/Booleans.luau)
 |Tool (FPS)|Median|P0|P80|P90|P95|P100|Loss (%)|
