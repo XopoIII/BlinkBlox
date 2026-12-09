@@ -5,7 +5,7 @@
   },
   "lintErrors": true,
   "aliases": {
-    "lune": "~/.luneblox/.typedefs/0.12.3/",
+    "lune": "~/.luneblox/.typedefs/0.14.1/",
     "compiler": "./src"
   }
 }
