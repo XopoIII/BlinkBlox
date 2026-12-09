@@ -94,27 +94,29 @@ to hold each release to the one before it: nothing may get slower.
 
 Each tool fires 1000 events a frame from client to server, on
 [LuneBlox](https://github.com/XopoIII/LuneBlox) -- the Luau version and flags Roblox runs, without
-Roblox -- on an Apple M1, with BlinkBlox 1.6.0, on 2026-11-24. Each figure is the median of three
-runs of 200 frames, every tool in a process of its own. Blink is the original project BlinkBlox forked
-from, at its last release, 0.18.9. "Send" is a frame's thousand fires and the flush into a packet,
+Roblox -- on an Intel Core i7-13700K, with BlinkBlox 1.6.3, on 2026-12-09. Each figure is the median
+of three runs of 200 frames, every tool in a process of its own, each cell pinned to one performance
+core at high priority. Blink is the original project BlinkBlox forked from, at its last release,
+0.18.9, and NetRay Compile is v0.2.1. "Send" is a frame's thousand fires and the flush into a packet,
 interpreted, as most players' clients run it; "decode" is the server decoding them, natively
 compiled, as a Roblox server runs it; bytes are one event before compression.
 
 | Tool | 1000 booleans: send / decode | 100 entities: send / decode | Bytes, booleans / entities |
 |---|---|---|---|
-| **BlinkBlox** | **11.3** / **1.7 ms** | 9.7 / **3.8 ms** | 127 / **601** |
-| Blink | 22.1 / 6.5 ms | 9.6 / 21.5 ms | 1003 / 603 |
-| zap | 58.8 / 7.8 ms | 28.5 / 21.8 ms | 1003 / 603 |
-| ByteNet | 46.6 / 40.6 ms | 40.5 / 37.1 ms | 1003 / 603 |
-| Packet | 48.4 / 38.9 ms | 36.8 / 48.8 ms | 1003 / 603 |
-| QuickNet | 13.2 / 3.0 ms | 15.7 / 11.4 ms | 128 / 603 |
-| Warp | 38.1 / 6.4 ms | 62.4 / 32.7 ms | 128 / 602 |
-| Satset | 31.8 / 8.0 ms | 43.2 / 43.9 ms | 127 / 602 |
-| NetRay | 13.0 / 3.5 ms | **8.7**[^netray] / 10.0 ms | 127 / 602 |
+| **BlinkBlox** | **14.4** / **7.0 ms** | **11.4** / **3.0 ms** | 127 / **601** |
+| Blink | 27.7 / 12.4 ms | 11.7 / 23.8 ms | 1003 / 603 |
+| zap | 68.4 / 13.1 ms | 30.5 / 23.2 ms | 1003 / 603 |
+| ByteNet | 52.4 / 57.0 ms | 41.1 / 44.9 ms | 1003 / 603 |
+| Packet | 55.9 / 57.2 ms | 41.1 / 54.7 ms | 1003 / 603 |
+| QuickNet | 16.1 / 7.9 ms | 17.0 / 9.9 ms | 128 / 603 |
+| Warp | 39.4 / 13.5 ms | 67.5 / 27.4 ms | 128 / 602 |
+| Satset | 37.9 / 10.4 ms | 44.6 / 38.8 ms | 127 / 602 |
+| NetRay | 16.7 / 9.7 ms | 11.9[^netray] / 9.6 ms | 127 / 602 |
 
-[^netray]: NetRay's send is ahead on this bench and on the smallest payloads, where its one arena write
-    pays none of the framing a BlinkBlox fire does; BlinkBlox's decode is two and a half times faster
-    and its bytes a byte an event lower, and its own smaller-payload lead is published, with the
+[^netray]: NetRay's native struct fire is still ahead, 1.25 to 1.36 ms, where its one arena write
+    pays none of the framing a BlinkBlox fire does; interpreted, BlinkBlox's write makes the send
+    column its own, 11.4 to 11.9 on entities. BlinkBlox's decode is more than three times faster and
+    its bytes a byte an event lower, and NetRay's smallest-payload lead is published, with the
     measurements behind it, in [`benchmark/Benchmarks.md`](benchmark/Benchmarks.md).
 
 BlinkBlox packs a frame's consecutive events of one id under a shared three-byte header instead of a
@@ -130,8 +132,8 @@ natively on Android alone, and every other device logs `Native code generation i
 this device` once per module that asks. Most players' clients run code interpreted, so BlinkBlox's
 client figures are what a player's device actually pays, while Blink's, zap's and NetRay's native
 rows assume an Android client. Since 1.6.0 BlinkBlox splices the event's own write into its
-client's `Fire` as NetRay does, one call the less; Entities interpreted is still NetRay's by the
-write's own shape, and `Tiny` by what a fire's framing costs, which the
+client's `Fire` as NetRay does, one call the less; Entities interpreted is BlinkBlox's by a hair now,
+11.3 against 11.8, and `Tiny` is NetRay's by what a fire's framing costs, which the
 [Benchmarks](https://xopoiii.github.io/BlinkBlox/guides/benchmarks/) tables carry. Its server module
 does ask for native
 compilation, as every Roblox server supports it, which is what the decode column runs. **Warp
@@ -139,10 +141,11 @@ encodes nothing when an event is fired** -- it queues the value and serialises t
 its flush, so its send cost is in the flush column the table folds in, and its near-zero fire time
 is not a faster encoder.
 
-The gap depends on the payload: against zap the server decodes 4.4 times faster on booleans and 5.7
+The gap depends on the payload: against zap the server decodes 1.9 times faster on booleans and 7.7
 times on entities, and QuickNet is close behind on booleans. Against NetRay, the other IDL compiler
-in the table, the decode gap is nearly three times on entities and the send gap runs the other way
-on that bench; its rows and its opt-in validation and compression are measured in
+in the table, the decode gap is more than three times on entities; interpreted, the send column is
+BlinkBlox's now, 11.4 to 11.9, though NetRay's native fire is still ahead. Its rows and its opt-in
+validation and compression are measured in
 [Benchmarks](https://xopoiii.github.io/BlinkBlox/guides/benchmarks/).
 
 The frame rates in Studio, a server sending to fifty players, unreliable inputs, a schema of 128

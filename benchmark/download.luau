@@ -115,11 +115,11 @@ local Sources: { [string]: { Url: string, Version: string } } = {
 	},
 
 	--> NetRay Compile, an IDL compiler in BlinkBlox's own category. Its CLI ships release binaries
-	--> for x86_64 only, with none for the Apple silicon the bench runs on, and its compiler runs on
-	--> Lune besides, so the source archive serves both platforms the same way.
+	--> for x86_64 only, and its compiler runs on Lune besides, so the bench compiles it from source
+	--> and needs no native binary on any platform.
 	netray = {
-		Url = "https://github.com/AstaWasTaken/NetRay-Compile/archive/refs/tags/v0.2.0.zip",
-		Version = "v0.2.0",
+		Url = "https://github.com/AstaWasTaken/NetRay-Compile/archive/refs/tags/v0.2.1.zip",
+		Version = "v0.2.1",
 	},
 }
 

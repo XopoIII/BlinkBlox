@@ -5,6 +5,8 @@
 ---     luneblox run Scenarios -- Stream        only the scenarios whose name contains "Stream"
 ---     luneblox run Scenarios -- --frames 50   fewer frames, for a quick look
 ---     luneblox run Scenarios -- --batch       with option BatchUnreliable
+---     luneblox run Scenarios -- --workers 6 --rounds 3 --cpus 0,2,4,6,8,10
+---                                            six cells in parallel, three rounds, a P-core each
 ---
 --- Runtime.luau times a client firing a thousand reliable events a frame at the server, which is one
 --- path of several, and the one the tools compare on. A game also has the server sending to a crowd,
@@ -26,6 +28,7 @@ runtime.quiet()
 local Attributes = require("../src/Modules/Attributes")
 local Crowd = require("./runtime/Crowd")
 local Generator = require("../src/Generator")
+local Parallel = require("./Parallel")
 local Parser = require("../src/Parser")
 local Version = require("../src/Modules/Version")
 
@@ -36,6 +39,11 @@ local Frames = 200
 --> `--batch`: BlinkBlox built with option BatchUnreliable, which gathers a frame's unreliable events.
 local Batch = false
 local Filter: string? = nil
+local Workers = 1
+local Rounds = 1
+local Cpus: { number }? = nil
+--> Internal: one scenario and mode, printed as a row. The parallel parent sets it.
+local Cell: { Scenario: string, Native: boolean }? = nil
 do
 	local Index = 1
 	while Index <= #process.args do
@@ -47,6 +55,24 @@ do
 		elseif Argument == "--frames" then
 			Frames = assert(tonumber(process.args[Index + 1]), "--frames takes a number")
 			Index += 1
+		elseif Argument == "--workers" then
+			Workers = assert(tonumber(process.args[Index + 1]), "--workers takes a number")
+			Index += 1
+		elseif Argument == "--rounds" then
+			Rounds = assert(tonumber(process.args[Index + 1]), "--rounds takes a number")
+			Index += 1
+		elseif Argument == "--cpus" then
+			Cpus = {}
+			for Cpu in string.gmatch(assert(process.args[Index + 1], "--cpus takes a list"), "[^,]+") do
+				Cpus[#Cpus + 1] = assert(tonumber(Cpu), "--cpus takes a list of numbers")
+			end
+			Index += 1
+		elseif Argument == "--cell" then
+			Cell = {
+				Scenario = assert(process.args[Index + 1], "--cell takes a scenario and a mode"),
+				Native = process.args[Index + 2] == "native",
+			}
+			Index += 2
 		else
 			Filter = Argument
 		end
@@ -327,7 +353,34 @@ local function Format(Value: number): string
 	return string.format("%.3f", Value)
 end
 
+local function Row(Scenario: Scenario, Native: boolean, ServerSource: string, ClientSource: string): string
+	local Result = Run(Scenario, ServerSource, ClientSource, Native)
+	local Cells: { string } = {
+		Scenario.Name,
+		if Native then "native" else "interpreted",
+		Format(Result.Fire),
+		Format(Result.Flush),
+		Format(Result.Decode),
+		string.format("%.1f", Result.Calls),
+		string.format("%.1f", Result.Bytes),
+	}
+	return `|{table.concat(Cells, "|")}|`
+end
+
 local ServerSource, ClientSource = Generate()
+
+if Cell then
+	local Scenario: Scenario? = nil
+	for _, Candidate in SCENARIOS do
+		if Candidate.Name == Cell.Scenario then
+			Scenario = Candidate
+			break
+		end
+	end
+	assert(Scenario, `No scenario named {Cell.Scenario}`)
+	print(Row(Scenario :: Scenario, Cell.Native, ServerSource, ClientSource))
+	return
+end
 
 runtime.notice("These timings")
 print(
@@ -337,23 +390,42 @@ print("")
 print("|Scenario|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|")
 print("|---|---|---|---|---|---|---|")
 
+local Keys: { string } = {}
+local Jobs: { { Args: { string } } } = {}
 for _, Native in { true, false } do
+	local Mode = if Native then "native" else "interpreted"
 	for _, Scenario in SCENARIOS do
 		if Filter and not string.find(Scenario.Name, Filter, 1, true) then
 			continue
 		end
 
-		local Result = Run(Scenario, ServerSource, ClientSource, Native)
-		local Cells: { string } = {
-			Scenario.Name,
-			if Native then "native" else "interpreted",
-			Format(Result.Fire),
-			Format(Result.Flush),
-			Format(Result.Decode),
-			string.format("%.1f", Result.Calls),
-			string.format("%.1f", Result.Bytes),
-		}
-		print(`|{table.concat(Cells, "|")}|`)
+		table.insert(Keys, `{Scenario.Name}|{Mode}`)
+		table.insert(Jobs, { Args = { "--cell", Scenario.Name, Mode, "--frames", tostring(Frames) } })
+	end
+end
+
+local Rows = Parallel.Run(Jobs, {
+	Script = "Scenarios",
+	Workers = Workers,
+	Rounds = Rounds,
+	Cpus = Cpus,
+	Decimals = { 3, 3, 3, 1, 1 },
+})
+
+local ByKey: { [string]: { string } } = {}
+for Index, Key in Keys do
+	ByKey[Key] = Rows[Index]
+end
+
+for _, Native in { true, false } do
+	local Mode = if Native then "native" else "interpreted"
+	for _, Scenario in SCENARIOS do
+		if Filter and not string.find(Scenario.Name, Filter, 1, true) then
+			continue
+		end
+
+		local Row = assert(ByKey[`{Scenario.Name}|{Mode}`], `{Scenario.Name} has no row`)
+		print(`|{table.concat(Row, "|")}|`)
 	end
 end
 

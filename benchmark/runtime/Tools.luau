@@ -43,11 +43,13 @@ Tools.ORDER =
 
 --> What every table's reader should know first: no tool ran with a limit that refuses traffic. The
 --> bench fires far faster than an honest client, so each tool's caps are raised where it downloads
---> (download.luau), in its mode, or in BlinkBlox's definitions. NetRay ships its limits off, so
---> nothing is lifted there; its decode-work cap only has to cover what one bench packet decodes.
+--> (download.luau), in its mode, or in BlinkBlox's definitions. NetRay leaves two limits on, both above
+--> what the bench sends, and its checked schemas raise the decode-work cap to cover what one packet
+--> decodes.
 Tools.LIFTED = "Limits lifted on every tool: BlinkBlox's inbound limits, Packet's 8000-byte cap, QuickNet's rate "
-	.. "limit and packet caps, Warp's 8000-byte cap, Satset's token bucket; NetRay's are off unless a schema "
-	.. "declares them, and its decode-work cap is raised to the most its compiler takes. Nothing was refused."
+	.. "limit and packet caps, Warp's 8000-byte cap, Satset's token bucket; NetRay leaves MaxBatchMessages and "
+	.. "MaxUnreliableBytes on, both above what the bench sends, and the checked rows raise its decode-work cap to "
+	.. "the most its compiler takes. Nothing was refused."
 
 --> The packages a World mounts, those downloaded, and NetRay's compiled output beside them: its
 --> modules reach each other through `script.Parent`, so the directory must exist as instances. The
