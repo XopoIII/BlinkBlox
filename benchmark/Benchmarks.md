@@ -382,11 +382,13 @@ What the tables say:
   limits and runs `Frame` -- a failed write must leave nothing behind, and that is what it costs.
   Interpreted the decode is NetRay's too, 0.015 against 0.020: a reference is an index into the
   packet's Instance list either way.
-- **NetRay's v0.2.1 shared boolean byte makes its broadcast smaller than BlinkBlox's.** A
-  `Broadcast` frame costs NetRay 80,150 bytes to BlinkBlox's 85,000, where `WorldState` still costs
-  BlinkBlox 12,900 to NetRay's 13,700 and `SelfState` is 850 apiece. The `u8`/`f32` struct is still a
-  byte longer in NetRay, and BlinkBlox still frames a run of one `SelfState` index in three bytes
-  where NetRay puts a `u16` on every event.
+- **NetRay's server writes one run header for the broadcast; BlinkBlox writes a byte of event id
+  each.** A `Broadcast` frame costs NetRay 80,150 bytes to BlinkBlox's 85,000: both payloads are 16
+  bytes, and NetRay's hundred same-index events share one 3-byte `255/index/count` header while
+  BlinkBlox's `FireAll` writes a one-byte event id before each. That is 97 bytes a packet, 4,850 a
+  frame over fifty players. `WorldState` still costs BlinkBlox 12,900 to NetRay's 13,700 and
+  `SelfState` is 850 apiece; the `u8`/`f32` struct is still a byte longer in NetRay, and BlinkBlox
+  still frames a run of one `SelfState` index in three bytes where NetRay puts a `u16` on every event.
 - **`Validate = Full` costs NetRay 15 times its fire time on Booleans and eight on Entities, and
   buys nothing this harness can see.** A thousand booleans take 27.7 ms to fire natively rather
   than 1.8, a thousand entity structs 9.7 rather than 1.3, and the decode is the same: the checks

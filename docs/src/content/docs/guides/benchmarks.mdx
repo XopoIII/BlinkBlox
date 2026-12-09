@@ -263,9 +263,10 @@ decode 0.056 to BlinkBlox's 0.034. On `Instances` NetRay fires in 0.003 ms to Bl
 40 bytes to NetRay's 43[^input]; the `BatchUnreliable = false` row in
 [`benchmark/Benchmarks.md`](https://github.com/XopoIII/BlinkBlox/blob/main/benchmark/Benchmarks.md)
 is the eight calls every release before 1.6.0 shipped. BlinkBlox decodes a struct more than three
-times faster; NetRay's v0.2.1 shared boolean byte now makes its `Broadcast` 80,150 bytes a frame to
-BlinkBlox's 85,000, where `WorldState` still costs BlinkBlox 12,900 to NetRay's 13,700 and `SelfState`
-is 850 apiece, and BlinkBlox holds `SelfState`'s fire.
+times faster; NetRay's server writes the hundred same-index `Broadcast` events under one 3-byte run
+header, 80,150 bytes a frame to BlinkBlox's 85,000 (both payloads are 16 bytes; BlinkBlox writes a
+byte of event id each), where `WorldState` still costs BlinkBlox 12,900 to NetRay's 13,700 and
+`SelfState` is 850 apiece, and BlinkBlox holds `SelfState`'s fire.
 
 `Validate = Full` costs NetRay 15 times its fire time on Booleans and eight on Entities[^checked] and
 buys nothing the tables can see: a thousand booleans take 27.7 ms natively rather than 1.8, a thousand
