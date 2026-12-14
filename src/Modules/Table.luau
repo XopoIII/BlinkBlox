@@ -20,8 +20,9 @@ return {
 	end,
 	--- A copy of `Table` and everything it reaches, except the values of any key in `Shared`, which the
 	--- copy refers to rather than copies.
-	DeepClone = function(Table: { [any]: any }, Shared: { [any]: true }?): { [any]: any }
+	DeepClone = function(Table: any, Shared: { [any]: true }?): any
 		local Cache = {}
+		local SharedKeys: { [any]: true } = Shared or {}
 
 		local function Clone(Original: any): any
 			local Cached = Cache[Original]
@@ -35,7 +36,7 @@ return {
 				Cache[Original] = Copy
 
 				for Key, Value in Original do
-					if Shared and Shared[Key] then
+					if SharedKeys[Key] then
 						Copy[Key] = Value
 					else
 						Copy[Clone(Key)] = Clone(Value)

@@ -169,9 +169,13 @@ local function Collect(Declarations: { Node }, Channels: { Reliable: number, Unr
 		elseif Kind == "Event" then
 			--> Ordered events ride the unreliable channel, exactly as the generator routes them.
 			local Unreliable = (Value.Type == "Unreliable" or Value.Type == "OrderedUnreliable")
-			local Name = if Unreliable then "Unreliable" else "Reliable"
-			local Index = Channels[Name :: "Reliable"]
-			Channels[Name :: "Reliable"] = Index + 1
+			local Name: "Reliable" | "Unreliable" = if Unreliable then "Unreliable" else "Reliable"
+			local Index = if Unreliable then Channels.Unreliable else Channels.Reliable
+			if Unreliable then
+				Channels.Unreliable = Index + 1
+			else
+				Channels.Reliable = Index + 1
+			end
 
 			--> Call and Rate are deliberately absent. Call decides whether a listener is spawned,
 			--> Rate whether the server accepts it -- neither changes a byte, and a schema that only

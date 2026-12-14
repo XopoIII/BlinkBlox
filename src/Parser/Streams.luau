@@ -63,7 +63,10 @@ function Parser.StreamData(self: Parser, Name: Token, Structure: { [string]: any
 
 	local Data: TypeNode? = Structure.Data
 	if not Data then
-		return Refuse(`Stream "{Event}" has no Data`, "Add the state it streams", "A stream sends a state.")
+		Refuse(`Stream "{Event}" has no Data`, "Add the state it streams", "A stream sends a state.")
+		--> Unreachable: Refuse raises. Spelled out because a `never` return is one value to the
+		--> old solver, which wants two here.
+		return nil :: any, nil :: any
 	end
 
 	--> nil is how a cleared stream arrives, so the state itself cannot also be nil, and a pack has no

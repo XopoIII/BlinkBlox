@@ -232,7 +232,7 @@ function Declarations.Event(Declaration: Parser.Event)
 
 	--> The write's body without its function around it, for a FireAll that inlines it; the header
 	--> and the end are the function's, and stay with it.
-	local WriteBody = table.move(Write, 2, #Write - 1, 1, table.create(#Write - 2))
+	local WriteBody: { string } = table.move(Write, 2, #Write - 1, 1, table.create(#Write - 2) :: { string })
 
 	if IsSameContext then
 		State.UserTypes.PushLines(Write, 1, 0)

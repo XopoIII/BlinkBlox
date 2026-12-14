@@ -63,7 +63,7 @@ export type Primitive = {
 	MaxBytes: number?,
 }
 
-local Indexes = {
+local Indexes: { [string]: number } = {
 	Pascal = 1,
 	Camel = 2,
 	Snake = 3,
@@ -422,7 +422,7 @@ return {
 		option = true,
 
 		export = true,
-	},
+	} :: { [string]: boolean },
 
 	Primtives = Primitives,
 
@@ -431,12 +431,12 @@ return {
 	Casings = Indexes,
 
 	--> `option PackedBooleanReader`: see Generator/PackedBooleans.luau.
-	PackedBooleanReaders = { Auto = true, Bits = true, Rows = true },
+	PackedBooleanReaders = { Auto = true, Bits = true, Rows = true } :: { [string]: boolean },
 
 	--> `option VectorPacking`: a run of three `f32` fields through `buffer.writevectorf32x3`, which
 	--> Luau 0.747 adds behind a Roblox flag. Auto keeps the run when the VM has the call and falls
 	--> back to three writes when it does not; see Generator/Serde.luau.
-	VectorPackings = { Auto = true, Off = true, On = true },
+	VectorPackings = { Auto = true, Off = true, On = true } :: { [string]: boolean },
 
 	GetCasing = function(Case: Case): Cases
 		local Index = Indexes[Case]

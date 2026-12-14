@@ -155,11 +155,19 @@ local function Color(Text: string, ColorName: Color): string
 		return `<font color="{Colors[ColorName]}">{Text}</font>`
 	end
 
+	if not stdio then
+		return Text
+	end
+
 	return `{stdio.color(ColorName)}{Text}{stdio.color("reset")}`
 end
 
 local function Style(Text: string, StyleName: "bold" | "dim"): string
 	if IS_ROBLOX then
+		return Text
+	end
+
+	if not stdio then
 		return Text
 	end
 
@@ -171,7 +179,7 @@ function Error.SetCompact(Value: boolean)
 end
 
 function Error.GetNameFromCode(From: number): string
-	for Name, Code in Error do
+	for Name, Code in Error :: { [string]: any } do
 		if Code == From then
 			return Name :: string
 		end

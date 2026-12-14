@@ -46,7 +46,9 @@ function Parser.Reference(self: Parser, Bucket: Bucket, Identifier: string): (Sc
 		end
 
 		local Symbols = Scope.Symbols
-		local Symbol = if Offset == Length then Symbols[Bucket][Index] else Symbols.Scopes[Index]
+		local Symbol = if Offset == Length
+			then (if Bucket == "Types" then Symbols.Types[Index] else Symbols.Scopes[Index])
+			else Symbols.Scopes[Index]
 
 		--> Nothing found in the current scope search upwards
 		if Symbol == nil then
@@ -89,10 +91,17 @@ function Parser.SetReference(self: Parser, Bucket: Bucket, Identifier: Token, De
 	end
 
 	self.Symbols[Name] = true
-	self.Scope.Symbols[Bucket][Name] = {
-		To = Declaration,
-		Name = Identifier,
-	} :: Reference
+	if Bucket == "Types" then
+		self.Scope.Symbols.Types[Name] = {
+			To = Declaration,
+			Name = Identifier,
+		} :: Reference
+	else
+		self.Scope.Symbols.Scopes[Name] = {
+			To = Declaration,
+			Name = Identifier,
+		} :: any
+	end
 end
 
 function Parser.GetGenerics(self: Parser): Generics?
@@ -102,7 +111,7 @@ function Parser.GetGenerics(self: Parser): Generics?
 
 	local OpenChevrons = self:TryConsume("OpenChevrons")
 	if not OpenChevrons then
-		return
+		return nil
 	end
 
 	--> Parse generics

@@ -207,7 +207,7 @@ function Utility.Parse(Reader: Reader): Options
 		end
 
 		if not Excluded then
-			Options[Name] = Parsed
+			(Options :: { [string]: any })[Name] = Parsed
 		end
 	end
 

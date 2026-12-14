@@ -95,7 +95,8 @@ local function Loops(Node: Parser.TypeNode?): boolean
 		return Loops(Node.Value.Of)
 	elseif Node.Type == "Struct" or Node.Type == "Tuple" or Node.Type == "TagEnum" then
 		--> A tagged enum's variants are structs, which are type nodes like the fields of the others
-		for _, Field in Node.Value.Values :: { Parser.TypeNode } do
+		local Values = (Node.Value :: any).Values
+		for _, Field in Values :: { Parser.TypeNode } do
 			if Loops(Field) then
 				return true
 			end

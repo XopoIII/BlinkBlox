@@ -395,7 +395,7 @@ function Block.Branch(
 
 	--> Create new branch
 	if Branch == "Conditional" then
-		Parent:Line(`elseif {Left} {Operators[Operator]} {Right} then`)
+		Parent:Line(`elseif {Left} {Operators[Operator :: EqualityOperator]} {Right} then`)
 	else
 		Parent:Line(`else`)
 	end

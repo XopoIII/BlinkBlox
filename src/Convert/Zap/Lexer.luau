@@ -89,10 +89,8 @@ function Lexer.Tokenise(Source: string): { Token }
 		Position = Finish + 1
 	end
 
-	table.insert(
-		Tokens,
-		{ Kind = "End", Text = "the end of the file", Line = Line, Start = Length + 1, Finish = Length }
-	)
+	local Last: Token = { Kind = "End", Text = "the end of the file", Line = Line, Start = Length + 1, Finish = Length }
+	table.insert(Tokens, Last)
 	return Tokens
 end
 

@@ -182,8 +182,9 @@ function Declarations(Self: Stream, Settings: Options.Settings, Closing: string?
 		Self.Comments = {}
 
 		Self.Subject = Outer
-		Declaration.Comments = Comments
-		table.insert(Body, Declaration)
+		local Finished = Declaration :: any
+		Finished.Comments = Comments
+		table.insert(Body, Finished)
 	end
 end
 

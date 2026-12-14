@@ -59,19 +59,21 @@ if ! cmp -s build/.luaurc.before .luaurc; then
 fi
 rm build/.luaurc.before
 
+# luau-lsp 1.71 made the new solver the default; the passes below are the old one, and the one
+# further down is the new one. Both are checked, so each says which it means.
 echo "type-check: compiler (src)"
-luau-lsp analyze --defs globalTypes.d.luau src
+luau-lsp analyze --defs globalTypes.d.luau --flag:LuauSolverV2=false src
 
 echo "type-check: Studio plugin (plugin/src)"
 rojo sourcemap default.project.json --output build/sourcemap.json >/dev/null
-luau-lsp analyze --sourcemap build/sourcemap.json --defs globalTypes.d.luau plugin/src
+luau-lsp analyze --sourcemap build/sourcemap.json --defs globalTypes.d.luau --flag:LuauSolverV2=false plugin/src
 
 # The compiler's OUTPUT, as a game's editor sees it. Every generated module declares `--!strict`, and
 # until 0.32.0 the test schemas' modules carried about 190 strict errors between them -- invisible
 # here, since only the compiler's own source was analysed. test/Golden is the committed output of
 # every test schema, so an emitter change that breaks strict mode fails here instead of in a game.
 echo "type-check: generated modules (test/Golden)"
-luau-lsp analyze --defs globalTypes.d.luau test/Golden
+luau-lsp analyze --defs globalTypes.d.luau --flag:LuauSolverV2=false test/Golden
 
 # The same modules under the new type solver, which Studio offers a game and a game's editor may use.
 # Test.blink's pair is left out: at 20,000 lines they are past the size the solver finishes inferring

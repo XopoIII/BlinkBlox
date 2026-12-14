@@ -287,7 +287,7 @@ function Traffic.Members()
 end
 
 --- The TypeScript declarations of the two members, typed as the Luau module types them.
-function Traffic.Typescript(Options: { [string]: any }, Casing: Settings.Cases): { string }
+function Traffic.Typescript(Options: { TrafficStats: boolean?, Casing: string? }, Casing: Settings.Cases): { string }
 	if Options.TrafficStats ~= true then
 		return {}
 	end
