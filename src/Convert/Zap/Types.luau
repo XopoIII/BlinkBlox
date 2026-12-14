@@ -270,16 +270,17 @@ local function Primary(Self: Stream): Type
 	end
 
 	--> A name, or a path through namespaces: scopes are named the same way.
+	local Qualified: string = Name
 	while Stream.Accept(Self, ".") do
-		Name ..= `.{Stream.Word(Self, "a name").Text}`
+		Qualified ..= `.{Stream.Word(Self, "a name").Text}`
 	end
 
-	if Name == "AlignedCFrame" then
+	if Qualified == "AlignedCFrame" then
 		Stream.Note(Self, "Lossy", "AlignedCFrame became CFrame: there is no axis-aligned encoding", Token.Line)
 	end
 
-	local Builtin = BUILTIN[Name]
-	return if Builtin then Draft.Primitive(Builtin) else Draft.Reference(Name)
+	local Builtin = BUILTIN[Qualified]
+	return if Builtin then Draft.Primitive(Builtin) else Draft.Reference(Qualified)
 end
 
 --- A type, with any `[..]` and `?` after it.

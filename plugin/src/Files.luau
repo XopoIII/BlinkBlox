@@ -33,7 +33,7 @@ function Files.Folder(): Folder
 		SaveFolder = Folder
 	end
 
-	return SaveFolder
+	return SaveFolder :: Folder
 end
 
 --- Writes `Source` under `Name`, replacing a file of that name. One undo step.

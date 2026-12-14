@@ -25,11 +25,11 @@ local DOUBLE = Common.DOUBLE
 local Asserts = AssertsModule.Asserts
 
 local function GenerateNumberGenerator(Type: string, Bytes: number): (TypePrefab, { Type: string, Generate: Generate })
-	local Prefab = {
-		Read = function(Variable: string, Block: Block)
+	local Prefab: TypePrefab = {
+		Read = function(Variable: string, Block: Block, _Range: Common.NumberRange?, _Components: { string }?)
 			Block:Line(`{Block:Declare(Variable)} = buffer.read{Type}({RECIEVE_BUFFER}, {Block:Read(Bytes)})`)
 		end,
-		Write = function(Value: string, Block: Block)
+		Write = function(Value: string, Block: Block, _Range: Common.NumberRange?, _Components: { string }?)
 			Block:Line(`buffer.write{Type}({SEND_BUFFER}, {Block:Allocate(Bytes)}, {Value})`)
 		end,
 	}
@@ -67,14 +67,14 @@ local function WriteTriple(Offset: string, Value: string, Block: Block)
 end
 
 local function GenerateTripleGenerator(High: string): (TypePrefab, { Type: string, Generate: Generate })
-	local Prefab = {
-		Read = function(Variable: string, Block: Block)
+	local Prefab: TypePrefab = {
+		Read = function(Variable: string, Block: Block, _Range: Common.NumberRange?, _Components: { string }?)
 			local Offset = Block:Read(TRIPLE)
 			Block:Line(
 				`{Block:Declare(Variable)} = buffer.readu16({RECIEVE_BUFFER}, {Offset}) + buffer.read{High}({RECIEVE_BUFFER}, {Offset} + 2) * 0x10000`
 			)
 		end,
-		Write = function(Value: string, Block: Block)
+		Write = function(Value: string, Block: Block, _Range: Common.NumberRange?, _Components: { string }?)
 			WriteTriple(Block:Allocate(TRIPLE), Value, Block)
 		end,
 	}

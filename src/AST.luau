@@ -76,11 +76,7 @@ export type Body = Node<"Body", {
 export type Declarations = Grammar.Declarations
 export type TypeNode = | Map | Set | Enum | TagEnum | Tuple | Struct | Primitive | Generic | Array | Optional
 
-export type Declaration = Node<Declarations, {
-	[any]: any,
-}, {
-	[any]: any,
-}>
+export type Declaration = Node<Declarations, any, any>
 
 export type Array = Node<"Array", {
 	Of: TypeNode,

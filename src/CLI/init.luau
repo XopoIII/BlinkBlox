@@ -104,7 +104,7 @@ local function PrintHelpMessage()
 		end
 	end
 
-	table.sort(Sorted, function(a, b)
+	table.sort(Sorted, function(a: Argument, b: Argument)
 		return a.Aliases[1] < b.Aliases[1]
 	end)
 
@@ -119,8 +119,24 @@ end
 
 local RawArguments = process.args
 
---> Parse optional arguments
-local Arguments = {}
+--> Parse optional arguments. Every flag ARGUMENTS lists is a field, filled by the loop below.
+type ParsedArguments = {
+	Help: boolean,
+	Version: boolean,
+	Watch: boolean,
+	Silent: boolean,
+	Compact: boolean,
+	YesToAll: boolean,
+	Check: boolean,
+	Verify: boolean,
+	Json: boolean,
+	Profile: boolean,
+	From: boolean,
+	OutputAst: boolean,
+	Statistics: boolean,
+}
+
+local Arguments = {} :: ParsedArguments
 local IsFlag: { [string]: true } = {}
 for Key, Argument in ARGUMENTS do
 	local IsSupplied = false
@@ -132,7 +148,7 @@ for Key, Argument in ARGUMENTS do
 		end
 	end
 
-	Arguments[Key] = IsSupplied
+	(Arguments :: any)[Key] = IsSupplied
 end
 
 --> The config path is the first argument that is not a flag, rather than argument #1.
@@ -182,7 +198,7 @@ end
 --> A draft is written once, from definitions that are not a schema: there is nothing to watch, no
 --> outputs to verify, and no diagnostics to report as JSON.
 for _, Other in { "Watch", "Verify", "Json" } do
-	if From and Arguments[Other] then
+	if From and (Arguments :: any)[Other] then
 		print(Color(`"--from" cannot be combined with "{ARGUMENTS[Other].Aliases[#ARGUMENTS[Other].Aliases]}"`, "red"))
 		process.exit(1)
 	end

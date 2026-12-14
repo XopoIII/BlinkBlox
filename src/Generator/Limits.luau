@@ -157,7 +157,7 @@ function Limits.Declarations(Declarations: { Parser.Declaration }, Word: (string
 		elseif Kind == "Event" then
 			--> A stream's `Data` is its wire pack, `(Value: T?, ServerTime: u16)`; the schema declared `T`,
 			--> and the table mirrors the schema.
-			local Data = if Value.Stream then Value.Stream.Value else Value.Data
+			local Data = if Value.Stream then (Value.Stream :: any).Value else Value.Data
 			Add(Declaration.Name, if Data then Limits.Of(Data, Word) else nil)
 		elseif Kind == "Function" then
 			local Parts = {}

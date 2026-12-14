@@ -217,21 +217,20 @@ end
 
 --- The declaration a keyword of class `Type` opens, its keyword and name already consumed.
 local function ParseDeclaration(self: Parser, Type: string, Name: Token, Keyword: Token): Declaration
-	local Declaration: Declaration
 	if Type == "Type" then
 		local Node = self:Type(Name, Keyword)
 		local Value: Attributes = Node.Value
 		Value.Scope = self.Scope
-		Declaration = Node
+		return Node :: Declaration
 	elseif Type == "Event" then
-		Declaration = self:Event(Name)
+		return self:Event(Name) :: Declaration
 	elseif Type == "Function" then
-		Declaration = self:Function(Name)
+		return self:Function(Name) :: Declaration
 	elseif Type == "Scope" then
-		Declaration = self:Namespace(Name)
+		return self:Namespace(Name) :: Declaration
 	end
 
-	return Declaration
+	error(`Unknown declaration type "{Type}"`)
 end
 
 --- Refuses an `export` on a declaration that cannot be one.

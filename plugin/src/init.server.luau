@@ -42,7 +42,7 @@ local Toolbar = plugin:CreateToolbar("BlinkBlox Suite")
 local EditorButton = Toolbar:CreateButton("Editor", "Opens the configuration editor", "rbxassetid://82123176343108")
 EditorButton.ClickableWhenViewportHidden = true
 
-local Template = script.Widget
+local Template = (script :: any).Widget
 local FileTemplate = Template.Side.Content.Top.Files.File:Clone()
 
 --> Remove templates
@@ -54,7 +54,7 @@ ErrorWidget.Name = "Generation Error"
 ErrorWidget.Title = "Error"
 ErrorWidget.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
-local ErrorInterface = script.Error:Clone()
+local ErrorInterface = (script :: any).Error:Clone()
 ErrorInterface.Visible = true
 ErrorInterface.Parent = ErrorWidget
 
@@ -65,7 +65,7 @@ EditorWidget.Name = "BlinkBlox Editor"
 EditorWidget.Title = "Configuration Editor"
 EditorWidget.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
-local EditorInterface = script.Widget
+local EditorInterface = (script :: any).Widget
 EditorInterface.Size = UDim2.fromScale(1, 1)
 EditorInterface.Parent = EditorWidget
 
@@ -108,14 +108,14 @@ local Tweens = {
 			Content = TweenService:Create(Content, EXPAND_TWEEN, { GroupTransparency = 0 }),
 			Overlay = TweenService:Create(Overlay, EXPAND_TWEEN, { BackgroundTransparency = 0.5 }),
 			Settings = TweenService:Create(Settings, EXPAND_TWEEN, { ImageTransparency = 1 }),
-		},
+		} :: { [string]: Tween },
 
 		Retract = {
 			Side = TweenService:Create(Side, EXPAND_TWEEN, { Position = Side.Position }),
 			Content = TweenService:Create(Content, EXPAND_TWEEN, { GroupTransparency = 1 }),
 			Overlay = TweenService:Create(Overlay, EXPAND_TWEEN, { BackgroundTransparency = 1 }),
 			Settings = TweenService:Create(Settings, EXPAND_TWEEN, { ImageTransparency = 0 }),
-		},
+		} :: { [string]: Tween },
 	},
 }
 
@@ -163,7 +163,7 @@ local function LoadFiles()
 
 	--> Load new files
 	local FileInstances = FileStore.Folder():GetChildren()
-	table.sort(FileInstances, function(a, b)
+	table.sort(FileInstances, function(a: Instance, b: Instance)
 		return a.Name < b.Name
 	end)
 
@@ -302,7 +302,7 @@ local function OnQuickClear()
 end
 
 local function OnImport()
-	local File: File? = StudioService:PromptImportFile({ "blink", "txt" })
+	local File: File? = StudioService:PromptImportFileAsync({ "blink", "txt" }) :: any
 	if not File then
 		return
 	end

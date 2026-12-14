@@ -35,7 +35,7 @@ local function ShouldntWrap(value: any): boolean
 	return true
 end
 
-local Cache
+local Cache: { [any]: boolean } = {}
 local INDENT = string.rep(" ", 3)
 
 local function Noop() end

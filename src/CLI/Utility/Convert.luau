@@ -107,7 +107,7 @@ end
 --- Compiles the draft with the compiler itself: a draft that does not compile is the converter's
 --- bug, and is said to be one instead of being left for its reader to find.
 local function Compiles(Text: string): (boolean, { string })
-	local Success, Result = pcall(Library.Compile, Text)
+	local Success, Result = pcall(Library.Compile, Text, nil)
 	if not Success then
 		return false, { tostring(Result) }
 	end

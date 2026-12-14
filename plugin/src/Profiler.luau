@@ -11,7 +11,7 @@
 local Profiler = {}
 
 --> Interface Instances
-local Container: typeof(script.Parent.Widget) = script.Widget
+local Container = (script :: any).Widget
 local DebugContainer = Container.Debug
 local MetricTemplate = DebugContainer.Metric:Clone()
 
