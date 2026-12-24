@@ -339,8 +339,7 @@ listener is dropped.
 The queue holds 256 events. On the server it is filled by clients, so once it is full further events
 are dropped without a word: an event the game declares but never listens to cannot be used to grow
 server memory or fill the output. On the client it stops at 256 too, and warns once when it fills,
-because there it usually means a listener somebody forgot. Before 1.0.0 the client's queue grew for as
-long as the server sent and warned on every event past 256.
+because there it usually means a listener somebody forgot.
 
 ### Packets that cannot be decoded
 A packet that fails to decode -- truncated, carrying an index no event has, or failing a range -- is
@@ -420,7 +419,7 @@ end
 ```
 
 Each call to `Iter` returns an iterator that removes what it yields, so a second loop in the same frame
-sees only what arrived since. `Next` is the same function under its old name, deprecated since 0.14.1 and
+sees only what arrived since. `Next` is the same function under its old, deprecated name and is
 still generated beside `Iter` so older code keeps working; use `Iter`.
 
 On the server a polled event's queue is filled by clients, so it stops taking events once it holds 256

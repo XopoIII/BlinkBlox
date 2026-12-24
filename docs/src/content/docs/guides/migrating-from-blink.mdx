@@ -1,13 +1,22 @@
 ---
 title: Migrating from Blink
-description: Moving a game from upstream Blink 0.18.x to BlinkBlox -- what stays, what the new compiler refuses, and what a running game will notice.
+description: Moving a game from upstream Blink 0.18.x to the current BlinkBlox -- what stays, what the current compiler refuses, and what a running game will notice.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 
-BlinkBlox forked from upstream Blink at `v0.18.8`, and was called Blink until 0.28.0. A schema written
-for Blink 0.18.x is a BlinkBlox schema: the language only grew. What changes is the compiler's name,
-the bytes on the wire, a handful of schemas it now refuses, and some runtime behaviour on the server.
+BlinkBlox forked from upstream Blink at `v0.18.8`, and was called Blink until 0.28.0. The current
+release is 1.6.6. A schema written for Blink 0.18.x is a BlinkBlox schema: the language only grew.
+What changes is the compiler's name, the bytes on the wire, a handful of schemas it now refuses, and
+some runtime behaviour on the server.
+
+<Aside type="note" title="Versions on this page">
+BlinkBlox versions below 1.0 are earlier releases of this fork. Where this page names one, it is
+history or the release a change arrived in; the sections before "Earlier fork releases" describe
+what the current compiler does. Upstream's rewrite branch, which it numbered 1.0 pre-releases, is a
+different compiler and not BlinkBlox 1.x. See [What's new](/BlinkBlox/guides/whats-new/) and the
+[Changelog](/BlinkBlox/changelog/) for the release history.
+</Aside>
 
 ## The short version
 
@@ -55,22 +64,17 @@ new `--profile`, are listed under [Command line](/BlinkBlox/getting-started/cli/
 
 ## The wire format is not upstream's
 
-BlinkBlox packs data differently from Blink 0.18.x, so a module built by one cannot decode traffic from
-a module built by the other:
-
-- **0.21.0** put booleans and optional flags into a shared bitfield, encoded lengths relative to their
-  minimum, and added `OrderedUnreliable`.
-- **0.27.0** packed `boolean[]` eight elements to a byte.
-
-Since 0.23.0 each pair of modules also carries a **schema signature**, a hash of every event and
-function and the types they carry, plus a wire-format version. The server publishes it on its
-reliable remote, and the client checks it when it is required: a mismatch is an error at startup
-rather than one event silently decoded as another. A server built by upstream Blink publishes no
-signature at all, so a BlinkBlox client errors after waiting five seconds for one.
+BlinkBlox packs data differently from upstream Blink 0.18.x, so a module built by one cannot decode
+traffic from a module built by the other. Every pair of BlinkBlox modules also carries a **schema
+signature**, a hash of every event and function and the types they carry, plus the current
+wire-format version (`WIRE_VERSION` 4 since 1.4.0). The server publishes it on its reliable remote,
+and the client checks it when it is required: a mismatch is an error at startup rather than one
+event silently decoded as another. A server built by upstream Blink publishes no signature at all, so
+a BlinkBlox client errors after waiting five seconds for one.
 
 The practical rule: regenerate both modules with the same compiler, from the same schema, with the
 same profile, and ship them together. See [Wire compatibility](/BlinkBlox/reference/wire-compatibility/)
-for exactly what the signature covers.
+for what the signature covers and which releases changed the bytes.
 
 ## Deprecated spellings
 
@@ -99,7 +103,7 @@ misbehaved at runtime -- usually silently -- and is refused at compile time inst
 | `E3022` | A type that refers to itself. | Restructure it; references are inlined, so a type cannot contain itself. |
 | `E3024` | The same option set twice. | Keep one. |
 | `E3029` | An enum with no values, or more than 256. | An enum travels as one byte. |
-| `E3030` | More than 256 reliable events and functions, or more than 256 unreliable events. | Each channel numbers its declarations with one byte; upstream sent the 257th as the first. |
+| `E3030` | More than 255 reliable events and functions, or more than 255 unreliable events. | Each channel holds 255 declarations: byte 255 marks a run on the wire. Split the schema's traffic or move events to the other channel. |
 | `E2003` | A numeric option that is not a positive whole number, or an unknown `Casing`. | Fix the value. |
 
 New warnings are worth reading too. `W3019` means an unreliable event may exceed its budget under
@@ -126,6 +130,9 @@ the 1000-byte limit Roblox enforces; bound the field it names.
   at most once a second per player, or handed to `SetPacketDropHandler` instead when you install it.
 - **The server can invoke a client**, with a `From: Server` function. Existing functions are
   `From: Client` by default and unchanged.
+- **Unreliable events are batched by default.** A frame's unreliable events are gathered into as few
+  packets as the unreliable limit allows, sent at the flush, instead of one remote call each. Set
+  `option BatchUnreliable = false` for a schema that wants each send out as it is made.
 
 ### On both sides
 
@@ -148,14 +155,20 @@ the 1000-byte limit Roblox enforces; bound the field it names.
   stub, and `On` returns a disconnect function and `Iter` iterates zero times, so stories do not error.
   See [Generated API](/BlinkBlox/reference/generated-api/#edit-mode).
 
-## Upgrading from the fork's 0.26 or older
+## Earlier fork releases (pre-1.0)
+
+This section is historical: it lists what changed between the fork's early 0.x releases, for a game
+still on a pre-1.0 build. If you are coming from upstream Blink or starting a new schema, the
+sections above are all you need; the short version applies to every older build too, and the full
+history is in the [Changelog](/BlinkBlox/changelog/).
 
 A game already on this fork, from before the rename, has less to do than one coming from upstream,
-but more than a version bump. Everything below is in the [Changelog](/BlinkBlox/changelog/).
+but more than a version bump.
 
 - **Recompile both modules and ship them together.** 0.27.0 packed `boolean[]` eight to a byte and
-  moved `WIRE_VERSION` to 2, so a 0.26 client refuses a 0.27+ server at startup and the other way
-  round. See [Wire compatibility](/BlinkBlox/reference/wire-compatibility/).
+  moved `WIRE_VERSION` to 2, and 1.4.0 moved it to 4 with run framing, so a client and a server from
+  different wire versions refuse each other at startup. See
+  [Wire compatibility](/BlinkBlox/reference/wire-compatibility/).
 - **The inbound byte budget is on by default** (0.27.0). Each player's packets are charged against
   [`InboundBytesPerSecond`](/BlinkBlox/language/options/#inboundbytespersecond-inboundburst), which
   defaults to `8 * MaxPacketSize` (65536 bytes a second), with a burst of one second of it. A packet
@@ -163,7 +176,7 @@ but more than a version bump. Everything below is in the [Changelog](/BlinkBlox/
   A game that sends more than that from one client must raise it. Refusals reach the rate-limit
   handler with `Event` nil, which is why the handler's `Event` is `string?` since 0.27.0.
 - **The binary and release assets are renamed** from `blink` to `blinkblox` (0.28.0). Replace the
-  tool's line in `rokit.toml` with `blinkblox = "XopoIII/BlinkBlox@1.6.5"`, or run
+  tool's line in `rokit.toml` with `blinkblox = "XopoIII/BlinkBlox@1.6.6"`, or run
   `rokit add XopoIII/BlinkBlox blinkblox`, and update scripts that call `blink`. Rokit may ask you to
   trust the tool again under its new name (`rokit trust XopoIII/BlinkBlox`). The remotes,
   `_G._BLINK` and the `.blink` extension keep their names.
@@ -185,5 +198,6 @@ but more than a version bump. Everything below is in the [Changelog](/BlinkBlox/
 
 <Aside type="tip">
 The upstream `rewrite` branch (Blink 1.0 pre-releases) is a different compiler with a different
-schema dialect and runtime. This page is about the 0.18.x line, which BlinkBlox continues.
+schema dialect and runtime, and is not BlinkBlox 1.x. This page is about the 0.18.x line, which
+BlinkBlox continues.
 </Aside>

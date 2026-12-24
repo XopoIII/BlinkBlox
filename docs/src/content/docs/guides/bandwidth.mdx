@@ -32,6 +32,7 @@ Inside a packet, each item carries a small header in front of its payload:
 | Item | Header |
 |---|---|
 | Reliable or `Unreliable` event | 1 byte: the event's index |
+| Run of four or more consecutive events of one index | 3 bytes: 255, the index and the count less one, in place of a byte of index each |
 | `OrderedUnreliable` event | 3 bytes: the index and a 2-byte sequence number |
 | Stream | 1 byte: the index; the stamp every packet carries orders it |
 | Function call | 2 bytes: the index and the call's id |
@@ -58,8 +59,7 @@ struct Stance {
 ```
 
 Three booleans and two presence flags are five bits, so `Stance` is one byte of flags plus whichever
-of the two `u8`s are present: **1 to 3 bytes**. Before 0.21.0 each of those five took a byte of its
-own.
+of the two `u8`s are present: **1 to 3 bytes**.
 
 A new block starts where the generated code branches or loops, and bits do not cross into it:
 

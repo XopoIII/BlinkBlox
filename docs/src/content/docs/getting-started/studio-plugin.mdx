@@ -108,8 +108,8 @@ the menu button again closes it.
 ### Searching
 
 Type into the search box and press <kbd>Enter</kbd> to show only the files whose names contain what
-you typed. The match is plain, case-sensitive text: since 0.28.0, `(`, `[`, `%`, `.` and `-` mean
-themselves rather than being read as a Lua pattern. Clicking the box clears it; press
+you typed. The match is plain, case-sensitive text: `(`, `[`, `%`, `.` and `-` mean themselves
+rather than being read as a Lua pattern. Clicking the box clears it; press
 <kbd>Enter</kbd> on an empty box to show every file again. Leaving the box without pressing
 <kbd>Enter</kbd> changes nothing.
 
@@ -232,9 +232,8 @@ working.
 Generating again **updates the three modules in place**. They stay the same instances, so an open
 script tab, a breakpoint, or an `ObjectValue` pointing at one survives regeneration. **Nothing else in
 the folder is touched**: a wrapper module or configuration script you keep beside the generated ones
-stays. Before 0.23.0 the plugin emptied the folder on every generation. The one exception is an
-instance of another class sitting on one of the three names -- a `Folder` named `Server`, say -- which
-is replaced, with a warning in the Output window saying so.
+stays. The one exception is an instance of another class sitting on one of the three names -- a
+`Folder` named `Server`, say -- which is replaced, with a warning in the Output window saying so.
 
 Generating is one undo step, and all or nothing: if writing one module fails, the ones written before
 it are rolled back, and the Error window says what failed.
@@ -379,19 +378,16 @@ until you finish typing it.
 </Tabs>
 
 One diagnostic is shown at a time: the error when the schema does not parse, otherwise its first
-warning. Only the first line of what it points at is marked. Before 0.28.0 the editor never showed a
-warning at all -- each one was cleared by the parse that raised it and printed to the Output window
-on every keystroke instead. Warnings now appear here and are not printed.
+warning. Only the first line of what it points at is marked. Warnings appear here and are not printed
+to the Output window.
 
 ### Large files
 
 The editor does little per keystroke however long the schema is. It re-colours the document at most
 once a frame, and parses it -- which is what finds diagnostics and the names autocomplete offers --
-once typing has paused for 0.3 seconds: on a 1,200-line schema each costs about 15ms, and both used
-to run on every key. It draws the document once per change, and a diagnostic costs the same wherever it is -- until 0.23.0, a
-diagnostic on line 800 rebuilt 800 instances on every keystroke, about 39ms. Line numbers past the
-first 2,000 are created as they are needed; a longer document used to crash the editor. The mouse
-wheel scrolls two lines at a time.
+once typing has paused for 0.3 seconds: on a 1,200-line schema each costs about 15ms. It draws the
+document once per change, and a diagnostic costs the same wherever it is on the page. Line numbers
+past the first 2,000 are created as they are needed. The mouse wheel scrolls two lines at a time.
 
 <Aside type="tip">
 	Right-click the menu button twice within a second to toggle a timing overlay that breaks down

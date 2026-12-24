@@ -94,7 +94,8 @@ to hold each release to the one before it: nothing may get slower.
 
 Each tool fires 1000 events a frame from client to server, on
 [LuneBlox](https://github.com/XopoIII/LuneBlox) -- the Luau version and flags Roblox runs, without
-Roblox -- on an Intel Core i7-13700K, with BlinkBlox 1.6.3, on 2026-12-09. Each figure is the median
+Roblox -- on an Intel Core i7-13700K, with BlinkBlox 1.6.3 (the generated code is unchanged through
+1.6.5), on 2026-12-09. Each figure is the median
 of three runs of 200 frames, every tool in a process of its own, each cell pinned to one performance
 core at high priority. Blink is the original project BlinkBlox forked from, at its last release,
 0.18.9, and NetRay Compile is v0.2.1. "Send" is a frame's thousand fires and the flush into a packet,
@@ -151,8 +152,8 @@ validation and compression are measured in
 The frame rates in Studio, a server sending to fifty players, unreliable inputs, a schema of 128
 events, the bandwidth and the methodology are in
 [Benchmarks](https://xopoiii.github.io/BlinkBlox/guides/benchmarks/) and
-[`benchmark/Benchmarks.md`](benchmark/Benchmarks.md). What 1.0.0 changed is in
-[What's new in 1.0](https://xopoiii.github.io/BlinkBlox/guides/whats-new/).
+[`benchmark/Benchmarks.md`](benchmark/Benchmarks.md). Release highlights are in
+[What's new](https://xopoiii.github.io/BlinkBlox/guides/whats-new/).
 
 ## Where it comes from
 

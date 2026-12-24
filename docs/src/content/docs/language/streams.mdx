@@ -173,9 +173,9 @@ decisions. Drawing about one interval in the past, `ServerTime` of the two state
 
 A stream's packet is an `OrderedUnreliable` event whose data is `(Value: Data?, ServerTime: u16)`:
 the index, a byte of presence bits, the two-byte stamp, then the state. That is 4 bytes of header, and a
-cleared stream's packet is those 4 bytes alone. Until 0.40.0 a stream also carried an
-`OrderedUnreliable` event's two-byte sequence number, one per player, so every player was sent their own
-copy; the stamp orders a stream just as well, and the same packet now goes to everyone.
+cleared stream's packet is those 4 bytes alone. The stamp orders a stream, so it carries no
+`OrderedUnreliable` event's per-player two-byte sequence number, and the same packet goes to every
+player.
 
 The [size analysis](/BlinkBlox/language/options/#maxunreliablesize) counts the state in full rather
 than as the optional it travels as, since every packet but the clear carries it: a state that can

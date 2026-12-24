@@ -2,18 +2,18 @@
 # For more information, see https://github.com/rojo-rbx/rokit
 #
 # Every version here is pinned exactly. Run `rokit install` after cloning to get all of them.
-# Versions are the latest stable releases as of 2026-12-14.
+# Versions are the latest stable releases as of 2026-12-24.
 #
-# Lune is this project's fork, LuneBlox: upstream Lune 0.10.5 runs Luau 0.709, and Roblox runs 0.748
+# Lune is this project's fork, LuneBlox: upstream Lune 0.10.5 runs Luau 0.709, and Roblox runs 0.751
 # with its own set of Luau's flags. LuneBlox runs the Luau Roblox runs, with Roblox's flags.
 
 [tools]
-rojo = "rojo-rbx/rojo@7.7.1"                # file <-> Studio sync, and sourcemaps for luau-lsp
-luneblox = "XopoIII/LuneBlox@0.15.1"        # Luau runtime: runs the compiler CLI, tests and benchmarks
+rojo = "rojo-rbx/rojo@7.8.1"                # file <-> Studio sync, and sourcemaps for luau-lsp
+luneblox = "XopoIII/LuneBlox@0.16.0"        # Luau runtime: runs the compiler CLI, tests and benchmarks
 stylua = "JohnnyMorganz/StyLua@2.7.0"       # formatter
 selene = "Kampfkarren/selene@0.33.0"        # linter
 luau-lsp = "JohnnyMorganz/luau-lsp@1.71.0"  # editor LSP, and `luau-lsp analyze` for the type gate
-lefthook = "evilmartians/lefthook@2.3.2"    # git hooks
+lefthook = "evilmartians/lefthook@2.3.3"    # git hooks
 darklua = "seaofvoices/darklua@0.19.0"      # bundler for release builds and the Studio plugin
 run-in-roblox = "rojo-rbx/run-in-roblox@0.3.0"
 # The two publishers, run by hand at a release, once the release workflow has uploaded the artifacts

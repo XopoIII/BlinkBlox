@@ -83,7 +83,8 @@ hashes `WIRE_VERSION`, a number the compiler bumps by hand whenever a type's byt
 |---|---|---|
 | 1 | 0.23.0 to 0.26.x | The first version, introduced with the signature. |
 | 2 | 0.27.0 to 0.39.x | `boolean[]` packed eight elements to a byte. |
-| 3 | 0.40.0 onward | Varint lengths; enums and tags in the bitfield; streams without a sequence number. |
+| 3 | 0.40.0 to 1.3.9 | Varint lengths; enums and tags in the bitfield; streams without a sequence number. |
+| 4 | 1.4.0 onward | Run framing: four or more consecutive events of one index share a three-byte header. A channel holds at most 255 declarations. |
 
 ## Releases that changed the wire
 
@@ -109,15 +110,19 @@ hashes `WIRE_VERSION`, a number the compiler bumps by hand whenever a type's byt
 | 0.38.1 | No change to the format. | 0.27.0 to 0.39.x. |
 | 0.38.2 | No change to the format. | 0.27.0 to 0.39.x. |
 | 0.39.0 | [Stamps](/BlinkBlox/language/stamps/) added: a stamped event carries two bytes after its values, and the stamp is part of the schema signature. `Per: Player` changes which player a stream is sent to, not what a client receives. Schemas that use neither compile to the same bytes. | 0.27.0 to 0.39.x. |
-| 0.40.0 | `WIRE_VERSION` 3. A length nobody bounded, or one whose span needs two bytes, is a varint; a span past two bytes takes three where it took four. An enum's index and a tagged enum's tag are bits in the bitfield rather than a byte each. A stream carries no sequence number, and is ordered by its stamp. Unreliable events may share a packet -- streams always, other events under `BatchUnreliable` -- which every receiver since 0.21.0 decodes. | 0.40.0 onward. |
-| 0.41.0 | Quantized floats added (`f32<0.01>(-1..1)`): a step on a float was refused before, so only schemas that use one are affected, and it is part of the schema signature. `Priority`, the outbound budget and `ClientFlushRate` decide what is sent and when, not how. | 0.40.0 onward. |
-| 0.41.1 | Nothing: the compiler emits exactly what 0.41.0 did. The release is the toolchain, now LuneBlox. | 0.40.0 onward. |
-| 0.41.2 | Nothing: the compiler emits exactly what 0.41.1 did. The release is the toolchain, LuneBlox 0.10.8, and the Studio benchmark. | 0.40.0 onward. |
-| 0.42.0 | No change to the format. Packets are decoded and flushed faster, and `PackedBooleanReader` decides how a `boolean[]` is read, not how it is written. | 0.40.0 onward. |
-| 0.42.1 | Nothing: the compiler emits exactly what 0.42.0 did. The release is the toolchain, LuneBlox 0.10.10, and CI. | 0.40.0 onward. |
-| 1.0.0 | No existing type's encoding changed. `Vector2`, `UDim`, `UDim2`, `NumberRange`, `ColorSequence`, `TweenInfo` and `Enum(Name)` are added; they are opt-in and part of the schema signature, so only schemas that use them are affected. `RemotesFolder` moves where the remotes are, so both sides must be built with the same one. | 0.40.0 onward. |
-| 1.0.1 | Nothing: the compiler emits exactly what 1.0.0 did. The release adds the Wally package. | 0.40.0 onward. |
-| 1.3.0 | No existing type's encoding changed. `NumberSequence`, `PhysicalProperties`, `Rect`, `Region3` and `Ray` are added; they are opt-in and part of the schema signature, so only schemas that use them are affected. | 0.40.0 onward. |
+| 0.40.0 | `WIRE_VERSION` 3. A length nobody bounded, or one whose span needs two bytes, is a varint; a span past two bytes takes three where it took four. An enum's index and a tagged enum's tag are bits in the bitfield rather than a byte each. A stream carries no sequence number, and is ordered by its stamp. Unreliable events may share a packet -- streams always, other events under `BatchUnreliable` -- which every receiver since 0.21.0 decodes. | 0.40.0 to 1.3.9. |
+| 0.41.0 | Quantized floats added (`f32<0.01>(-1..1)`): a step on a float was refused before, so only schemas that use one are affected, and it is part of the schema signature. `Priority`, the outbound budget and `ClientFlushRate` decide what is sent and when, not how. | 0.40.0 to 1.3.9. |
+| 0.41.1 | Nothing: the compiler emits exactly what 0.41.0 did. The release is the toolchain, now LuneBlox. | 0.40.0 to 1.3.9. |
+| 0.41.2 | Nothing: the compiler emits exactly what 0.41.1 did. The release is the toolchain, LuneBlox 0.10.8, and the Studio benchmark. | 0.40.0 to 1.3.9. |
+| 0.42.0 | No change to the format. Packets are decoded and flushed faster, and `PackedBooleanReader` decides how a `boolean[]` is read, not how it is written. | 0.40.0 to 1.3.9. |
+| 0.42.1 | Nothing: the compiler emits exactly what 0.42.0 did. The release is the toolchain, LuneBlox 0.10.10, and CI. | 0.40.0 to 1.3.9. |
+| 1.0.0 | No existing type's encoding changed. `Vector2`, `UDim`, `UDim2`, `NumberRange`, `ColorSequence`, `TweenInfo` and `Enum(Name)` are added; they are opt-in and part of the schema signature, so only schemas that use them are affected. `RemotesFolder` moves where the remotes are, so both sides must be built with the same one. | 0.40.0 to 1.3.9. |
+| 1.0.1 | Nothing: the compiler emits exactly what 1.0.0 did. The release adds the Wally package. | 0.40.0 to 1.3.9. |
+| 1.0.2 to 1.3.9 | No change to the format. 1.2.0 adds `ExportRates`, 1.3.0 adds `NumberSequence`, `PhysicalProperties`, `Rect`, `Region3` and `Ray` (opt-in and part of the schema signature), and the other releases are fixes and toolchain updates. | 0.40.0 to 1.3.9. |
+| 1.4.0 | `WIRE_VERSION` 4. Four or more consecutive events of one index in a packet share a three-byte header -- 255, the index, the count less one -- instead of a byte of index each; a channel therefore holds at most 255 declarations (`E3030`). Byte-level wire goldens added to the test suite. | 1.4.0 onward. |
+| 1.4.1 | No change to the format. `VectorPacking` packs three consecutive plain `f32` fields into one buffer call; both paths write the same twelve bytes. | 1.4.0 onward. |
+| 1.5.0 | No change to the format. `FireAll` writes into the broadcast batch directly. | 1.4.0 onward. |
+| 1.6.0 to 1.6.6 | No change to the format. 1.6.0 inlines the event's write into the Fires that carry it and turns `BatchUnreliable` on by default; 1.6.3 warns on a reliable send to a player who has already left; 1.6.1, 1.6.2, 1.6.4, 1.6.5 and 1.6.6 are toolchain and documentation releases. | 1.4.0 onward. |
 
 Modules from different releases with the same `WIRE_VERSION` interoperate, but a fix to how a value is
 read or handled applies only on the side built by the release that has it. Ship both sides from one
@@ -126,7 +131,8 @@ release.
 ## One byte per event index
 
 Each channel numbers its declarations with a single byte: reliable events and functions share one
-channel, `Unreliable` and `OrderedUnreliable` events the other. So each channel holds at most 256
-declarations, counting what the schema imports and not counting what its profile leaves out. The
-compiler refuses a 257th (`E3030`); before 0.31.0 it compiled, and was sent with the first one's
-index.
+channel, `Unreliable` and `OrderedUnreliable` events the other. Since 1.4.0 a channel holds at most
+255 declarations, counting what the schema imports and not counting what its profile leaves out:
+byte 255 is the run marker of [run framing](#releases-that-changed-the-wire), so the compiler refuses a
+256th (`E3030`). Between 0.31.0 and 1.3.9 the limit was 256; before 0.31.0 a 257th compiled and was
+sent with the first one's index.

@@ -762,7 +762,7 @@ type AnInstance = Instance
 If a non-optional instance is `nil` on the receiving side, that event is refused and reported to the
 decode-error handler; the rest of the packet is still read. An instance can turn `nil` for many
 reasons: instance streaming, an instance that only exists on the sender's side, one destroyed while
-the packet was in flight. Before 1.0.0 the whole rest of the packet was dropped with it.
+the packet was in flight.
 
 If you send instances that might not exist on the other side, mark them [optional](#optionals), and
 the listener gets `nil` instead.

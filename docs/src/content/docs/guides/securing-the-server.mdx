@@ -34,8 +34,7 @@ next, so a hostile packet is refused as early as possible.
 
 "Reported" in steps 1 to 4 and 6 means your
 [packet-drop handler](/BlinkBlox/reference/generated-api/#module-members) is called with that reason, or, without one, a warning
-is printed -- and for `Budget` the rate-limit handler is called with `Event = nil`, as it was before
-0.37.0.
+is printed -- and for `Budget` the rate-limit handler is called with `Event = nil`.
 
 Some of what step 7 covers is worth knowing in detail:
 
