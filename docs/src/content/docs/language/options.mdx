@@ -34,6 +34,7 @@ A few rules hold for all of them:
 | `ServerOutput`, `ClientOutput` | path | required by the CLI | [Output](#serveroutput-clientoutput-typesoutput) |
 | `TypesOutput` | path | not generated | [Output](#serveroutput-clientoutput-typesoutput) |
 | `Typescript` | boolean | `false` | [Output](#typescript) |
+| `OmitComments` | boolean | `false` | [Output](#omitcomments) |
 | `Casing` | `Pascal`, `Camel`, `Snake` | `Pascal` | [Output](#casing) |
 | `RemoteScope` | string | `""` | [Output](#remotescope) |
 | `RemotesFolder` | string | none | [Output](#remotesfolder) |
@@ -101,6 +102,28 @@ option Typescript = true
 ```
 
 See [roblox-ts](/BlinkBlox/guides/roblox-ts/) for the full setup.
+
+### `OmitComments`
+Default: `false`
+
+Leaves the explanatory comments out of the generated modules. The compiler directives
+(`--!strict`, `--!native`, `--!optimize`, `--!nolint`), the selene line, the version header and
+`--- @...` annotations such as `--- @deprecated` stay: the compiler, the linter and the language
+server read them. The rest -- the notes above the runtime helpers, the emitted block markers and
+trailing comments -- is removed, as are lines that held only a comment. Strings containing `--` are
+untouched.
+
+```blink
+option OmitComments = true
+```
+
+The option changes only the generated text, not the bytes on the wire, so it is not part of the
+[schema signature](/BlinkBlox/reference/wire-compatibility/). A [profile](/BlinkBlox/language/profiles/)
+can keep comments in development builds and omit them from release builds:
+
+```blink
+@profile("release") option OmitComments = true
+```
 
 ### `Casing`
 Default: `Pascal`

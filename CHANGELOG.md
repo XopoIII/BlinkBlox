@@ -7,6 +7,26 @@ A line marked **Recompile both modules** means a client and a server must be gen
 release to talk to each other; the schema signature added in 0.23.0 makes a mismatch refuse at
 startup instead of misreading packets.
 
+## 1.7.0 - 2026-12-24
+
+A source-only release: the generated wire format is unchanged, and modules from 1.6.6 and 1.7.0
+talk to each other.
+
+### Added
+
+- **`option OmitComments = true`** leaves the explanatory comments out of the generated server,
+  client and shared modules. The compiler directives (`--!strict`, `--!native`, `--!optimize`,
+  `--!nolint`), the selene line, the version header and `--- @...` annotations such as
+  `--- @deprecated` stay: the compiler, the linter and the language server read them. The rest of
+  the comments are removed, and lines that held only a comment go with them; strings containing
+  `--` are untouched. The option defaults to `false`, so existing schemas and committed generated
+  files do not change until it is set. It changes only the generated text, not the bytes on the
+  wire or the schema signature, and a profile can scope it to release builds:
+  `@profile("release") option OmitComments = true`.
+- The option is documented in the [options reference](/BlinkBlox/reference/options/) and the
+  [language options](/BlinkBlox/language/options/#omitcomments) page. `test/OmitComments.luau`
+  covers the stripper, the option, and the header, directives and annotations it preserves.
+
 ## 1.6.6 - 2026-12-24
 
 A maintenance release. The compiler's behaviour, the generated wire format and the plugin's

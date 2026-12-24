@@ -55,6 +55,7 @@ Grammar.OPTIONS = {
 	UseColon = "Boolean",
 	UsePolling = "Boolean",
 	Typescript = "Boolean",
+	OmitComments = "Boolean",
 	TypesOutput = "String",
 	ClientOutput = "String",
 	ServerOutput = "String",
@@ -355,6 +356,9 @@ export type Options = {
 	UseColon: boolean?,
 	UsePolling: boolean?,
 	Typescript: boolean?,
+	--> Leaves the explanatory comments out of generated modules; directives, the header and
+	--> `--- @...` annotations stay. See Modules/StripComments.
+	OmitComments: boolean?,
 	TypesOutput: string?,
 	ClientOutput: string?,
 	ServerOutput: string?,

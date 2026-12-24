@@ -14,6 +14,7 @@ page explains each one in full.
 | [`ClientOutput`](/BlinkBlox/language/options/#serveroutput-clientoutput-typesoutput) | path string | none; required by the CLI | Where the client module is written. |
 | [`TypesOutput`](/BlinkBlox/language/options/#serveroutput-clientoutput-typesoutput) | path string | none | Where a shared module with the schema's types and exported `Read`/`Write` pairs is written. Not written when unset. |
 | [`Typescript`](/BlinkBlox/language/options/#typescript) | boolean | `false` | Also write a `.d.ts` beside the server and client modules. CLI only. |
+| [`OmitComments`](/BlinkBlox/language/options/#omitcomments) | boolean | `false` | Leave explanatory comments out of generated modules; directives, the header and `--- @...` annotations stay. |
 | [`UsePolling`](/BlinkBlox/language/options/#usepolling) | boolean | `false` | Give every event the polling API (`Iter`), as if each were `Call: Polling`. |
 | [`FutureLibrary`](/BlinkBlox/language/options/#futurelibrary-and-promiselibrary) | Luau path string | none | What `require` loads for `Yield: Future`. Required by any such function. |
 | [`PromiseLibrary`](/BlinkBlox/language/options/#futurelibrary-and-promiselibrary) | Luau path string | none | What `require` loads for `Yield: Promise`. Required by any such function. |

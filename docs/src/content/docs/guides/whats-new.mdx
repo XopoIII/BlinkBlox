@@ -5,10 +5,22 @@ description: Highlights of each BlinkBlox release -- 1.6's inlined writes and ba
 
 import { Aside } from '@astrojs/starlight/components';
 
-The current release is 1.6.6. This page keeps highlights from recent releases and an archive of
+The current release is 1.7.0. This page keeps highlights from recent releases and an archive of
 older ones for reference. Entries before 1.0 describe earlier versions of the fork; for what the
 compiler does now, read the language and reference pages. Every release is in the
 [Changelog](/BlinkBlox/changelog/).
+
+## 1.7.0
+
+A source-only release: the generated wire format is unchanged, and modules from 1.6.6 and 1.7.0 talk
+to each other.
+
+- **`option OmitComments = true`** leaves the explanatory comments out of the generated server,
+  client and shared modules. The compiler directives, the selene line, the version header and
+  `--- @...` annotations such as `--- @deprecated` stay, and strings containing `--` are untouched.
+  The option defaults to `false`, so existing schemas and committed generated files keep their
+  comments; a profile can scope it to release builds. See
+  [Options](/BlinkBlox/language/options/#omitcomments).
 
 ## 1.6.6
 

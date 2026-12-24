@@ -7,6 +7,7 @@ local Settings = require("./Settings")
 
 local Builder = require("./Modules/Builder")
 local Datatypes = require("./Templates/Datatypes")
+local StripComments = require("./Modules/StripComments")
 local Table = require("./Modules/Table")
 
 local Batches = require("@self/Batches")
@@ -271,7 +272,8 @@ function Generator.Generate(FileContext: Context, AbstractSyntaxTree: Parser.Bod
 		{ `type {EVENTS_TYPE} = typeof(Returns)\n`, `return Returns :: {EVENTS_TYPE}` }
 	)
 
-	return table.concat(MergedOutput)
+	local Generated = table.concat(MergedOutput)
+	return if State.Options.OmitComments then StripComments(Generated) else Generated
 end
 function Generator.GenerateShared(AbstractSyntaxTree: Parser.Body): string
 	Generator.Reset()
@@ -309,7 +311,8 @@ function Generator.GenerateShared(AbstractSyntaxTree: Parser.Body): string
 		{ "\n}" }
 	)
 
-	return table.concat(MergedOutput)
+	local Generated = table.concat(MergedOutput)
+	return if State.Options.OmitComments then StripComments(Generated) else Generated
 end
 
 function Generator.GenerateTypescript(FileContext: Context, AbstractSyntaxTree: Parser.Body): string

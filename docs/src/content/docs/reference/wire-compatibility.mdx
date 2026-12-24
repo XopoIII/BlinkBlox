@@ -122,7 +122,7 @@ hashes `WIRE_VERSION`, a number the compiler bumps by hand whenever a type's byt
 | 1.4.0 | `WIRE_VERSION` 4. Four or more consecutive events of one index in a packet share a three-byte header -- 255, the index, the count less one -- instead of a byte of index each; a channel therefore holds at most 255 declarations (`E3030`). Byte-level wire goldens added to the test suite. | 1.4.0 onward. |
 | 1.4.1 | No change to the format. `VectorPacking` packs three consecutive plain `f32` fields into one buffer call; both paths write the same twelve bytes. | 1.4.0 onward. |
 | 1.5.0 | No change to the format. `FireAll` writes into the broadcast batch directly. | 1.4.0 onward. |
-| 1.6.0 to 1.6.6 | No change to the format. 1.6.0 inlines the event's write into the Fires that carry it and turns `BatchUnreliable` on by default; 1.6.3 warns on a reliable send to a player who has already left; 1.6.1, 1.6.2, 1.6.4, 1.6.5 and 1.6.6 are toolchain and documentation releases. | 1.4.0 onward. |
+| 1.6.0 to 1.7.0 | No change to the format. 1.6.0 inlines the event's write into the Fires that carry it and turns `BatchUnreliable` on by default; 1.6.3 warns on a reliable send to a player who has already left; 1.6.1, 1.6.2, 1.6.4, 1.6.5 and 1.6.6 are toolchain and documentation releases; 1.7.0 adds `OmitComments`, which only strips comments from the generated source. | 1.4.0 onward. |
 
 Modules from different releases with the same `WIRE_VERSION` interoperate, but a fix to how a value is
 read or handled applies only on the side built by the release that has it. Ship both sides from one
