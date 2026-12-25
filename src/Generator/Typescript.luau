@@ -87,6 +87,8 @@ local function GetTypescriptType(State: State, Declaration: Type): (string, stri
 		Type = `{GetTypescriptType(State, Value.Of)} | undefined`
 	elseif Declaration.Type == "Alphabet" then
 		Type = "string"
+	elseif Declaration.Type == "Converter" then
+		Type = "any"
 	end
 
 	--> Generalized type generation, works for everything except tuples

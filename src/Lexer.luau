@@ -37,7 +37,7 @@ export type Types =
 	| "Unknown"
 	| "EndOfFile"
 
-export type Keywords = "type" | "enum" | "struct" | "event" | "function" | "state" | "alphabet"
+export type Keywords = "type" | "enum" | "struct" | "event" | "function" | "state" | "alphabet" | "converter"
 
 export type Token = {
 	Type: Types,

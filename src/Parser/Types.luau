@@ -30,6 +30,7 @@ type Struct = ParserClass.Struct
 type Primitive = ParserClass.Primitive
 type Tuple = ParserClass.Tuple
 type Alphabet = ParserClass.Alphabet
+type Converter = ParserClass.Converter
 
 local KEYWORDS = Grammar.KEYWORDS
 local PRIMITIVES = Settings.Primtives
@@ -63,6 +64,8 @@ local function KeywordBody(self: Parser, Value: string, Name: Token, AllowType: 
 		return self:Struct(Name)
 	elseif Value == "alphabet" then
 		return self:Alphabet(Name)
+	elseif Value == "converter" then
+		return self:Converter(Name)
 	end
 
 	return nil
@@ -73,7 +76,7 @@ local function DeclaredType(self: Parser, Name: Token, Keyword: Token): TypeNode
 	local Declaration: TypeNode?
 
 	local Value = Keyword.Value
-	if Value ~= "struct" then
+	if Value ~= "struct" and Value ~= "converter" then
 		self:Consume("Assign")
 
 		--> Handle reference declarations
@@ -316,6 +319,42 @@ function Parser.Alphabet(self: Parser, Name: Token): Alphabet
 		},
 		Tokens = {
 			Alphabet = SymbolsToken,
+		},
+	}
+end
+
+function Parser.Converter(self: Parser, Name: Token): Converter
+	local Wire: TypeNode? = nil
+	self:List("OpenBraces", "CloseBraces", function()
+		local Field = self:ConsumeText()
+		self:Consume("FieldAssign")
+		if Field.Value == "Wire" then
+			if Wire ~= nil then
+				self:Diagnostic(Error.AnalyzeDuplicateField, `Field "Wire" was already specified`)
+					:Primary(Field, "Already specified earlier in the structure")
+					:Emit()
+			end
+			Wire = self:Type(Name, nil, true)
+		else
+			self:Diagnostic(Error.ParserUnknownOption, `Unknown option "{Field.Value}"`)
+				:Primary(Field, 'Expected "Wire"')
+				:Emit()
+		end
+	end)
+	if Wire == nil then
+		self:Diagnostic(Error.ParserExpectedExtraToken, 'Field "Wire" is missing')
+			:Primary(Name, 'Add the missing field "Wire"')
+			:Emit()
+	end
+	local Chosen = Wire :: TypeNode
+	return {
+		Type = "Converter",
+		Name = Name.Value,
+		Value = {
+			Wire = Chosen,
+		},
+		Tokens = {
+			Identifier = Name,
 		},
 	}
 end

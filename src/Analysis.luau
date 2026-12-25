@@ -406,6 +406,8 @@ local function Run(Source: string, File: string?, Declarations: { Declaration },
 	Rotations(Source, File, Declarations)
 	InstanceSlots.Check(Source, File, Declarations, Options)
 	Priorities.Check(Source, File, Declarations, Options)
+	local ConverterRules = require("./Modules/ConverterRules")
+	ConverterRules.Check(Source, File, Declarations, Options)
 	StateRules.Check(Source, File, Declarations, Options)
 end
 

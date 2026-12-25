@@ -26,6 +26,7 @@ export type Declarations =
 	| "Scope"
 	| "Optional"
 	| "Alphabet"
+	| "Converter"
 
 export type EventOption = {
 	Key: string,
@@ -65,6 +66,7 @@ Grammar.OPTIONS = {
 	ServerOutput = "String",
 	FutureLibrary = "String",
 	PromiseLibrary = "String",
+	Codecs = "String",
 	SyncValidation = "Boolean",
 	WriteValidations = "Boolean",
 	PackedBooleanReader = "String",
@@ -245,6 +247,12 @@ Grammar.KEYWORDS = {
 		Generics = false,
 		Exportable = true,
 	},
+	converter = {
+		Type = "Converter",
+		Class = "Type",
+		Generics = false,
+		Exportable = true,
+	},
 } :: { [string]: Keyword }
 
 --- The three composite types whose bodies may be written in terms of a generic parameter.
@@ -392,6 +400,7 @@ export type Options = {
 	ServerOutput: string?,
 	FutureLibrary: string?,
 	PromiseLibrary: string?,
+	Codecs: string?,
 	SyncValidation: boolean?,
 	WriteValidations: boolean?,
 	--- How a packed `boolean[]` is read: "Auto" (measured as the module loads), "Bits" or "Rows".

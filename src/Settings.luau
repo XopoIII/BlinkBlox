@@ -455,6 +455,7 @@ return {
 		["function"] = true,
 		state = true,
 		alphabet = true,
+		converter = true,
 
 		scope = true,
 		option = true,

@@ -838,6 +838,31 @@ rotations for equality or snaps to a grid, which is why it is not the default.
 `quat` is only a CFrame component. It is refused anywhere else -- on its own, in a `vector`, or twice
 in one CFrame (`E3023`).
 
+## Custom converters
+
+A `converter` declares a custom Luau type over a wire type the compiler knows how to pack:
+
+```blink
+option Codecs = "ReplicatedStorage.Codecs"
+
+converter UdimLike {
+    Wire: struct { Scale: f32, Offset: i32 }
+}
+
+event SetLayout {
+    From: Client,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: UdimLike
+}
+```
+
+The required `option Codecs` names a module that must expose `Lift(wire)` and `Lower(value)` for
+every converter declared. Decoding reads `Wire` and replaces it with `Codecs.<Name>.Lift(wire)`;
+encoding turns the value into `Wire` with `Codecs.<Name>.Lower(value)` and writes that. The wire
+size is measured from `Wire`, so unreliable size checks, schemas and TypeScript output all work;
+the Luau type is `any`.
+
 ## Other Roblox Types
 
 | Type | Bytes | Encoding |

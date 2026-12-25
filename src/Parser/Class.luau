@@ -44,6 +44,7 @@ export type Function = AST.Function
 export type ScopeNode = AST.ScopeNode
 export type StateNode = AST.State
 export type Alphabet = AST.Alphabet
+export type Converter = AST.Converter
 
 type Bucket = Grammar.Bucket
 
@@ -134,6 +135,7 @@ export type Methods = {
 	Tuple: (self: Parser, Name: Token) -> Tuple,
 	Struct: (self: Parser, Name: Token) -> Struct,
 	Alphabet: (self: Parser, Name: Token) -> Alphabet,
+	Converter: (self: Parser, Name: Token) -> Converter,
 }
 
 --- `Active`: files whose parse has STARTED and not yet finished, which is what makes a cycle.

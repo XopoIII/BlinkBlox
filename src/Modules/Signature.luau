@@ -142,6 +142,9 @@ local SERIALISERS: { [string]: (Node: Node, Value: any) -> string } = {
 	Alphabet = function(_, Value)
 		return `h:[{table.concat(Value.Symbols, "")}]{Range(Value)}`
 	end,
+	Converter = function(Node, Value)
+		return `v:{Node.Name}<{Serialise(Value.Wire)}>`
+	end,
 }
 
 function Serialise(Node: Node): string

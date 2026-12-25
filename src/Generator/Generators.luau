@@ -59,6 +59,8 @@ function Generators.UserType(Declaration: Type, Read: Blocks.Block, Write: Block
 		Declarations.Optional(Declaration, Read, Write, Target)
 	elseif Declaration.Type == "Alphabet" then
 		Declarations.Alphabet(Declaration, Read, Write, Target)
+	elseif Declaration.Type == "Converter" then
+		Declarations.Converter(Declaration, Read, Write, Target)
 	end
 end
 
@@ -91,6 +93,19 @@ end
 --- the generated code's own locals, and `(s: string, Length: u16)` wrote `#s` as the u16.
 --> See the reader in Generators.Event.
 local READ_LOCAL = "local RecieveBuffer = RecieveBuffer"
+
+local function LateLuauType(Declaration: Type): string
+	if Declaration.Type == "Array" then
+		return `\{ {Generators.LuauType(Declaration.Value.Of)} }`
+	elseif Declaration.Type == "Optional" then
+		return `{Generators.LuauType(Declaration.Value.Of)}?`
+	elseif Declaration.Type == "Alphabet" then
+		return "string"
+	elseif Declaration.Type == "Converter" then
+		return "any"
+	end
+	return "nil"
+end
 
 function Generators.LuauType(
 	Declaration: Type,
@@ -135,14 +150,8 @@ function Generators.LuauType(
 		end, false)
 	elseif Declaration.Type == "Generic" then
 		Type = `{Declaration.Value.Generic}`
-	elseif Declaration.Type == "Array" then
-		local Value = Declaration.Value
-		Type = `\{ {Generators.LuauType(Value.Of)} }`
-	elseif Declaration.Type == "Optional" then
-		local Value = Declaration.Value
-		Type = `{Generators.LuauType(Value.Of)}?`
-	elseif Declaration.Type == "Alphabet" then
-		Type = "string"
+	else
+		Type = LateLuauType(Declaration)
 	end
 
 	--> Generalized type generation, works for everything except tuples

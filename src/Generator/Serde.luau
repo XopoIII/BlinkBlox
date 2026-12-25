@@ -500,4 +500,20 @@ function Serde.Alphabet(Declaration: Parser.Alphabet, Read: Blocks.Block, Write:
 	})
 end
 
+function Serde.Converter(Declaration: Parser.Converter, Read: Blocks.Block, Write: Blocks.Block, Variable: string)
+	--> References are shallow-cloned with the using declaration's Name; the token keeps the real name.
+	local Name = Declaration.Tokens.Identifier.Value
+	local Wire = Declaration.Value.Wire
+	if not State.UsesCodecs then
+		State.UsesCodecs = true
+		State.CodecsPath = State.Options.Codecs
+	end
+
+	Serde.Emit(Wire, Read, Blocks.Block(), "CodecWire")
+	Read:Line(`{Read:Declare(Variable)} = Codecs.{Name}.Lift(CodecWire)`)
+
+	Write:Line(`local CodecWire = Codecs.{Name}.Lower({Variable})`)
+	Serde.Emit(Wire, Blocks.Block(), Write, "CodecWire")
+end
+
 return Serde

@@ -41,6 +41,9 @@ export type State = {
 	StateCount: number,
 	--- Set when the schema declares at least one `state`, so its runtime is spliced in.
 	UsesStates: boolean,
+	--- Set when a `converter` was generated, so the module requires option Codecs once.
+	UsesCodecs: boolean,
+	CodecsPath: string?,
 
 	--- Each channel's decode function, which its branches are nested in; see Decode.Close.
 	Reliables: Blocks.Block,
@@ -104,6 +107,8 @@ local State: State = {
 	States = Builder.new(),
 	StateCount = 0,
 	UsesStates = false,
+	UsesCodecs = false,
+	CodecsPath = nil,
 
 	Reliables = nil :: any,
 	Unreliables = nil :: any,
@@ -136,6 +141,8 @@ function State.Reset()
 	State.States = Builder.new()
 	State.StateCount = 0
 	State.UsesStates = false
+	State.UsesCodecs = false
+	State.CodecsPath = nil
 
 	table.clear(State.RateSlots)
 	table.clear(Prefabs.Required)

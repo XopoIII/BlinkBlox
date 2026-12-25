@@ -471,6 +471,8 @@ function Measure(Node: Node): Measurement
 		Result.Min = 2 + math.ceil((Range.Min * Bits) / 8)
 		Result.Max = 2 + math.ceil((Range.Max * Bits) / 8)
 		return Result
+	elseif Kind == "Converter" then
+		return Measure(Node.Value.Wire)
 	elseif Kind == "Struct" or Kind == "Tuple" then
 		return MeasureFields(Node)
 	end

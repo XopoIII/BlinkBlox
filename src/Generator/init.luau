@@ -199,6 +199,9 @@ function Generator.Generate(FileContext: Context, AbstractSyntaxTree: Parser.Bod
 	if State.UsesFuture then
 		Imports.Push(`local Future = require({State.Options.FutureLibrary})`)
 	end
+	if State.UsesCodecs then
+		Imports.Push(`local Codecs = require({State.CodecsPath})`)
+	end
 
 	if State.UsesPromise then
 		Imports.Push(`local Promise = require({State.Options.PromiseLibrary})`)

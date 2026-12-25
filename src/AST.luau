@@ -74,7 +74,25 @@ export type Body = Node<"Body", {
 }, {}>
 
 export type Declarations = Grammar.Declarations
-export type TypeNode = | Map | Set | Enum | TagEnum | Tuple | Struct | Primitive | Generic | Array | Optional | Alphabet
+export type TypeNode =
+	| Map
+	| Set
+	| Enum
+	| TagEnum
+	| Tuple
+	| Struct
+	| Primitive
+	| Generic
+	| Array
+	| Optional
+	| Alphabet
+	| Converter
+
+export type Converter = Node<"Converter", {
+	Wire: TypeNode,
+} & Attributes, {
+	Identifier: Token,
+}>
 
 export type Declaration = Node<Declarations, any, any>
 

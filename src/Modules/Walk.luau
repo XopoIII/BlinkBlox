@@ -18,6 +18,8 @@ function Walk.Children(Node: TypeNode): { TypeNode }
 		return { Node.Value.Of }
 	elseif Node.Type == "Optional" then
 		return { Node.Value.Of }
+	elseif Node.Type == "Converter" then
+		return { Node.Value.Wire }
 	elseif Node.Type == "Map" then
 		return Node.Value.Values
 	elseif Node.Type == "Struct" then
