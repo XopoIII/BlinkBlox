@@ -143,7 +143,7 @@ local function StateAudience(Set: any, Key: any, To: any)
                     if Second ~= nil then
                         Audience[Second] = true
                     end
-                elseif Second then
+                elseif type(First) == "userdata" and Second then
                     Audience[First] = true
                 end
             end

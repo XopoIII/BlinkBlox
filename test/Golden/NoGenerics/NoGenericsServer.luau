@@ -2489,6 +2489,7 @@ if not RunService:IsRunning() then
 		SetDecodeErrorHandler = NOOP,
 		SetPacketDropHandler = NOOP,
 		SetListenerErrorHandler = NOOP,
+		Group = function(): any return {} end,
 		Remotes = REMOTE_NAMES,
 	Source = {
 		Source2 = {
@@ -4345,6 +4346,45 @@ StepReplication = function()
         end
     end
 end
+--> GROUPS. A mutable list of players with Add, Remove, Has and Clear on string keys.
+local function CreateGroup(): any
+    local Group = {}
+    function Group.Add(Self: {Player}, Player: Player)
+        for _, Other in Self do
+            if Other == Player then
+                return
+            end
+        end
+        for Index = 1, #Self do
+            if type(Self[Index]) == "function" then
+                break
+            end
+        end
+        table.insert(Self, Player)
+    end
+    function Group.Remove(Self: {Player}, Player: Player)
+        for Index = 1, #Self do
+            if Self[Index] == Player then
+                table.remove(Self, Index)
+                return
+            end
+        end
+    end
+    function Group.Has(Self: {Player}, Player: Player): boolean
+        for Index = 1, #Self do
+            if Self[Index] == Player then
+                return true
+            end
+        end
+        return false
+    end
+    function Group.Clear(Self: {Player})
+        for Index = #Self, 1, -1 do
+            Self[Index] = nil
+        end
+    end
+    return Group
+end
 local Decoding = -1
 local RunIndex = 0
 local RunRemaining = 0
@@ -4651,6 +4691,7 @@ Returns.SetRateLimitHandler = SetRateLimitHandler
 Returns.SetDecodeErrorHandler = SetDecodeErrorHandler
 Returns.SetPacketDropHandler = SetPacketDropHandler
 Returns.SetListenerErrorHandler = SetListenerErrorHandler
+Returns.Group = CreateGroup
 Returns.Remotes = REMOTE_NAMES
 Returns.Source = {
 	Source2 = {
@@ -5608,6 +5649,7 @@ Returns.ServerPollEvent = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -5649,6 +5691,7 @@ Returns.ServerUnreliablePollEvent = {
 		SerdesFunctions.WriteEVENT_ServerUnreliablePollEvent(Value)
 		if not CheckUnreliableSize("ServerUnreliablePollEvent") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendUnreliable(Player)
 		end
 		KeepScratch()
@@ -5705,6 +5748,7 @@ Returns.ServerEmptyPollEvent = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -5746,6 +5790,7 @@ Returns.ServerEmptyUnreliablePollEvent = {
 		SerdesFunctions.WriteEVENT_ServerEmptyUnreliablePollEvent(Value)
 		if not CheckUnreliableSize("ServerEmptyUnreliablePollEvent") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendUnreliable(Player)
 		end
 		KeepScratch()
@@ -5834,6 +5879,7 @@ Returns.EmptyEvent = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -5875,6 +5921,7 @@ Returns.EmptyUnreliableEvent = {
 		SerdesFunctions.WriteEVENT_EmptyUnreliableEvent(Value)
 		if not CheckUnreliableSize("EmptyUnreliableEvent") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendUnreliable(Player)
 		end
 		KeepScratch()
@@ -5989,6 +6036,7 @@ Returns.Flags8 = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -6082,6 +6130,7 @@ Returns.Flags16 = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -6207,6 +6256,7 @@ Returns.Flags32 = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -6338,6 +6388,7 @@ Returns.Flags33 = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -6459,6 +6510,7 @@ Returns.DynamicMap = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -6576,6 +6628,7 @@ Returns.DynamicArray = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -6747,6 +6800,7 @@ Returns.PlayerEvent = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -6822,6 +6876,7 @@ Returns.Unknown = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -6921,6 +6976,7 @@ Returns.MapEvent = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -7026,6 +7082,7 @@ Returns.MapStructEvent = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -7157,6 +7214,7 @@ Returns.MapComplexEvent = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -7300,6 +7358,7 @@ Returns.MapReferenceEvent = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -7341,6 +7400,7 @@ Returns.ArrayPrimitive = {
 		SerdesFunctions.WriteEVENT_ArrayPrimitive(Value)
 		if not CheckUnreliableSize("ArrayPrimitive") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendUnreliable(Player)
 		end
 		KeepScratch()
@@ -7383,6 +7443,7 @@ Returns.OptionalPrimitive = {
 		SerdesFunctions.WriteEVENT_OptionalPrimitive(Value)
 		if not CheckUnreliableSize("OptionalPrimitive") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendUnreliable(Player)
 		end
 		KeepScratch()
@@ -7449,6 +7510,7 @@ Returns.ManyReliableSync = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -7514,6 +7576,7 @@ Returns.ManyReliableAsync = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -7555,6 +7618,7 @@ Returns.ManyUnreliableSync = {
 		SerdesFunctions.WriteEVENT_ManyUnreliableSync(Value)
 		if not CheckUnreliableSize("ManyUnreliableSync") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendUnreliable(Player)
 		end
 		KeepScratch()
@@ -7597,6 +7661,7 @@ Returns.ManyUnreliableAsync = {
 		SerdesFunctions.WriteEVENT_ManyUnreliableAsync(Value)
 		if not CheckUnreliableSize("ManyUnreliableAsync") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendUnreliable(Player)
 		end
 		KeepScratch()
@@ -7663,6 +7728,7 @@ Returns.ReliableServer = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -7728,6 +7794,7 @@ Returns.ReliableServerAsync = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -7788,6 +7855,7 @@ Returns.UnreliableServer = {
 		SerdesFunctions.WriteEVENT_UnreliableServer(Value)
 		if not CheckUnreliableSize("UnreliableServer") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendUnreliable(Player)
 		end
 		KeepScratch()
@@ -7830,6 +7898,7 @@ Returns.UnreliableServerAsync = {
 		SerdesFunctions.WriteEVENT_UnreliableServerAsync(Value)
 		if not CheckUnreliableSize("UnreliableServerAsync") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendUnreliable(Player)
 		end
 		KeepScratch()
@@ -7904,6 +7973,7 @@ Returns.InstanceAny = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -7965,6 +8035,7 @@ Returns.InstanceOfType = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -8026,6 +8097,7 @@ Returns.InstanceOptional = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -8307,6 +8379,7 @@ Returns.Reference = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -8612,6 +8685,7 @@ Returns.ReferenceArray = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -8893,6 +8967,7 @@ Returns.ReferenceOptional = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -9043,6 +9118,7 @@ Returns.Tuple = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 		end
 	end,
@@ -9084,6 +9160,7 @@ Returns.TupleUnreliable = {
 		SerdesFunctions.WriteEVENT_TupleUnreliable(Value1, Value2, Value3, Value4, Value5)
 		if not CheckUnreliableSize("TupleUnreliable") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendUnreliable(Player)
 		end
 		KeepScratch()
@@ -9187,6 +9264,7 @@ Returns.AnotherScope = {
 			local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 			KeepScratch()
 			for _, Player in List do
+				if type(Player) == "function" then continue end
 				AppendPlayer(Player, Buffer, Size, Instances)
 			end
 		end,
@@ -9253,6 +9331,7 @@ Returns.AnotherScope = {
 				local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 				KeepScratch()
 				for _, Player in List do
+					if type(Player) == "function" then continue end
 					AppendPlayer(Player, Buffer, Size, Instances)
 				end
 			end,
@@ -9321,6 +9400,7 @@ Returns.ExampleScope = {
 			local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 			KeepScratch()
 			for _, Player in List do
+				if type(Player) == "function" then continue end
 				AppendPlayer(Player, Buffer, Size, Instances)
 			end
 		end,

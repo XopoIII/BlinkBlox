@@ -531,6 +531,7 @@ if not RunService:IsRunning() then
 		SetDecodeErrorHandler = NOOP,
 		SetPacketDropHandler = NOOP,
 		SetListenerErrorHandler = NOOP,
+		Group = function(): any return {} end,
 		Remotes = REMOTE_NAMES,
 	Fighters = {
 		Add = NOOP,
@@ -1460,7 +1461,7 @@ local function StateAudience(Set: any, Key: any, To: any)
                     if Second ~= nil then
                         Audience[Second] = true
                     end
-                elseif Second then
+                elseif type(First) == "userdata" and Second then
                     Audience[First] = true
                 end
             end
@@ -1904,6 +1905,45 @@ local function STATE_2_SameField(Mask: number, A: any, B: any): boolean
 	return true
 end
 local STATE_2 = StateCreateSet(2, "Scores", nil, STATE_2_Diff, STATE_2_WriteFull, STATE_2_WriteDelta, { { Mask = 1, Hz = 20 } }, 1, STATE_2_SameField)
+--> GROUPS. A mutable list of players with Add, Remove, Has and Clear on string keys.
+local function CreateGroup(): any
+    local Group = {}
+    function Group.Add(Self: {Player}, Player: Player)
+        for _, Other in Self do
+            if Other == Player then
+                return
+            end
+        end
+        for Index = 1, #Self do
+            if type(Self[Index]) == "function" then
+                break
+            end
+        end
+        table.insert(Self, Player)
+    end
+    function Group.Remove(Self: {Player}, Player: Player)
+        for Index = 1, #Self do
+            if Self[Index] == Player then
+                table.remove(Self, Index)
+                return
+            end
+        end
+    end
+    function Group.Has(Self: {Player}, Player: Player): boolean
+        for Index = 1, #Self do
+            if Self[Index] == Player then
+                return true
+            end
+        end
+        return false
+    end
+    function Group.Clear(Self: {Player})
+        for Index = #Self, 1, -1 do
+            Self[Index] = nil
+        end
+    end
+    return Group
+end
 local Decoding = -1
 local RunIndex = 0
 local RunRemaining = 0
@@ -2063,6 +2103,7 @@ Returns.SetRateLimitHandler = SetRateLimitHandler
 Returns.SetDecodeErrorHandler = SetDecodeErrorHandler
 Returns.SetPacketDropHandler = SetPacketDropHandler
 Returns.SetListenerErrorHandler = SetListenerErrorHandler
+Returns.Group = CreateGroup
 Returns.Remotes = REMOTE_NAMES
 Returns.Fighters = {
 	Add = function(Id: number, Value: { Name: string, Team: ("red" | "blue"), Hp: number }): () StateAdd(STATE_1, Id, Value) end,

@@ -57,7 +57,7 @@ Net.Fighters.Clear()
 | `Update` | `(Id, Value) -> ()` | Replaces a record. Throws if the id is missing; fields equal to the held ones are not sent. |
 | `Remove` | `(Id) -> ()` | Removes a record. Throws if the id is missing. |
 | `Clear` | `() -> ()` | Removes every record. |
-| `Audience` | `(Key, To) -> ()` | Keyed states only. `To` is a `Player`, a list of players, `"all"`, or `nil` to clear the audience. |
+| `Audience` | `(Key, To) -> ()` | Keyed states only. `To` is a `Player`, a list of players, a `Group` from `Net.Group()`, `"all"`, or `nil` to clear the audience. |
 | `Get` | `(Id) -> Record?` | The record the server holds, or `nil`. |
 
 An audience is resolved when the state flushes. A record whose key moves to a key an audience no

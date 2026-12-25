@@ -383,6 +383,12 @@ return function(FileContext: Context, AbstractSyntaxTree: AbstractSyntaxTree): s
 	StringBuilder.Push(
 		`export declare const {Casing.Remotes}: \{ readonly Reliable: string; readonly Unreliable: string }`
 	)
+	if FileContext == "Server" then
+		StringBuilder.Push(
+			"export interface Group extends Array<Player> { Add(player: Player): void; Remove(player: Player): void; Has(player: Player): boolean; Clear(): void }"
+		)
+		StringBuilder.Push(`export declare const {Casing.Group}: () => Group`)
+	end
 	if Lifecycle.Bounded(FileContext, Options) then
 		StringBuilder.Push(`export declare const {Casing.Connected}: boolean`)
 	end

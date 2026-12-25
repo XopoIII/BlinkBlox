@@ -46,6 +46,7 @@ export type Cases = {
 	OnChanged: string,
 	OnRemoved: string,
 	Get: string,
+	Group: string,
 }
 
 export type Primitive = {
@@ -115,6 +116,7 @@ local Cases: { [string]: { string } } = {
 	OnChanged = { "OnChanged", "onChanged", "on_changed" },
 	OnRemoved = { "OnRemoved", "onRemoved", "on_removed" },
 	Get = { "Get", "get", "get" },
+	Group = { "Group", "group", "group" },
 }
 
 local Primitives: { [string]: Primitive } = {

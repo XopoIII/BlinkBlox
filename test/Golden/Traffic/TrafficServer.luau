@@ -761,6 +761,7 @@ if not RunService:IsRunning() then
 		SetDecodeErrorHandler = NOOP,
 		SetPacketDropHandler = NOOP,
 		SetListenerErrorHandler = NOOP,
+		Group = function(): any return {} end,
 		Remotes = REMOTE_NAMES,
 		GetTrafficStats = GetTrafficStats,
 		ResetTrafficStats = ResetTrafficStats,
@@ -1804,6 +1805,45 @@ StepReplication = function()
         end
     end
 end
+--> GROUPS. A mutable list of players with Add, Remove, Has and Clear on string keys.
+local function CreateGroup(): any
+    local Group = {}
+    function Group.Add(Self: {Player}, Player: Player)
+        for _, Other in Self do
+            if Other == Player then
+                return
+            end
+        end
+        for Index = 1, #Self do
+            if type(Self[Index]) == "function" then
+                break
+            end
+        end
+        table.insert(Self, Player)
+    end
+    function Group.Remove(Self: {Player}, Player: Player)
+        for Index = 1, #Self do
+            if Self[Index] == Player then
+                table.remove(Self, Index)
+                return
+            end
+        end
+    end
+    function Group.Has(Self: {Player}, Player: Player): boolean
+        for Index = 1, #Self do
+            if Self[Index] == Player then
+                return true
+            end
+        end
+        return false
+    end
+    function Group.Clear(Self: {Player})
+        for Index = #Self, 1, -1 do
+            Self[Index] = nil
+        end
+    end
+    return Group
+end
 local Decoding = -1
 local RunIndex = 0
 local RunRemaining = 0
@@ -2039,6 +2079,7 @@ Returns.SetRateLimitHandler = SetRateLimitHandler
 Returns.SetDecodeErrorHandler = SetDecodeErrorHandler
 Returns.SetPacketDropHandler = SetPacketDropHandler
 Returns.SetListenerErrorHandler = SetListenerErrorHandler
+Returns.Group = CreateGroup
 Returns.Remotes = REMOTE_NAMES
 Returns.GetTrafficStats = GetTrafficStats
 Returns.ResetTrafficStats = ResetTrafficStats
@@ -2111,6 +2152,7 @@ Returns.Push = {
 		local Buffer, Size, Instances = SendBuffer, SendCursor, SendInstances
 		KeepScratch()
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendPlayer(Player, Buffer, Size, Instances)
 			TrafficCounters[14] += 1
 		end
@@ -2161,6 +2203,7 @@ Returns.Blip = {
 		SerdesFunctions.WriteEVENT_Blip(Value)
 		if not CheckUnreliableSize("Blip") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendUnreliable(Player)
 			TrafficCounters[18] += 1
 			TrafficCounters[5] += SendCursor
@@ -2231,6 +2274,7 @@ Returns.Seq = {
 		SerdesFunctions.WriteEVENT_Seq(Value)
 		if not CheckUnreliableSize("Seq") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendOrdered(Player, 2)
 			TrafficCounters[26] += 1
 			TrafficCounters[5] += SendCursor
@@ -2309,6 +2353,7 @@ Returns.Trail = {
 		SerdesFunctions.WriteEVENT_Trail(Value)
 		if not CheckUnreliableSize("Trail") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendOrdered(Player, 3)
 			TrafficCounters[33] += SendCursor
 			TrafficCounters[34] += 1

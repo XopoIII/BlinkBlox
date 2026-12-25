@@ -26,6 +26,7 @@ local Serde = require("@self/Serde")
 local State = require("@self/State")
 local Traffic = require("@self/Traffic")
 --> `state` runtimes, spliced into the context that emits them.
+local GroupTemplate = require("./Templates/Group")
 local StateClientTemplate = require("./Templates/StateClient")
 local StateServerTemplate = require("./Templates/StateServer")
 local Util = require("@self/Util")
@@ -112,6 +113,10 @@ local function Members(): Builder.Builder
 	State.Noop.Push(`{State.Casing.SetPacketDropHandler} = NOOP,`, 0, 2)
 	State.Return.Push(`{State.Casing.SetListenerErrorHandler} = SetListenerErrorHandler,`, 1, 1)
 	State.Noop.Push(`{State.Casing.SetListenerErrorHandler} = NOOP,`, 0, 2)
+	if State.Context == "Server" then
+		State.Return.Push(`{State.Casing.Group} = CreateGroup,`, 1, 1)
+		State.Noop.Push(`{State.Casing.Group} = function(): any return \{\} end,`, 0, 2)
+	end
 
 	local Returned, Stubbed = Lifecycle.Members(State.Context, State.Options, State.Casing)
 	for Index, Line in Returned do
@@ -271,6 +276,7 @@ function Generator.Generate(FileContext: Context, AbstractSyntaxTree: Parser.Bod
 				else {}
 		),
 		State.States.DumpLines(),
+		(if State.Context == "Server" then { GroupTemplate } else {}),
 		Lifecycle.Connections(
 			State.Context,
 			State.Options,

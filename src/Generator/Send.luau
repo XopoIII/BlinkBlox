@@ -170,6 +170,9 @@ local function EachRecipient(
 	Low: boolean?
 ): Blocks.Block
 	local Loop = Target:Iterator("_", "Player", Recipients)
+	if Recipients == "List" then
+		Loop = Loop:Line('if type(Player) == "function" then continue end')
+	end
 	if SkipExcept then
 		Loop = Loop:Compare("Player", "Except", "Equals"):Line("continue"):End()
 	end

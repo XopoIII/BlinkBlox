@@ -190,6 +190,24 @@ RunClosure("State budget spreads a backlog across flushes without losing anythin
 	Expect(Flushes > 1, "the backlog took more than one flush")
 end)
 
+RunClosure("Groups hold players and serve as state audiences", function()
+	local Server, Client = NewPair()
+	local Group = Server.Group()
+	Group:Add(Shared.Player)
+	Expect(Group:Has(Shared.Player), "Has sees an added player")
+	Expect(#Group == 1, "a group is a list of its members")
+	local Added = false
+	Client.Fighters.OnAdded(function()
+		Added = true
+	end)
+	Server.Fighters.Audience("red", Group)
+	Server.Fighters.Add(1, { Name = "G", Team = "red", Hp = 10 })
+	Step(Server)
+	Expect(Added, "a group works as an audience")
+	Group:Remove(Shared.Player)
+	Expect(not Group:Has(Shared.Player) and #Group == 0, "Remove takes a player out")
+end)
+
 RunClosure("State validates records at the call", function()
 	local Server = NewPair()
 	Server.Fighters.Audience("red", { Shared.Player })

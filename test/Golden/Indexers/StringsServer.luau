@@ -590,6 +590,7 @@ if not RunService:IsRunning() then
 		SetDecodeErrorHandler = NOOP,
 		SetPacketDropHandler = NOOP,
 		SetListenerErrorHandler = NOOP,
+		Group = function(): any return {} end,
 		Remotes = REMOTE_NAMES,
 	TestEvent = {
 		Fire = NOOP,
@@ -1571,6 +1572,45 @@ StepReplication = function()
         end
     end
 end
+--> GROUPS. A mutable list of players with Add, Remove, Has and Clear on string keys.
+local function CreateGroup(): any
+    local Group = {}
+    function Group.Add(Self: {Player}, Player: Player)
+        for _, Other in Self do
+            if Other == Player then
+                return
+            end
+        end
+        for Index = 1, #Self do
+            if type(Self[Index]) == "function" then
+                break
+            end
+        end
+        table.insert(Self, Player)
+    end
+    function Group.Remove(Self: {Player}, Player: Player)
+        for Index = 1, #Self do
+            if Self[Index] == Player then
+                table.remove(Self, Index)
+                return
+            end
+        end
+    end
+    function Group.Has(Self: {Player}, Player: Player): boolean
+        for Index = 1, #Self do
+            if Self[Index] == Player then
+                return true
+            end
+        end
+        return false
+    end
+    function Group.Clear(Self: {Player})
+        for Index = #Self, 1, -1 do
+            Self[Index] = nil
+        end
+    end
+    return Group
+end
 local Decoding = -1
 local RunIndex = 0
 local RunRemaining = 0
@@ -1729,6 +1769,7 @@ Returns.SetRateLimitHandler = SetRateLimitHandler
 Returns.SetDecodeErrorHandler = SetDecodeErrorHandler
 Returns.SetPacketDropHandler = SetPacketDropHandler
 Returns.SetListenerErrorHandler = SetListenerErrorHandler
+Returns.Group = CreateGroup
 Returns.Remotes = REMOTE_NAMES
 Returns.TestEvent = {
 	Fire = function(Player: Player, Value1: { ["z z"]: number, ["1 1"]: number, ["2 2"]: number, ["3 3"]: number }, Value2: {["a a"]: boolean,}, Value3: ("b b"), Value4: { Type: "c c", Test: number }): ()
@@ -1755,6 +1796,7 @@ Returns.TestEvent = {
 		SerdesFunctions.WriteEVENT_TestEvent(Value1, Value2, Value3, Value4)
 		if not CheckUnreliableSize("TestEvent") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendUnreliable(Player)
 		end
 		KeepScratch()

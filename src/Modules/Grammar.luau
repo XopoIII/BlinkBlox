@@ -273,6 +273,7 @@ Grammar.RESERVED = {
 	--> start refusing a schema that compiled without it.
 	GetTrafficStats = true,
 	ResetTrafficStats = true,
+	Group = true,
 } :: { [string]: boolean }
 
 --- Luau's built-in type names. A declared type becomes an exported Luau type of the same name, and

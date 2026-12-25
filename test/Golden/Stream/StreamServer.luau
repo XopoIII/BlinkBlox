@@ -749,6 +749,7 @@ if not RunService:IsRunning() then
 		setDecodeErrorHandler = NOOP,
 		setPacketDropHandler = NOOP,
 		setListenerErrorHandler = NOOP,
+		group = function(): any return {} end,
 		remotes = REMOTE_NAMES,
 	Heads = {
 		set = NOOP,
@@ -2103,6 +2104,45 @@ local function SendSTREAM_2(Value: number?, ServerTime: number): ()
 	CommitBatch(BATCH, nil, nil, false)
 end
 local STREAM_2 = CreateStream("Clock", 1 / 2.5, 1 / 2.5, 1, 0, SendSTREAM_2)
+--> GROUPS. A mutable list of players with Add, Remove, Has and Clear on string keys.
+local function CreateGroup(): any
+    local Group = {}
+    function Group.Add(Self: {Player}, Player: Player)
+        for _, Other in Self do
+            if Other == Player then
+                return
+            end
+        end
+        for Index = 1, #Self do
+            if type(Self[Index]) == "function" then
+                break
+            end
+        end
+        table.insert(Self, Player)
+    end
+    function Group.Remove(Self: {Player}, Player: Player)
+        for Index = 1, #Self do
+            if Self[Index] == Player then
+                table.remove(Self, Index)
+                return
+            end
+        end
+    end
+    function Group.Has(Self: {Player}, Player: Player): boolean
+        for Index = 1, #Self do
+            if Self[Index] == Player then
+                return true
+            end
+        end
+        return false
+    end
+    function Group.Clear(Self: {Player})
+        for Index = #Self, 1, -1 do
+            Self[Index] = nil
+        end
+    end
+    return Group
+end
 local Decoding = -1
 local RunIndex = 0
 local RunRemaining = 0
@@ -2261,6 +2301,7 @@ Returns.setRateLimitHandler = SetRateLimitHandler
 Returns.setDecodeErrorHandler = SetDecodeErrorHandler
 Returns.setPacketDropHandler = SetPacketDropHandler
 Returns.setListenerErrorHandler = SetListenerErrorHandler
+Returns.group = CreateGroup
 Returns.remotes = REMOTE_NAMES
 Returns.Heads = {
 	set = function(Value: { { Id: number, Head: Vector3, Back: boolean } }): () StreamSet(STREAM_0, Value) end,
@@ -2293,6 +2334,7 @@ Returns.Aim = {
 		SerdesFunctions.WriteEVENT_Aim(Value)
 		if not CheckUnreliableSize("Aim") then return end
 		for _, Player in List do
+			if type(Player) == "function" then continue end
 			AppendOrdered(Player, 1)
 		end
 		KeepScratch()
