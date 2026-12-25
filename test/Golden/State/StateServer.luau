@@ -1327,6 +1327,25 @@ local StateRemote: RemoteEvent? = nil
 local StateReady: {[Player]: boolean} = {}
 local StateSets: {any} = {}
 local StateNeedsFlush = false
+local StateRate = 32768
+local StateFloor = 1024
+local StateBudgetAt = os.clock()
+
+local function StateCopy(Value: any): any
+    if type(Value) ~= "table" then
+        if typeof(Value) == "buffer" then
+            local Copy = buffer.create(buffer.len(Value))
+            buffer.copy(Copy, 0, Value)
+            return Copy
+        end
+        return Value
+    end
+    local Copy = {}
+    for Key, Item in Value do
+        Copy[Key] = StateCopy(Item)
+    end
+    return Copy
+end
 
 local function StateEqual(A: any, B: any): boolean
     if A == B then
@@ -1367,21 +1386,11 @@ local function StateCreateSet(Index: number, Name: string, KeyOf: ((any) -> any)
         WriteFull = WriteFull,
         WriteDelta = WriteDelta,
         Records = {},
-        Added = {},
-        Changed = {},
-        Removed = {},
-        Dirty = {},
         Audiences = {},
-        Known = {},
-        Count = 0,
+        Sent = {},
     }
     StateSets[Index] = Set
     return Set
-end
-
-local function StateMark(Set: any, Id: number)
-    Set.Dirty[Id] = true
-    StateNeedsFlush = true
 end
 
 local function StateCheckId(Set: any, Id: any)
@@ -1397,27 +1406,17 @@ local function StateAdd(Set: any, Id: number, Value: any)
     end
     StateValidate(Set.WriteFull, Value)
     Set.Records[Id] = Value
-    Set.Added[Id] = true
-    Set.Changed[Id] = nil
-    StateMark(Set, Id)
+    StateNeedsFlush = true
 end
 
 local function StateUpdate(Set: any, Id: number, Value: any)
     StateCheckId(Set, Id)
-    local Old = Set.Records[Id]
-    if Old == nil then
+    if Set.Records[Id] == nil then
         error(`[BlinkBlox]: State "{Set.Name}" has no record {Id} to update.`, 3)
     end
     StateValidate(Set.WriteFull, Value)
-    local Mask = Set.Diff(Old, Value)
-    if Mask == 0 then
-        return
-    end
     Set.Records[Id] = Value
-    if not Set.Added[Id] then
-        Set.Changed[Id] = bit32.bor(Set.Changed[Id] or 0, Mask)
-    end
-    StateMark(Set, Id)
+    StateNeedsFlush = true
 end
 
 local function StateRemove(Set: any, Id: number)
@@ -1426,26 +1425,12 @@ local function StateRemove(Set: any, Id: number)
         error(`[BlinkBlox]: State "{Set.Name}" has no record {Id} to remove.`, 3)
     end
     Set.Records[Id] = nil
-    if Set.Added[Id] and not Set.Removed[Id] then
-        Set.Added[Id] = nil
-        Set.Changed[Id] = nil
-        Set.Dirty[Id] = nil
-        return
-    end
-    Set.Added[Id] = nil
-    Set.Changed[Id] = nil
-    Set.Removed[Id] = true
-    StateMark(Set, Id)
+    StateNeedsFlush = true
 end
 
 local function StateClear(Set: any)
-    for Id in Set.Records do
-        Set.Records[Id] = nil
-        Set.Added[Id] = nil
-        Set.Changed[Id] = nil
-        Set.Removed[Id] = true
-        StateMark(Set, Id)
-    end
+    table.clear(Set.Records)
+    StateNeedsFlush = true
 end
 
 local function StateAudience(Set: any, Key: any, To: any)
@@ -1472,11 +1457,7 @@ local function StateAudience(Set: any, Key: any, To: any)
         end
         Set.Audiences[Key] = Audience
     end
-    for Id, Record in Set.Records do
-        if (KeyOf :: any)(Record) == Key then
-            StateMark(Set, Id)
-        end
-    end
+    StateNeedsFlush = true
 end
 
 local function StateGet(Set: any, Id: number): any
@@ -1492,17 +1473,22 @@ local function StateSee(Set: any, Player: Player, Record: any): boolean
     return Audience ~= nil and Audience[Player] == true
 end
 
-local function StateFlushPlayer(Player: Player)
+local function StateFlushPlayer(Player: Player, Budget: number): boolean
     local Saved = Save()
     LoadScratch()
     local Total = 0
+    local More = false
+
+    local function PutId(Id: number)
+        local Here = Allocate(4)
+        buffer.writeu32(SendBuffer, Here, Id)
+    end
 
     for _, Set in StateSets do
-        local KnownSet = Set.Known[Player]
-        local New = KnownSet == nil
-        if New then
-            KnownSet = {}
-            Set.Known[Player] = KnownSet
+        local Known = Set.Sent[Player]
+        if Known == nil then
+            Known = {}
+            Set.Sent[Player] = Known
         end
 
         local SectionStart = SendCursor
@@ -1516,61 +1502,81 @@ local function StateFlushPlayer(Player: Player)
             Count += 1
         end
 
-        local function PutId(Id: number)
-            local Here = Allocate(4)
-            buffer.writeu32(SendBuffer, Here, Id)
+        local function Rollback(Start: number, Instances: number)
+            SendCursor = Start
+            for Index = #SendInstances, Instances + 1, -1 do
+                SendInstances[Index] = nil
+            end
+            More = true
         end
 
-        if New then
-            for Id, Record in Set.Records do
-                if StateSee(Set, Player, Record) then
-                    Op(1)
+        for Id, Record in Set.Records do
+            if More then
+                break
+            end
+            local Old = Known[Id]
+            local Visible = StateSee(Set, Player, Record)
+            if Visible and Old == nil then
+                local Start, Instances = SendCursor, #SendInstances
+                Op(1)
+                PutId(Id)
+                Set.WriteFull(Record)
+                local Bytes = SendCursor - Start
+                if Total > 0 and Total + Bytes > Budget then
+                    Rollback(Start, Instances)
+                else
+                    Total += Bytes
+                    Known[Id] = StateCopy(Record)
+                end
+            elseif Visible then
+                local Mask = Set.Diff(Old, Record)
+                if Mask ~= 0 then
+                    local Start, Instances = SendCursor, #SendInstances
+                    Op(2)
                     PutId(Id)
-                    Set.WriteFull(Record)
-                    KnownSet[Id] = true
+                    local Where = Allocate(4)
+                    buffer.writeu32(SendBuffer, Where, Mask)
+                    Set.WriteDelta(Record, Mask)
+                    local Bytes = SendCursor - Start
+                    if Total > 0 and Total + Bytes > Budget then
+                        Rollback(Start, Instances)
+                    else
+                        Total += Bytes
+                        Known[Id] = StateCopy(Record)
+                    end
+                end
+            elseif Old ~= nil then
+                local Start, Instances = SendCursor, #SendInstances
+                Op(3)
+                PutId(Id)
+                local Bytes = SendCursor - Start
+                if Total > 0 and Total + Bytes > Budget then
+                    Rollback(Start, Instances)
+                else
+                    Total += Bytes
+                    Known[Id] = nil
                 end
             end
-        else
-            for Id in Set.Dirty do
-                local Record = Set.Records[Id]
-                local Known = KnownSet[Id] == true
-                if Set.Removed[Id] then
-                    if Known then
-                        Op(3)
-                        PutId(Id)
-                        KnownSet[Id] = nil
-                        Known = false
-                    end
-                end
-                if Set.Added[Id] then
-                    if Record ~= nil and StateSee(Set, Player, Record) then
-                        Op(1)
-                        PutId(Id)
-                        Set.WriteFull(Record)
-                        KnownSet[Id] = true
-                    end
-                elseif not Set.Removed[Id] and Record ~= nil then
-                    if StateSee(Set, Player, Record) then
-                        if Known then
-                            local Mask = Set.Changed[Id] or 0
-                            if Mask ~= 0 then
-                                Op(2)
-                                PutId(Id)
-                                local Where = Allocate(4)
-                                buffer.writeu32(SendBuffer, Where, Mask)
-                                Set.WriteDelta(Record, Mask)
-                            end
-                        else
-                            Op(1)
-                            PutId(Id)
-                            Set.WriteFull(Record)
-                            KnownSet[Id] = true
-                        end
-                    elseif Known then
-                        Op(3)
-                        PutId(Id)
-                        KnownSet[Id] = nil
-                    end
+        end
+
+        local KnownIds = {}
+        for Id in Known do
+            table.insert(KnownIds, Id)
+        end
+        for _, Id in KnownIds do
+            if More then
+                break
+            end
+            if Set.Records[Id] == nil and Known[Id] ~= nil then
+                local Start, Instances = SendCursor, #SendInstances
+                Op(3)
+                PutId(Id)
+                local Bytes = SendCursor - Start
+                if Total > 0 and Total + Bytes > Budget then
+                    Rollback(Start, Instances)
+                else
+                    Total += Bytes
+                    Known[Id] = nil
                 end
             end
         end
@@ -1580,17 +1586,21 @@ local function StateFlushPlayer(Player: Player)
         else
             local EndAt = Allocate(1)
             buffer.writeu8(SendBuffer, EndAt, 0)
-            Total = SendCursor
+        end
+        if More then
+            break
         end
     end
 
-    if Total > 0 and StateRemote ~= nil then
-        local Packet = buffer.create(Total)
-        buffer.copy(Packet, 0, SendBuffer, 0, Total)
+    local Length = SendCursor
+    if Length > 0 and StateRemote ~= nil then
+        local Packet = buffer.create(Length)
+        buffer.copy(Packet, 0, SendBuffer, 0, Length)
         StateRemote:FireClient(Player, Packet, SendInstances)
     end
     KeepScratch()
     Load(Saved)
+    return More
 end
 
 local function StateFlush()
@@ -1599,15 +1609,18 @@ local function StateFlush()
     end
     StateNeedsFlush = false
 
-    for Player in StateReady do
-        StateFlushPlayer(Player)
-    end
+    local Now = os.clock()
+    local Budget = math.max(math.floor(StateRate * (Now - StateBudgetAt)), StateFloor)
+    StateBudgetAt = Now
 
-    for _, Set in StateSets do
-        table.clear(Set.Added)
-        table.clear(Set.Changed)
-        table.clear(Set.Removed)
-        table.clear(Set.Dirty)
+    local More = false
+    for Player in StateReady do
+        if StateFlushPlayer(Player, Budget) then
+            More = true
+        end
+    end
+    if More then
+        StateNeedsFlush = true
     end
 end
 
@@ -1619,19 +1632,20 @@ local function StateStart()
     Remote.Name = BASE_EVENT_NAME .. "_STATE_REMOTE"
     Remote.Archivable = false
     Remote.OnServerEvent:Connect(function(Player: Player, Payload: any)
-        if Payload == "ready" then
+        if Payload == "ready" and StateReady[Player] == nil then
             StateReady[Player] = true
             StateNeedsFlush = true
         end
     end)
     Remote.Parent = ReplicatedStorage
     StateRemote = Remote
+    StateBudgetAt = os.clock()
 end
 
 Players.PlayerRemoving:Connect(function(Player: Player)
     StateReady[Player] = nil
     for _, Set in StateSets do
-        Set.Known[Player] = nil
+        Set.Sent[Player] = nil
         for _, Audience in Set.Audiences do
             Audience[Player] = nil
         end

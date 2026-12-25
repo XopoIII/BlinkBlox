@@ -102,3 +102,6 @@ sends state to the server.
 - The state table has no `Epsilon`: records are compared field by field with exact equality.
 - Validation is compile-time for keys and sizes; a bad value throws at `Add` or `Update` on the
   server.
+- `option StateBytesPerSecond` caps the state bytes sent per player each second (default 32768, at
+  least 1024 a flush). Changes over the budget wait for the next flush in order; they are never
+  dropped.

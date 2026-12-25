@@ -25,8 +25,9 @@ local Serde = require("@self/Serde")
 --> `option TrafficStats`; every call below emits nothing when it is off.
 local State = require("@self/State")
 local Traffic = require("@self/Traffic")
---> `state` runtime, keyed by the context that emits it.
-local StateTemplate = require("./Templates/State")
+--> `state` runtimes, spliced into the context that emits them.
+local StateClientTemplate = require("./Templates/StateClient")
+local StateServerTemplate = require("./Templates/StateServer")
 local Util = require("@self/Util")
 
 local EVENTS_TYPE = Fragments.EVENTS_TYPE
@@ -255,7 +256,15 @@ function Generator.Generate(FileContext: Context, AbstractSyntaxTree: Parser.Bod
 		State.Streams.DumpLines(),
 		(
 			if State.UsesStates
-				then { if State.Context == "Server" then StateTemplate.Server else StateTemplate.Client }
+				then {
+					if State.Context == "Server"
+						then string.gsub(
+							StateServerTemplate,
+							"%%STATE_RATE%%",
+							tostring(State.Options.StateBytesPerSecond or 32768)
+						)
+						else StateClientTemplate,
+				}
 				else {}
 		),
 		State.States.DumpLines(),

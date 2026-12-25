@@ -80,6 +80,7 @@ Grammar.OPTIONS = {
 	InboundBurst = "Number",
 	OutboundBytesPerSecond = "Number",
 	OutboundBurst = "Number",
+	StateBytesPerSecond = "Number",
 	ClientFlushRate = "Number",
 	DefaultRate = "Number",
 	RequireRates = "Boolean",
@@ -110,6 +111,7 @@ Grammar.DEFAULTS = {
 	MaxUnreliableSize = 980,
 	UnreliableInstanceBytes = 6,
 	ClientFlushRate = 60,
+	StateBytesPerSecond = 32768,
 }
 
 --- The fields of an event's `Stream` block (docs/src/content/docs/language/streams.mdx): the rate
@@ -410,6 +412,10 @@ export type Options = {
 	--> it may bank. Only a `Priority: Low` send is ever left out for it.
 	OutboundBytesPerSecond: number?,
 	OutboundBurst: number?,
+
+	--> The per-player state budget: bytes of state changes the server sends one player each second,
+	--> at least 1024 a flush. Over the budget is held in order for later flushes, never dropped.
+	StateBytesPerSecond: number?,
 
 	--> The most times a second a client's Heartbeat sends what it has gathered; see Fragments.Heartbeat.
 	ClientFlushRate: number?,

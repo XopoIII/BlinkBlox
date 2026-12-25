@@ -11,6 +11,8 @@ local fs = require("@lune/fs")
 local RunClosure = Assertions.RunClosure
 
 local SCHEMA = [[
+option StateBytesPerSecond = 1024
+
 state Fighters {
 	KeyBy: Team,
 	Record: struct {
@@ -164,6 +166,27 @@ RunClosure("State unkeyed set reaches everyone and late clients get the backlog"
 	Server.Scores.Update(2, { Points = 25, Tag = "b" })
 	Step(Server)
 	Expect(Client.Scores.Get(2).Points == 25, "updates arrive after the backlog")
+end)
+
+RunClosure("State budget spreads a backlog across flushes without losing anything", function()
+	local Server, Client = NewPair()
+	local Seen = 0
+	Client.Scores.OnAdded(function()
+		Seen += 1
+	end)
+	for Index = 1, 200 do
+		Server.Scores.Add(Index, { Points = Index, Tag = "t" .. Index })
+	end
+
+	local Flushes = 1
+	Step(Server)
+	Expect(Seen > 0 and Seen < 200, "the first flush sends only what the budget allows")
+	while Seen < 200 and Flushes < 20 do
+		Step(Server)
+		Flushes += 1
+	end
+	Expect(Seen == 200, "later flushes deliver the rest")
+	Expect(Flushes > 1, "the backlog took more than one flush")
 end)
 
 RunClosure("State validates records at the call", function()
