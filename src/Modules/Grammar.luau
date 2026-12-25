@@ -342,6 +342,7 @@ Grammar.WRAPPER_NAMES = {
 	ReleaseInvocation = true,
 	ParkInvocation = true,
 	TimeoutInvocation = true,
+	Timeout = true,
 	ExpireInvocation = true,
 	TimeoutPlayerInvocation = true,
 	ReleaseGonePlayer = true,

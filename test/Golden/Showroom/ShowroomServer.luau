@@ -2085,7 +2085,9 @@ Returns.Price = {
 	end
 }
 Returns.Confirm = {
-	invoke = function(Player: Player, Value: number): (boolean)
+	invoke = function(Player: Player, Value: number, Timeout: number?): (boolean)
+		local InvokeTimeout = if Timeout ~= nil then Timeout else 10
+		if InvokeTimeout ~= InvokeTimeout or InvokeTimeout <= 0 or InvokeTimeout == math.huge then error("[BlinkBlox]: Invoke timeout must be a positive finite number.", 0) end
 		local InvocationIdentifier = InvokePlayer(Player, 3)
 		LoadPlayer(Player)
 		local Cursor, Instances = Mark()
@@ -2097,7 +2099,7 @@ Returns.Confirm = {
 		end
 		SavePlayerBuffer(Player)
 		ParkInvocation(PlayerInvocations[Player], InvocationIdentifier, coroutine.running())
-		TimeoutPlayerInvocation(Player, InvocationIdentifier, 10, "Confirm")
+		TimeoutPlayerInvocation(Player, InvocationIdentifier, InvokeTimeout, "Confirm")
 		local Success, ReturnValue: boolean = coroutine.yield()
 		if Success ~= true then
 			error("There was an exception while processing \"Confirm\".")

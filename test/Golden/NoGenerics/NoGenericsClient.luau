@@ -5213,7 +5213,9 @@ Returns.EmptyUnreliableEvent = {
 	end
 }
 Returns.EmptyFunction = {
-	Invoke = function(Value: nil): (nil)
+	Invoke = function(Value: nil, Timeout: number?): (nil)
+		local InvokeTimeout = if Timeout ~= nil then Timeout else 10
+		if InvokeTimeout ~= InvokeTimeout or InvokeTimeout <= 0 or InvokeTimeout == math.huge then error("[BlinkBlox]: Invoke timeout must be a positive finite number.", 0) end
 		local InvocationIdentifier = ClaimInvocation(Invocations, 6)
 		local Cursor, Instances = Mark()
 		local Sent: boolean, Failure: any = pcall(SerdesFunctions.WriteFUNCTION_DATA_EmptyFunction, Value, InvocationIdentifier)
@@ -5224,7 +5226,7 @@ Returns.EmptyFunction = {
 		end
 		Close(Cursor, Instances)
 		ParkInvocation(Invocations, InvocationIdentifier, coroutine.running())
-		TimeoutInvocation(Invocations, InvocationIdentifier, 10, "EmptyFunction")
+		TimeoutInvocation(Invocations, InvocationIdentifier, InvokeTimeout, "EmptyFunction")
 		local Success, ReturnValue: nil = coroutine.yield()
 		if Success ~= true then
 			error("There was an exception while processing \"EmptyFunction\".")
@@ -5822,7 +5824,9 @@ Returns.ReferenceOptional = {
 	end
 }
 Returns.RemoteFunction = {
-	Invoke = function(Value: number): (number)
+	Invoke = function(Value: number, Timeout: number?): (number)
+		local InvokeTimeout = if Timeout ~= nil then Timeout else 10
+		if InvokeTimeout ~= InvokeTimeout or InvokeTimeout <= 0 or InvokeTimeout == math.huge then error("[BlinkBlox]: Invoke timeout must be a positive finite number.", 0) end
 		local InvocationIdentifier = ClaimInvocation(Invocations, 31)
 		local Cursor, Instances = Mark()
 		local Sent: boolean, Failure: any = pcall(SerdesFunctions.WriteFUNCTION_DATA_RemoteFunction, Value, InvocationIdentifier)
@@ -5833,7 +5837,7 @@ Returns.RemoteFunction = {
 		end
 		Close(Cursor, Instances)
 		ParkInvocation(Invocations, InvocationIdentifier, coroutine.running())
-		TimeoutInvocation(Invocations, InvocationIdentifier, 10, "RemoteFunction")
+		TimeoutInvocation(Invocations, InvocationIdentifier, InvokeTimeout, "RemoteFunction")
 		local Success, ReturnValue: number = coroutine.yield()
 		if Success ~= true then
 			error("There was an exception while processing \"RemoteFunction\".")
@@ -5874,7 +5878,9 @@ Returns.TupleUnreliable = {
 	end
 }
 Returns.TupleFunction = {
-	Invoke = function(Value1: number, Value2: ("A" | "B" | "C" | "D"), Value3: number?, Value4: Instance, Value5: Instance?): (Instance?, Instance, number?, ("A" | "B" | "C" | "D"), number)
+	Invoke = function(Value1: number, Value2: ("A" | "B" | "C" | "D"), Value3: number?, Value4: Instance, Value5: Instance?, Timeout: number?): (Instance?, Instance, number?, ("A" | "B" | "C" | "D"), number)
+		local InvokeTimeout = if Timeout ~= nil then Timeout else 10
+		if InvokeTimeout ~= InvokeTimeout or InvokeTimeout <= 0 or InvokeTimeout == math.huge then error("[BlinkBlox]: Invoke timeout must be a positive finite number.", 0) end
 		local InvocationIdentifier = ClaimInvocation(Invocations, 33)
 		local Cursor, Instances = Mark()
 		local Sent: boolean, Failure: any = pcall(SerdesFunctions.WriteFUNCTION_DATA_TupleFunction, Value1, Value2, Value3, Value4, Value5, InvocationIdentifier)
@@ -5885,7 +5891,7 @@ Returns.TupleFunction = {
 		end
 		Close(Cursor, Instances)
 		ParkInvocation(Invocations, InvocationIdentifier, coroutine.running())
-		TimeoutInvocation(Invocations, InvocationIdentifier, 10, "TupleFunction")
+		TimeoutInvocation(Invocations, InvocationIdentifier, InvokeTimeout, "TupleFunction")
 		local Success, ReturnValue1: Instance?, ReturnValue2: Instance, ReturnValue3: number?, ReturnValue4: ("A" | "B" | "C" | "D"), ReturnValue5: number = coroutine.yield()
 		if Success ~= true then
 			error("There was an exception while processing \"TupleFunction\".")

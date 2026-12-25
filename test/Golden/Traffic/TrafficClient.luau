@@ -1465,7 +1465,9 @@ Returns.Trail = {
 	end
 }
 Returns.Ask = {
-	Invoke = function(Value: number): (number)
+	Invoke = function(Value: number, Timeout: number?): (number)
+		local InvokeTimeout = if Timeout ~= nil then Timeout else 10
+		if InvokeTimeout ~= InvokeTimeout or InvokeTimeout <= 0 or InvokeTimeout == math.huge then error("[BlinkBlox]: Invoke timeout must be a positive finite number.", 0) end
 		local InvocationIdentifier = ClaimInvocation(Invocations, 3)
 		local Cursor, Instances = Mark()
 		local Sent: boolean, Failure: any = pcall(SerdesFunctions.WriteFUNCTION_DATA_Ask, Value, InvocationIdentifier)
@@ -1476,7 +1478,7 @@ Returns.Ask = {
 		end
 		Close(Cursor, Instances)
 		ParkInvocation(Invocations, InvocationIdentifier, coroutine.running())
-		TimeoutInvocation(Invocations, InvocationIdentifier, 10, "Ask")
+		TimeoutInvocation(Invocations, InvocationIdentifier, InvokeTimeout, "Ask")
 		local Success, ReturnValue: number = coroutine.yield()
 		if Success ~= true then
 			error("There was an exception while processing \"Ask\".")

@@ -43,14 +43,14 @@ local function Calling(Call: Call)
 	--> module's own on a client. See Templates/Base.luau for why a call is known by its id AND its
 	--> function index.
 	local Owner = if ServerCalls then "PlayerInvocations[Player]" else "Invocations"
-	local Timeout = State.Options.InvocationTimeout or DEFAULT_INVOCATION_TIMEOUT
+	local DefaultTimeout = State.Options.InvocationTimeout or DEFAULT_INVOCATION_TIMEOUT
 	local ClaimSlot = if ServerCalls then `InvokePlayer(Player, {Index})` else `ClaimInvocation(Invocations, {Index})`
 	local ReleaseSlot = `ReleaseInvocation({Owner}, InvocationIdentifier)`
 	local ParkCaller = `ParkInvocation({Owner}, InvocationIdentifier, coroutine.running())`
 	local TakeCaller = `TakeInvocation({Owner}, InvocationIdentifier, {Index})`
 	local ArmTimeout = if ServerCalls
-		then `TimeoutPlayerInvocation(Player, InvocationIdentifier, {Timeout}, "{Name}")`
-		else `TimeoutInvocation(Invocations, InvocationIdentifier, {Timeout}, "{Name}")`
+		then `TimeoutPlayerInvocation(Player, InvocationIdentifier, InvokeTimeout, "{Name}")`
+		else `TimeoutInvocation(Invocations, InvocationIdentifier, InvokeTimeout, "{Name}")`
 
 	--> Return recieve body. The flag after the id says whether a payload follows at all: a failure
 	--> reply stops there. The payload is only read when it is there, and a read that fails leaves
@@ -105,10 +105,15 @@ local function Calling(Call: Call)
 
 	local Error = `"There was an exception while processing \\"{Name}\\"."`
 	--> A server invoking has to say WHICH client it is asking.
-	local InvokeValues = `{if ServerCalls then "Player: Player, " else ""}{PublicValues}`
+	local Signature = `{if ServerCalls then "Player: Player, " else ""}{PublicValues}`
+	local InvokeValues = `{Signature}, Timeout: number?`
 	--> Claiming a slot and writing the call. Again the server has to select the target player's
 	--> buffer around the write. Shared by every yield style: a Promise does it inside its executor.
 	local function SendCall(Target: Blocks.Block): Blocks.Block
+		Target:Line(`local InvokeTimeout = if Timeout ~= nil then Timeout else {DefaultTimeout}`)
+		Target:Line(
+			`if InvokeTimeout ~= InvokeTimeout or InvokeTimeout <= 0 or InvokeTimeout == math.huge then error("[BlinkBlox]: Invoke timeout must be a positive finite number.", 0) end`
+		)
 		Target:Line(`local InvocationIdentifier = {ClaimSlot}`)
 		if ServerCalls then
 			Target:Line("LoadPlayer(Player)")

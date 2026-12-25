@@ -1185,7 +1185,9 @@ Returns.Ready = {
 	end
 }
 Returns.Price = {
-	invoke = function(Value: number): (number)
+	invoke = function(Value: number, Timeout: number?): (number)
+		local InvokeTimeout = if Timeout ~= nil then Timeout else 10
+		if InvokeTimeout ~= InvokeTimeout or InvokeTimeout <= 0 or InvokeTimeout == math.huge then error("[BlinkBlox]: Invoke timeout must be a positive finite number.", 0) end
 		local InvocationIdentifier = ClaimInvocation(Invocations, 2)
 		local Cursor, Instances = Mark()
 		local Sent: boolean, Failure: any = pcall(SerdesFunctions.WriteFUNCTION_DATA_Price, Value, InvocationIdentifier)
@@ -1196,7 +1198,7 @@ Returns.Price = {
 		end
 		Close(Cursor, Instances)
 		ParkInvocation(Invocations, InvocationIdentifier, coroutine.running())
-		TimeoutInvocation(Invocations, InvocationIdentifier, 10, "Price")
+		TimeoutInvocation(Invocations, InvocationIdentifier, InvokeTimeout, "Price")
 		local Success, ReturnValue: number = coroutine.yield()
 		if Success ~= true then
 			error("There was an exception while processing \"Price\".")

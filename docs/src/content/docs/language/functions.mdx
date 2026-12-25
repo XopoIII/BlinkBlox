@@ -215,6 +215,10 @@ rejects. What causes it:
 
 A late answer, arriving after its call has already failed, is ignored.
 
+The calling side may pass a timeout in seconds as the last argument to `Invoke`:
+`Net.GetBalance.Invoke(1, 0.5)` or `Net.GetClientSetting.Invoke(Player, 1, 0.5)`. It overrides
+`option InvocationTimeout` for that call only and must be a positive finite number.
+
 Some calls fail before anything is sent, and throw from `Invoke` itself (or reject, or complete with
 `false`, for the other yield types):
 

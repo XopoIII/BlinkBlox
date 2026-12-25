@@ -172,7 +172,7 @@ function Generators.Function(State: State, Function: Parser.Function)
 			ReturnTypes = `Promise<{ReturnTypes}>`
 		end
 
-		StringBuilder.Push(`{Casing.Invoke}: ({Player}{Values}) => {ReturnTypes}`, 0, Indent + 1)
+		StringBuilder.Push(`{Casing.Invoke}: ({Player}{Values}, Timeout?: number) => {ReturnTypes}`, 0, Indent + 1)
 	end
 
 	StringBuilder.Push(`\}`, 0, Indent)

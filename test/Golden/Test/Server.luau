@@ -22595,7 +22595,9 @@ Returns.NeverAnswered = {
 	end
 }
 Returns.AskClient = {
-	Invoke = function(Player: Player, Value: number): (number)
+	Invoke = function(Player: Player, Value: number, Timeout: number?): (number)
+		local InvokeTimeout = if Timeout ~= nil then Timeout else 3
+		if InvokeTimeout ~= InvokeTimeout or InvokeTimeout <= 0 or InvokeTimeout == math.huge then error("[BlinkBlox]: Invoke timeout must be a positive finite number.", 0) end
 		local InvocationIdentifier = InvokePlayer(Player, 52)
 		LoadPlayer(Player)
 		local Cursor, Instances = Mark()
@@ -22607,7 +22609,7 @@ Returns.AskClient = {
 		end
 		SavePlayerBuffer(Player)
 		ParkInvocation(PlayerInvocations[Player], InvocationIdentifier, coroutine.running())
-		TimeoutPlayerInvocation(Player, InvocationIdentifier, 3, "AskClient")
+		TimeoutPlayerInvocation(Player, InvocationIdentifier, InvokeTimeout, "AskClient")
 		local Success, ReturnValue: number = coroutine.yield()
 		if Success ~= true then
 			error("There was an exception while processing \"AskClient\".")
