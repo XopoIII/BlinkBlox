@@ -169,7 +169,7 @@
 		"keywords": {
 			"patterns": [
 				{
-					"match": "\\b(?:event|option|type|function|import|export|as|scope)\\b",
+					"match": "\\b(?:event|option|type|function|import|export|as|scope|state)\\b",
 					"name": "keyword.control.blink"
 				}
 			]

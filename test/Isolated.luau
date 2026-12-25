@@ -158,12 +158,25 @@ local function Build(Tree: any, Scope: string, WithClient: boolean?, Globals: { 
 		Environment.Instances[`{Scope}_BLINK_UNRELIABLE_REMOTE`] = Unreliable
 	end
 
+	--> A server module that makes a remote of its own (state's replication event) needs `Instance`.
+	local InstanceStub = {
+		new = function(ClassName: string)
+			return {
+				Name = ClassName,
+				ClassName = ClassName,
+				OnServerEvent = Shared.Signal.new(),
+				OnClientEvent = Shared.Signal.new(),
+			}
+		end,
+	}
+
 	local Path = `../Network/Isolated{Scope}`
 	fs.writeFile(`{Path}Server.luau`, Generator.Generate("Server", Built))
 	local Server = Modules.MockRequire(
 		`{Path}Server.luau`,
 		WithGlobals({
 			game = ServerEnvironment.game,
+			Instance = InstanceStub,
 			Color3 = ServerEnvironment.Color3,
 			DateTime = ServerEnvironment.DateTime,
 			BrickColor = ServerEnvironment.BrickColor,
@@ -178,6 +191,7 @@ local function Build(Tree: any, Scope: string, WithClient: boolean?, Globals: { 
 			`{Path}Client.luau`,
 			WithGlobals({
 				game = ClientEnvironment.game,
+				Instance = InstanceStub,
 				Color3 = ClientEnvironment.Color3,
 				DateTime = ClientEnvironment.DateTime,
 				BrickColor = ClientEnvironment.BrickColor,

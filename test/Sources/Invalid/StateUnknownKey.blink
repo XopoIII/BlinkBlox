@@ -1,0 +1,7 @@
+-- expect E3038
+state Fighters {
+	KeyBy: Missing,
+	Record: struct {
+		Team: enum { "red", "blue" }
+	}
+}

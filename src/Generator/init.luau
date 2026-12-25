@@ -23,9 +23,10 @@ local Rates = require("@self/Rates")
 local Returns = require("@self/Returns")
 local Serde = require("@self/Serde")
 --> `option TrafficStats`; every call below emits nothing when it is off.
-local Traffic = require("@self/Traffic")
---> Everything one generation run builds up, shared with the generator's other files. See State.luau.
 local State = require("@self/State")
+local Traffic = require("@self/Traffic")
+--> `state` runtime, keyed by the context that emits it.
+local StateTemplate = require("./Templates/State")
 local Util = require("@self/Util")
 
 local EVENTS_TYPE = Fragments.EVENTS_TYPE
@@ -56,6 +57,7 @@ local Generators = require("@self/Generators")
 local _ = {
 	require("@self/Event"),
 	require("@self/Function"),
+	require("@self/States"),
 }
 
 local Generator = {}
@@ -251,6 +253,12 @@ function Generator.Generate(FileContext: Context, AbstractSyntaxTree: Parser.Bod
 				else {}
 		),
 		State.Streams.DumpLines(),
+		(
+			if State.UsesStates
+				then { if State.Context == "Server" then StateTemplate.Server else StateTemplate.Client }
+				else {}
+		),
+		State.States.DumpLines(),
 		Lifecycle.Connections(
 			State.Context,
 			State.Options,
@@ -265,7 +273,8 @@ function Generator.Generate(FileContext: Context, AbstractSyntaxTree: Parser.Bod
 				ReliableDecoder.Content,
 				UnreliableDecoder.Content,
 				ReliableConnection.Content,
-				UnreliableConnection.Content
+				UnreliableConnection.Content,
+				(if State.UsesStates then { "StateStart()\n" } else {})
 			)
 		),
 		Returns.Assemble(State.Return.DumpLines()),

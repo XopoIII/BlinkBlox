@@ -191,6 +191,10 @@ local function Collect(Declarations: { Node }, Channels: { Reliable: number, Unr
 				Parts,
 				`F|{Index}|{Value.From}|{Declaration.Name}|{Serialise(Value.Data)}|{Serialise(Value.Return)}`
 			)
+		elseif Kind == "State" then
+			--> State declarations do not take a channel index; each carries its own set id in the
+			--> state remote's header. Their records still define the wire, so they are signed.
+			table.insert(Parts, `S|{Declaration.Name}|{Value.KeyBy or ""}|{Serialise(Value.Record)}`)
 		end
 	end
 end

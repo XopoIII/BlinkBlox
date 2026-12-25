@@ -1,0 +1,104 @@
+---
+title: State
+description: Server-owned tables of records the client mirrors, with field deltas, keys and audiences.
+---
+
+A `state` declaration describes a table of records the server owns. The server adds, updates and
+removes records; every client keeps a copy of the records it is allowed to see and is told what
+changed. It is the table-shaped cousin of a [stream](/BlinkBlox/language/streams/): a stream holds
+one latest value, while a state holds records under integer ids and sends only the fields that
+changed.
+
+```blink
+state Fighters {
+	KeyBy: Team,
+	Record: struct {
+		Name: string(1..20),
+		Team: enum { "red", "blue" },
+		Hp: u8(0..100)
+	}
+}
+```
+
+## Declaring a state
+
+A `state` block has two fields:
+
+| Field | Required | Meaning |
+|---|---|---|
+| `Record` | yes | An inline `struct` with the fields of one record. At most 32 fields. |
+| `KeyBy` | no | The name of a field whose value picks the audience. Without it every record is visible to every connected client. |
+
+`KeyBy` must name a top-level field of `Record` and that field must be a boolean, a whole number
+type, a string or an enum. A key with no [audience](#audience) reaches nobody.
+
+Ids are whole numbers from `0` to `4294967295` and are supplied by the game. The server validates
+every record against the schema before storing it, so a value outside its range throws at `Add` or
+`Update` rather than reaching a client.
+
+## Server
+
+```luau
+local Net = require(path.to.NetworkServer)
+
+-- A keyed state reaches only the players its key's audience names.
+Net.Fighters.Audience("red", { RedPlayer })
+Net.Fighters.Audience("blue", { BluePlayer })
+
+Net.Fighters.Add(12, { Name = "Ann", Team = "red", Hp = 50 })
+Net.Fighters.Update(12, { Name = "Ann", Team = "red", Hp = 40 })
+Net.Fighters.Remove(12)
+Net.Fighters.Clear()
+```
+
+| Member | Signature | Does |
+|---|---|---|
+| `Add` | `(Id, Value) -> ()` | Adds a record. Throws if the id is already held or the value does not fit `Record`. |
+| `Update` | `(Id, Value) -> ()` | Replaces a record. Throws if the id is missing; fields equal to the held ones are not sent. |
+| `Remove` | `(Id) -> ()` | Removes a record. Throws if the id is missing. |
+| `Clear` | `() -> ()` | Removes every record. |
+| `Audience` | `(Key, To) -> ()` | Keyed states only. `To` is a `Player`, a list of players, or `nil` to clear the audience. |
+| `Get` | `(Id) -> Record?` | The record the server holds, or `nil`. |
+
+An audience is resolved when the state flushes. A record whose key moves to a key an audience no
+longer names is removed from the clients that could see it, and a record whose key or audience
+makes it visible to a new client is added there with its current value.
+
+## Client
+
+```luau
+local Net = require(path.to.NetworkClient)
+
+local Disconnect = Net.Fighters.OnChanged(function(Id, Record, Old)
+	print(Id, Old.Hp, "->", Record.Hp)
+end)
+```
+
+| Member | Signature | Does |
+|---|---|---|
+| `OnAdded` | `(Listener: (Id, Record) -> ()) -> () -> ()` | Runs when a record becomes visible here. Returns a disconnect function. |
+| `OnChanged` | `(Listener: (Id, Record, Old) -> ()) -> () -> ()` | Runs after a delta arrives. `Old` is a copy of the record before the delta. |
+| `OnRemoved` | `(Listener: (Id, Cause) -> ()) -> () -> ()` | Runs when a record leaves the mirror. |
+| `Get` | `(Id) -> Record?` | The mirrored record, or `nil`. |
+
+Records sent to a client that has just started arrive as `OnAdded` in the first flush after its
+module connects. A client that joins late receives the current records the same way.
+
+## What goes on the wire
+
+Each flush sends one state packet per player that has something to receive. A packet holds a
+section per state with changes: an `Add` carries the whole record, an `Update` carries a 32-bit mask
+of changed fields followed by only those fields, and a `Remove` carries the id. Within one flush
+several changes to the same record are combined.
+
+Missing `Instance` values inside a record arrive as `nil`, the same as for events. A client never
+sends state to the server.
+
+## Limits
+
+- Records hold 1 to 32 fields, and each record's worst-case size must be bounded and at most
+  1,000,000 bytes.
+- At most 254 `state` declarations fit a schema.
+- The state table has no `Epsilon`: records are compared field by field with exact equality.
+- Validation is compile-time for keys and sizes; a bad value throws at `Add` or `Update` on the
+  server.

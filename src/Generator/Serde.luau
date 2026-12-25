@@ -52,6 +52,7 @@ Serde.Emit = (nil :: any) :: (Declaration: Type, Read: Blocks.Block, Write: Bloc
 --- which are that file's state. Declared so the table is not sealed against them.
 Serde.Event = (nil :: any) :: (Declaration: Parser.Event) -> ()
 Serde.Function = (nil :: any) :: (Declaration: Parser.Function) -> ()
+Serde.State = (nil :: any) :: (Declaration: Parser.StateNode) -> ()
 
 function Serde.Primitive(Declaration: Parser.Primitive, Read: Blocks.Block, Write: Blocks.Block, Variable: string)
 	local Tokens = Declaration.Tokens

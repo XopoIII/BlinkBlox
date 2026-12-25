@@ -111,11 +111,11 @@ function Parser.Structure(self: Parser, Name: Token, Structure: { EventOption })
 		elseif Option.Fields then
 			--> A block of fields of its own, `Stream: { Rate: 10 }`, checked the same way as this one.
 			Value = self:Structure(Name, Option.Fields)
-		elseif Option.Key ~= "Data" and Option.Key ~= "Return" then
+		elseif Option.Key ~= "Data" and Option.Key ~= "Return" and not Option.TypeNode then
 			local Token = self:Consume(Option.Type)
 			Value = Token.Value
 
-			if not table.find(Option.Values, Value) then
+			if #Option.Values > 0 and not table.find(Option.Values, Value) then
 				self:Diagnostic(Error.ParserUnknownOption, `Unknown option "{Value}"`)
 					:Primary(Token, `Expected one of "{table.concat(Option.Values, `" or "`)}"`)
 					:Emit()

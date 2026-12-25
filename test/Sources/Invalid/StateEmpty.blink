@@ -1,0 +1,5 @@
+-- expect E3038
+state Fighters {
+	Record: struct {
+	}
+}

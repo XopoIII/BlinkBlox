@@ -24,6 +24,7 @@ local _ = {
 	require("@self/Structures"),
 	require("@self/Streams"),
 	require("@self/Stamps"),
+	require("@self/State"),
 	require("@self/Types"),
 	require("@self/Collections"),
 	require("@self/Ranges"),
@@ -54,6 +55,7 @@ export type Event = Class.Event
 export type StreamSettings = Class.StreamSettings
 export type StampSettings = Class.StampSettings
 export type Function = Class.Function
+export type StateNode = Class.StateNode
 export type ScopeNode = Class.ScopeNode
 
 export type Parser = Class.Parser

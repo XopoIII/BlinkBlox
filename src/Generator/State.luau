@@ -35,6 +35,12 @@ export type State = {
 	Return: Builder.Builder,
 	--- Each stream's scheduler entry and the send it calls, emitted after the stream runtime.
 	Streams: Builder.Builder,
+	--- Generated state helpers (serialisers, diff and key functions) and their registrations.
+	States: Builder.Builder,
+	--- How many `state` declarations have been generated so far; their set id.
+	StateCount: number,
+	--- Set when the schema declares at least one `state`, so its runtime is spliced in.
+	UsesStates: boolean,
 
 	--- Each channel's decode function, which its branches are nested in; see Decode.Close.
 	Reliables: Blocks.Block,
@@ -95,6 +101,9 @@ local State: State = {
 	LuauTypes = Builder.new(),
 	Return = Builder.new(),
 	Streams = Builder.new(),
+	States = Builder.new(),
+	StateCount = 0,
+	UsesStates = false,
 
 	Reliables = nil :: any,
 	Unreliables = nil :: any,
@@ -124,6 +133,9 @@ function State.Reset()
 	State.LuauTypes = Builder.new()
 	State.Return = Builder.new()
 	State.Streams = Builder.new()
+	State.States = Builder.new()
+	State.StateCount = 0
+	State.UsesStates = false
 
 	table.clear(State.RateSlots)
 	table.clear(Prefabs.Required)

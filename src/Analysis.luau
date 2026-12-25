@@ -17,6 +17,7 @@ local ModuleNames = require("./Modules/ModuleNames")
 local Priorities = require("./Modules/Priorities")
 local RobloxNames = require("./Modules/RobloxNames")
 local Size = require("./Modules/Size")
+local StateRules = require("./Modules/StateRules")
 local Walk = require("./Modules/Walk")
 
 type Token = Lexer.Token
@@ -405,6 +406,7 @@ local function Run(Source: string, File: string?, Declarations: { Declaration },
 	Rotations(Source, File, Declarations)
 	InstanceSlots.Check(Source, File, Declarations, Options)
 	Priorities.Check(Source, File, Declarations, Options)
+	StateRules.Check(Source, File, Declarations)
 end
 
 return {

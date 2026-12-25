@@ -1,0 +1,38 @@
+-- expect E3038
+state Fighters {
+	Record: struct {
+		F1: u8,
+		F2: u8,
+		F3: u8,
+		F4: u8,
+		F5: u8,
+		F6: u8,
+		F7: u8,
+		F8: u8,
+		F9: u8,
+		F10: u8,
+		F11: u8,
+		F12: u8,
+		F13: u8,
+		F14: u8,
+		F15: u8,
+		F16: u8,
+		F17: u8,
+		F18: u8,
+		F19: u8,
+		F20: u8,
+		F21: u8,
+		F22: u8,
+		F23: u8,
+		F24: u8,
+		F25: u8,
+		F26: u8,
+		F27: u8,
+		F28: u8,
+		F29: u8,
+		F30: u8,
+		F31: u8,
+		F32: u8,
+		F33: u8
+	}
+}

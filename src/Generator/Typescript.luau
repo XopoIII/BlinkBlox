@@ -248,6 +248,60 @@ function Generators.Event(State: State, Event: Parser.Event)
 	StringBuilder.Push(`\}`, 0, Indent)
 end
 
+function Generators.State(State: State, Declaration: Parser.StateNode)
+	if State.Context == "Shared" then
+		return
+	end
+
+	local Name = Declaration.Name
+	local Value = Declaration.Value
+	local Indent = State.Indent
+	local Casing = State.Casing
+	local StringBuilder = State.Builder
+	local Record: string, _ = GetTypescriptType(State, Value.Record)
+
+	StringBuilder.Push(`export {GetPrefix(Indent)}const {Name}: \{`, 0, Indent)
+	if State.Context == "Server" then
+		StringBuilder.Push(`{Casing.Add}: (Id: number, Value: {Record}) => void`, 0, Indent + 1)
+		StringBuilder.Push(`{Casing.Update}: (Id: number, Value: {Record}) => void`, 0, Indent + 1)
+		StringBuilder.Push(`{Casing.Remove}: (Id: number) => void`, 0, Indent + 1)
+		StringBuilder.Push(`{Casing.Clear}: () => void`, 0, Indent + 1)
+		StringBuilder.Push(`{Casing.Get}: (Id: number) => {Record} | undefined`, 0, Indent + 1)
+		if Value.KeyBy then
+			local KeyType = "unknown"
+			for _, Field in Value.Record.Value.Values do
+				if Field.Name == Value.KeyBy then
+					KeyType = (GetTypescriptType(State, Field))
+					break
+				end
+			end
+			StringBuilder.Push(
+				`{Casing.Audience}: (Key: {KeyType}, To: Player | Player[] | undefined) => void`,
+				0,
+				Indent + 1
+			)
+		end
+	else
+		StringBuilder.Push(`{Casing.Get}: (Id: number) => {Record} | undefined`, 0, Indent + 1)
+		StringBuilder.Push(
+			`{Casing.OnAdded}: (Listener: (Id: number, Record: {Record}) => void) => () => void`,
+			0,
+			Indent + 1
+		)
+		StringBuilder.Push(
+			`{Casing.OnChanged}: (Listener: (Id: number, Record: {Record}, Old: {Record}) => void) => () => void`,
+			0,
+			Indent + 1
+		)
+		StringBuilder.Push(
+			`{Casing.OnRemoved}: (Listener: (Id: number, Cause: string) => void) => () => void`,
+			0,
+			Indent + 1
+		)
+	end
+	StringBuilder.Push(`\}`, 0, Indent)
+end
+
 function Generators.Scope(State: State, Scope: Parser.ScopeNode)
 	local Name = Scope.Name
 	local Value = Scope.Value
@@ -275,6 +329,8 @@ function Generators.Tree(State: State, Tree: { Parser.Declaration })
 			Generators.Event(State, Declaration :: Parser.Event)
 		elseif Declaration.Type == "Function" then
 			Generators.Function(State, Declaration :: Parser.Function)
+		elseif Declaration.Type == "State" then
+			Generators.State(State, Declaration :: Parser.StateNode)
 		else
 			if Declaration.Value.Export then
 				Generators.Export(State, Declaration :: Type)

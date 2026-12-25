@@ -198,6 +198,16 @@ export type Function = Node<
 	}
 >
 
+--- A `state` declaration: a table of records the server owns and the client mirrors. `Record` is
+--- the struct every record has, and `KeyBy` optionally names the field whose value picks who may
+--- see the record -- a key with no audience reaches nobody.
+export type State = Node<"State", {
+	Record: Struct,
+	KeyBy: string?,
+}, {
+	Identifier: Token,
+}>
+
 export type ScopeNode = Node<
 	"Scope",
 	{

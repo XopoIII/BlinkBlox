@@ -144,6 +144,7 @@ local UNRELIABLE_BODY = {
 local IGNORED_TYPES_IN_SHARED: { [string]: boolean } = {
 	Event = true,
 	Function = true,
+	State = true,
 }
 
 --- The guard at the top of each server connection, rejecting a hostile packet before any of it is

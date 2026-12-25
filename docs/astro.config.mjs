@@ -45,6 +45,7 @@ const sidebar = [
 			'language/events',
 			'language/streams',
 			'language/stamps',
+			'language/state',
 			'language/functions',
 			'language/profiles',
 		],

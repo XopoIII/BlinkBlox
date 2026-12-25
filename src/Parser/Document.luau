@@ -226,6 +226,8 @@ local function ParseDeclaration(self: Parser, Type: string, Name: Token, Keyword
 		return self:Event(Name) :: Declaration
 	elseif Type == "Function" then
 		return self:Function(Name) :: Declaration
+	elseif Type == "State" then
+		return self:State(Name) :: Declaration
 	elseif Type == "Scope" then
 		return self:Namespace(Name) :: Declaration
 	end

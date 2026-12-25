@@ -22,6 +22,7 @@ export type Declarations =
 	| "Array"
 	| "Event"
 	| "Function"
+	| "State"
 	| "Scope"
 	| "Optional"
 
@@ -37,6 +38,8 @@ export type EventOption = {
 	--- Field whose value is a braced block of fields of its own, parsed against this list: an
 	--- event's `Stream: { Rate: 10 }`.
 	Fields: { EventOption }?,
+	--- Field whose value is a type node, like `Data` and `Return`, under a name of its own.
+	TypeNode: true?,
 }
 
 export type Bucket = "Types" | "Scopes"
@@ -162,10 +165,19 @@ Grammar.FUNCTION = {
 	{ Key = "Return", Type = "Identifier", Values = {}, Optional = true },
 } :: { EventOption }
 
+--- A replicated set of records: the server owns the table and the client keeps a copy of the
+--- records it may see. `Record` describes one record; `KeyBy` optionally names the field whose
+--- value picks the audience, so each key is sent only to the players its audience names.
+Grammar.STATE = {
+	{ Key = "Record", Type = "Identifier", Values = {}, TypeNode = true },
+	{ Key = "KeyBy", Type = "Identifier", Values = {}, Optional = true },
+} :: { EventOption }
+
 Grammar.BUCKETS = {
 	Type = "Types",
 	Event = "Scopes",
 	Function = "Scopes",
+	State = "Scopes",
 	Scope = "Scopes",
 } :: { [string]: Bucket }
 
@@ -209,6 +221,12 @@ Grammar.KEYWORDS = {
 	["function"] = {
 		Type = "Function",
 		Class = "Function",
+		Generics = false,
+		Exportable = false,
+	},
+	state = {
+		Type = "State",
+		Class = "State",
 		Generics = false,
 		Exportable = false,
 	},

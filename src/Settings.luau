@@ -38,6 +38,14 @@ export type Cases = {
 	Clear: string,
 	Urgent: string,
 	SetFast: string,
+	Add: string,
+	Update: string,
+	Remove: string,
+	Audience: string,
+	OnAdded: string,
+	OnChanged: string,
+	OnRemoved: string,
+	Get: string,
 }
 
 export type Primitive = {
@@ -99,6 +107,14 @@ local Cases: { [string]: { string } } = {
 	Clear = { "Clear", "clear", "clear" },
 	Urgent = { "Urgent", "urgent", "urgent" },
 	SetFast = { "SetFast", "setFast", "set_fast" },
+	Add = { "Add", "add", "add" },
+	Update = { "Update", "update", "update" },
+	Remove = { "Remove", "remove", "remove" },
+	Audience = { "Audience", "audience", "audience" },
+	OnAdded = { "OnAdded", "onAdded", "on_added" },
+	OnChanged = { "OnChanged", "onChanged", "on_changed" },
+	OnRemoved = { "OnRemoved", "onRemoved", "on_removed" },
+	Get = { "Get", "get", "get" },
 }
 
 local Primitives: { [string]: Primitive } = {
@@ -417,6 +433,7 @@ return {
 
 		event = true,
 		["function"] = true,
+		state = true,
 
 		scope = true,
 		option = true,

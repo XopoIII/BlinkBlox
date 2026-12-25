@@ -1,0 +1,22 @@
+-- Server-owned record sets: keyed records with a delta by field, and an unkeyed set every client sees.
+option RemoteScope = "StateTest"
+option Typescript = true
+option TypesOutput = "../../Network/StateTypes.luau"
+option ClientOutput = "../../Network/StateClient.luau"
+option ServerOutput = "../../Network/StateServer.luau"
+
+state Fighters {
+	KeyBy: Team,
+	Record: struct {
+		Name: string(1..20),
+		Team: enum { "red", "blue" },
+		Hp: u8(0..100),
+	}
+}
+
+state Scores {
+	Record: struct {
+		Points: u16(0..1000),
+		Tag: string(1..8),
+	}
+}

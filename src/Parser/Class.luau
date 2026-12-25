@@ -42,6 +42,7 @@ export type StreamSettings = AST.StreamSettings
 export type StampSettings = AST.StampSettings
 export type Function = AST.Function
 export type ScopeNode = AST.ScopeNode
+export type StateNode = AST.State
 
 type Bucket = Grammar.Bucket
 
@@ -113,6 +114,7 @@ export type Methods = {
 	Structure: (self: Parser, Name: Token, Structure: { EventOption }) -> { [string]: any },
 	Event: (self: Parser, Name: Token) -> Event,
 	Function: (self: Parser, Name: Token) -> Function,
+	State: (self: Parser, Name: Token) -> StateNode,
 	Namespace: (self: Parser, Name: Token) -> ScopeNode,
 
 	--> Streams.luau

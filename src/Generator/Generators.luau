@@ -442,6 +442,8 @@ function Generators.AbstractSyntaxTree(Tree: { Parser.Declaration })
 			Declarations.Event(Declaration :: Parser.Event)
 		elseif Declaration.Type == "Function" then
 			Declarations.Function(Declaration :: Parser.Function)
+		elseif Declaration.Type == "State" then
+			Declarations.State(Declaration :: Parser.StateNode)
 		else
 			if Declaration.Value.Export then
 				Generators.Export(Declaration :: Type)

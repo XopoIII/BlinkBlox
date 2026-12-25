@@ -1,0 +1,185 @@
+--!strict
+--- Specs for `state`: server-owned record sets, field deltas and audiences, driven through the
+--- generated server and client modules over mocked remotes.
+local Assertions = require("./Assertions")
+local Generator = require("@compiler/Generator")
+local Isolated = require("./Isolated")
+local Shared = require("./Shared")
+local WorldModule = require("./World")
+local fs = require("@lune/fs")
+
+local RunClosure = Assertions.RunClosure
+
+local SCHEMA = [[
+state Fighters {
+	KeyBy: Team,
+	Record: struct {
+		Name: string(1..20),
+		Team: enum { "red", "blue" },
+		Hp: u8(0..100)
+	}
+}
+
+state Scores {
+	Record: struct {
+		Points: u16(0..1000),
+		Tag: string(1..8)
+	}
+}
+]]
+
+local Built = 0
+
+local function NewPair(Ready: boolean?): (any, any, any)
+	Built += 1
+	local Tree = Isolated.Parse(`option RemoteScope = "STATE{Built}"\n{SCHEMA}`)
+	local ServerPath, ClientPath = `../Network/StateSpec{Built}Server.luau`, `../Network/StateSpec{Built}Client.luau`
+	fs.writeFile(ServerPath, Generator.Generate("Server", Tree))
+	fs.writeFile(ClientPath, Generator.Generate("Client", Tree))
+	local World = WorldModule.new()
+	local Server = WorldModule.Load(World, ServerPath, "Server")
+	local Client = if Ready == false then nil else WorldModule.Load(World, ClientPath, "Client")
+	return Server, Client, World
+end
+
+local function Step(Server: any)
+	Server.StepReplication()
+end
+
+local function Expect(Condition: any, Message: string)
+	if not Condition then
+		error(Message, 2)
+	end
+end
+
+RunClosure("State add, delta update, remove and clear", function()
+	local Server, Client, _World = NewPair()
+	local Added, Changed, Removed = {}, {}, {}
+	Client.Fighters.OnAdded(function(Id, Record)
+		table.insert(Added, { Id, Record.Name, Record.Hp })
+	end)
+	Client.Fighters.OnChanged(function(Id, Record, Old)
+		table.insert(Changed, { Id, Old.Hp, Record.Hp })
+	end)
+	Client.Fighters.OnRemoved(function(Id, Cause)
+		table.insert(Removed, { Id, Cause })
+	end)
+
+	Server.Fighters.Audience("red", {})
+	Server.Fighters.Add(7, { Name = "Ann", Team = "red", Hp = 50 })
+	Step(Server)
+	Expect(#Added == 0, "an unaudienced key reaches nobody")
+
+	Server.Fighters.Audience("red", { Shared.Player })
+	Step(Server)
+	Expect(#Added == 1 and Added[1][1] == 7 and Added[1][3] == 50, "a record reaches its audience")
+	Expect(Client.Fighters.Get(7).Hp == 50, "client holds the record")
+
+	Server.Fighters.Update(7, { Name = "Ann", Team = "red", Hp = 40 })
+	Step(Server)
+	Expect(#Changed == 1 and Changed[1][2] == 50 and Changed[1][3] == 40, "a delta reports old and new")
+	Expect(Client.Fighters.Get(7).Hp == 40, "client applied the delta")
+
+	Server.Fighters.Update(7, { Name = "Ann", Team = "red", Hp = 40 })
+	Step(Server)
+	Expect(#Changed == 1, "an unchanged record sends nothing")
+
+	Server.Fighters.Remove(7)
+	Step(Server)
+	Expect(#Removed == 1 and Removed[1][1] == 7, "remove reaches the client")
+	Expect(Client.Fighters.Get(7) == nil, "removed from the mirror")
+
+	Server.Fighters.Add(1, { Name = "A", Team = "red", Hp = 1 })
+	Step(Server)
+	Server.Fighters.Clear()
+	Step(Server)
+	Expect(Client.Fighters.Get(1) == nil and #Removed == 2, "clear removes visible records")
+end)
+
+RunClosure("State keyed audience and key changes", function()
+	local Server, Client, _World = NewPair()
+	local Events = {}
+	Client.Fighters.OnAdded(function(Id, Record)
+		table.insert(Events, `add {Id} {Record.Team}`)
+	end)
+	Client.Fighters.OnChanged(function(Id, Record)
+		table.insert(Events, `change {Id} {Record.Team}`)
+	end)
+	Client.Fighters.OnRemoved(function(Id)
+		table.insert(Events, `remove {Id}`)
+	end)
+
+	local Player = Shared.Player
+	Server.Fighters.Audience("red", { Player })
+	Server.Fighters.Add(3, { Name = "Kid", Team = "red", Hp = 10 })
+	Step(Server)
+	Expect(table.concat(Events, ",") == "add 3 red", "added to the visible key")
+
+	Server.Fighters.Audience("blue", { Player })
+	Server.Fighters.Audience("red", {})
+	Step(Server)
+	Expect(table.concat(Events, ",") == "add 3 red,remove 3", "leaving an audience removes")
+
+	Server.Fighters.Audience("red", { Player })
+	Server.Fighters.Audience("blue", {})
+	Step(Server)
+	Expect(table.concat(Events, ",") == "add 3 red,remove 3,add 3 red", "gaining an audience adds")
+
+	Server.Fighters.Audience("blue", { Player })
+	Step(Server)
+	Server.Fighters.Update(3, { Name = "Kid", Team = "blue", Hp = 10 })
+	Step(Server)
+	Expect(
+		table.concat(Events, ",") == "add 3 red,remove 3,add 3 red,change 3 blue",
+		"a key change moves between audiences"
+	)
+	Server.Fighters.Audience("red", {})
+	Step(Server)
+	Expect(
+		table.concat(Events, ",") == "add 3 red,remove 3,add 3 red,change 3 blue",
+		"losing the old audience after a move keeps the record"
+	)
+	Server.Fighters.Audience("blue", {})
+	Step(Server)
+	Expect(
+		table.concat(Events, ",") == "add 3 red,remove 3,add 3 red,change 3 blue,remove 3",
+		"losing the last audience removes the record"
+	)
+end)
+
+RunClosure("State unkeyed set reaches everyone and late clients get the backlog", function()
+	local Server, _Client, World = NewPair(false)
+	Server.Scores.Add(1, { Points = 10, Tag = "a" })
+	Server.Scores.Add(2, { Points = 20, Tag = "b" })
+	Step(Server)
+
+	local Client = WorldModule.Load(World, `../Network/StateSpec{Built}Client.luau`, "Client")
+	local Seen = {}
+	Client.Scores.OnAdded(function(Id, Record)
+		Seen[Id] = Record.Points
+	end)
+	Step(Server)
+	Expect(Seen[1] == 10 and Seen[2] == 20, "a joining client receives every record")
+
+	Server.Scores.Update(2, { Points = 25, Tag = "b" })
+	Step(Server)
+	Expect(Client.Scores.Get(2).Points == 25, "updates arrive after the backlog")
+end)
+
+RunClosure("State validates records at the call", function()
+	local Server = NewPair()
+	Server.Fighters.Audience("red", { Shared.Player })
+	Server.Fighters.Add(1, { Name = "A", Team = "red", Hp = 5 })
+	local Ok = pcall(function()
+		Server.Fighters.Add(2, { Name = "B", Team = "red", Hp = 500 })
+	end)
+	Expect(not Ok, "a value outside its range is refused")
+	local Again = pcall(function()
+		Server.Fighters.Add(1, { Name = "A", Team = "red", Hp = 5 })
+	end)
+	Expect(not Again, "a duplicate id is refused")
+	local Missing = pcall(function()
+		Server.Fighters.Update(9, { Name = "A", Team = "red", Hp = 5 })
+	end)
+	Expect(not Missing, "updating a missing record is refused")
+end)

@@ -1,0 +1,4 @@
+-- expect E3038
+state Fighters {
+	Record: u8
+}

@@ -1,0 +1,7 @@
+-- expect E3038
+state Fighters {
+	KeyBy: Position,
+	Record: struct {
+		Position: vector
+	}
+}
