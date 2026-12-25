@@ -208,6 +208,25 @@ RunClosure("Groups hold players and serve as state audiences", function()
 	Expect(not Group:Has(Shared.Player) and #Group == 0, "Remove takes a player out")
 end)
 
+RunClosure("State handles thousands of records under a small budget", function()
+	local Server, Client = NewPair()
+	local Seen = 0
+	Client.Scores.OnAdded(function()
+		Seen += 1
+	end)
+	for Index = 1, 2000 do
+		Server.Scores.Add(Index, { Points = Index % 1000, Tag = "t" .. (Index % 90) })
+	end
+	local Flushes = 0
+	repeat
+		Step(Server)
+		Flushes += 1
+	until Seen >= 2000 or Flushes >= 100
+	Expect(Seen == 2000, "every record arrives under the budget")
+	Expect(Flushes > 5, "delivery was spread across many flushes")
+	Expect(Client.Scores.Get(2000).Tag == "t20", "the last record carries its value")
+end)
+
 RunClosure("State validates records at the call", function()
 	local Server = NewPair()
 	Server.Fighters.Audience("red", { Shared.Player })
