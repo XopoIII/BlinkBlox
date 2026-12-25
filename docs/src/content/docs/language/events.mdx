@@ -264,6 +264,12 @@ elements sharing a name, and the names those functions already use themselves --
 Inside the module the elements travel under positional names, so a name can never collide with the
 serialisers' own.
 
+### `Validate`
+`Validate: FunctionName` names a function in the module given by
+`option Validators = "path.to.module"`. On the listening side `Validators.FunctionName` is called
+with the listener's arguments (on the server that is `Player` first) before the listener; returning
+`nil` or `true` accepts the value, anything else drops it before the listener runs.
+
 ## Usage in Luau
 
 The generated module holds one table per event, named after it (inside a

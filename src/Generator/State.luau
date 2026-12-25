@@ -44,6 +44,9 @@ export type State = {
 	--- Set when a `converter` was generated, so the module requires option Codecs once.
 	UsesCodecs: boolean,
 	CodecsPath: string?,
+	--- Set when a `Validate` hook is generated, so the module requires option Validators once.
+	UsesValidators: boolean,
+	ValidatorsPath: string?,
 
 	--- Each channel's decode function, which its branches are nested in; see Decode.Close.
 	Reliables: Blocks.Block,
@@ -109,6 +112,8 @@ local State: State = {
 	UsesStates = false,
 	UsesCodecs = false,
 	CodecsPath = nil,
+	UsesValidators = false,
+	ValidatorsPath = nil,
 
 	Reliables = nil :: any,
 	Unreliables = nil :: any,
@@ -143,6 +148,8 @@ function State.Reset()
 	State.UsesStates = false
 	State.UsesCodecs = false
 	State.CodecsPath = nil
+	State.UsesValidators = false
+	State.ValidatorsPath = nil
 
 	table.clear(State.RateSlots)
 	table.clear(Prefabs.Required)

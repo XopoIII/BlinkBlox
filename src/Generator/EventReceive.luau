@@ -257,6 +257,17 @@ function Receive.Listening(Shape: Shape)
 	local Inner, Depth = Guarded(Shape, Block, StreamStamp)
 	local Disconnect = Disconnector(Shape, IsSingle)
 
+	if Value.Validate then
+		State.UsesValidators = true
+		State.ValidatorsPath = State.Options.Validators
+		local CallArguments = if State.Context == "Server"
+			then `Player, {Shape.InnerArguments}`
+			else Shape.InnerArguments
+		Inner:Line(`local ValidateResult = Validators.{Value.Validate}({CallArguments})`)
+		Inner = Inner:Compare("(ValidateResult == nil or ValidateResult == true)", "true", "Equals")
+		Depth += 1
+	end
+
 	Deliver(Shape, Event, IsSingle, Inner, Shape.InnerArguments, true)
 
 	local On = BindListener(Shape, IsSingle, Blocks.Function(State.Casing.On, ContextArguments, `() -> ()`, true))

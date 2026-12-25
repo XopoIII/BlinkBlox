@@ -199,6 +199,8 @@ export type Event = Node<
 		--> Set to "Low" on a server's unreliable event or stream that may be left out of a send to a
 		--> player whose outbound budget is spent.
 		Priority: ("Low" | "Normal")?,
+		--> The function in the module named by option Validators that must accept the value.
+		Validate: string?,
 	},
 	{
 		Identifier: Token,

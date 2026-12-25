@@ -67,6 +67,7 @@ Grammar.OPTIONS = {
 	FutureLibrary = "String",
 	PromiseLibrary = "String",
 	Codecs = "String",
+	Validators = "String",
 	SyncValidation = "Boolean",
 	WriteValidations = "Boolean",
 	PackedBooleanReader = "String",
@@ -148,6 +149,7 @@ Grammar.EVENT = {
 	--- `Low` leaves a server's unreliable send to a player out while that player's outbound budget is
 	--- spent; see option OutboundBytesPerSecond.
 	{ Key = "Priority", Type = "Identifier", Values = { "Low", "Normal" }, Optional = true },
+	{ Key = "Validate", Type = "Identifier", Values = {}, Optional = true },
 	{ Key = "Data", Type = "Identifier", Values = {}, Optional = true },
 } :: { EventOption }
 
@@ -402,6 +404,7 @@ export type Options = {
 	FutureLibrary: string?,
 	PromiseLibrary: string?,
 	Codecs: string?,
+	Validators: string?,
 	SyncValidation: boolean?,
 	WriteValidations: boolean?,
 	--- How a packed `boolean[]` is read: "Auto" (measured as the module loads), "Bits" or "Rows".

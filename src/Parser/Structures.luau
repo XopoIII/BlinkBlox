@@ -189,6 +189,7 @@ function Parser.Event(self: Parser, Name: Token): Event
 			Stream = Stream,
 			Stamp = Stamp,
 			Priority = Structure.Priority,
+			Validate = Structure.Validate,
 		},
 		Tokens = {
 			Identifier = Name,

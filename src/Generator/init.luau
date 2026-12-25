@@ -114,6 +114,7 @@ local function Members(): Builder.Builder
 	State.Return.Push(`{State.Casing.SetListenerErrorHandler} = SetListenerErrorHandler,`, 1, 1)
 	State.Noop.Push(`{State.Casing.SetListenerErrorHandler} = NOOP,`, 0, 2)
 	if State.Context == "Server" then
+		-- Group is a server-only helper; see Templates/Group.
 		State.Return.Push(`{State.Casing.Group} = CreateGroup,`, 1, 1)
 		State.Noop.Push(`{State.Casing.Group} = function(): any return \{\} end,`, 0, 2)
 	end
@@ -206,6 +207,9 @@ function Generator.Generate(FileContext: Context, AbstractSyntaxTree: Parser.Bod
 	end
 	if State.UsesCodecs then
 		Imports.Push(`local Codecs = require({State.CodecsPath})`)
+	end
+	if State.UsesValidators then
+		Imports.Push(`local Validators = require({State.ValidatorsPath})`)
 	end
 
 	if State.UsesPromise then

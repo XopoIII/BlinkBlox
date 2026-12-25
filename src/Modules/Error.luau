@@ -122,6 +122,7 @@ local Error = {
 	AnalyzeInvalidEnumType = 3037,
 	AnalyzeInvalidState = 3038,
 	AnalyzeMissingCodecs = 3039,
+	AnalyzeMissingValidators = 3040,
 }
 
 Error.__index = Error
