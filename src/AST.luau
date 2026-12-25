@@ -204,6 +204,7 @@ export type Function = Node<
 export type State = Node<"State", {
 	Record: Struct,
 	KeyBy: string?,
+	Newest: { [string]: number }?,
 }, {
 	Identifier: Token,
 }>

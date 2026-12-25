@@ -23,6 +23,7 @@ state Fighters {
 }
 
 state Scores {
+	Newest: { Points: 1000000 },
 	Record: struct {
 		Points: u16(0..1000),
 		Tag: string(1..8)

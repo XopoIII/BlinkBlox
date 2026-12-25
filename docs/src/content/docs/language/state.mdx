@@ -84,6 +84,29 @@ end)
 Records sent to a client that has just started arrive as `OnAdded` in the first flush after its
 module connects. A client that joins late receives the current records the same way.
 
+## Newest fields
+
+Mark a field in the `Newest` block to send it unreliably at most its rate a second, carrying only
+its latest value:
+
+```blink
+state Fighters {
+	KeyBy: Team,
+	Newest: { Pos: 12 },
+	Record: struct {
+		Name: string(1..20),
+		Team: enum { "red", "blue" },
+		Hp: u8(0..100),
+		Pos: vector(0..512)
+	}
+}
+```
+
+A newest field cannot be the `KeyBy` field, and its worst-case update including the 12-byte header
+must fit `MaxUnreliableSize` (980 bytes by default). Each update carries a 16-bit sequence number;
+a client discards a value older than the last one it applied. Reliable adds still carry the whole
+record.
+
 ## What goes on the wire
 
 Each flush sends one state packet per player that has something to receive. A packet holds a

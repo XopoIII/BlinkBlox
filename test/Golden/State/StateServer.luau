@@ -1324,6 +1324,7 @@ local function StepReplication()
 end
 --> STATES. Server-owned record sets replicated to the clients that may see them.
 local StateRemote: RemoteEvent? = nil
+local StateLossy: UnreliableRemoteEvent? = nil
 local StateReady: {[Player]: boolean} = {}
 local StateSets: {any} = {}
 local StateNeedsFlush = false
@@ -1377,7 +1378,8 @@ local function StateValidate(Writer: any, Value: any)
     end
 end
 
-local function StateCreateSet(Index: number, Name: string, KeyOf: ((any) -> any)?, Diff: (any, any) -> number, WriteFull: (any) -> (), WriteDelta: (any, number) -> ()): any
+local function StateCreateSet(Index: number, Name: string, KeyOf: ((any) -> any)?, Diff: (any, any) -> number, WriteFull: (any) -> (), WriteDelta: (any, number) -> (), Newest: {any}?, NewestMask: number?, SameField: any): any
+    local Mask = NewestMask or 0
     local Set = {
         Index = Index,
         Name = Name,
@@ -1388,6 +1390,12 @@ local function StateCreateSet(Index: number, Name: string, KeyOf: ((any) -> any)
         Records = {},
         Audiences = {},
         Sent = {},
+        Newest = Newest or {},
+        NewestMask = Mask,
+        ReliableMask = bit32.bxor(Mask, 0xFFFFFFFF),
+        SameField = SameField,
+        NewestSent = {},
+        NewestSeq = {},
     }
     StateSets[Index] = Set
     return Set
@@ -1529,7 +1537,7 @@ local function StateFlushPlayer(Player: Player, Budget: number): boolean
                     Known[Id] = StateCopy(Record)
                 end
             elseif Visible then
-                local Mask = Set.Diff(Old, Record)
+                local Mask = bit32.band(Set.Diff(Old, Record), Set.ReliableMask)
                 if Mask ~= 0 then
                     local Start, Instances = SendCursor, #SendInstances
                     Op(2)
@@ -1624,6 +1632,67 @@ local function StateFlush()
     end
 end
 
+local function StateFlushNewest()
+    if StateLossy == nil then
+        return
+    end
+    local Now = os.clock()
+    for Player in StateReady do
+        for _, Set in StateSets do
+            if #Set.Newest > 0 then
+                local PlayerSent = Set.NewestSent[Player]
+                if PlayerSent == nil then
+                    PlayerSent = {}
+                    Set.NewestSent[Player] = PlayerSent
+                end
+                for Id, Record in Set.Records do
+                    if not StateSee(Set, Player, Record) then
+                        PlayerSent[Id] = nil
+                    else
+                        local RecordSent = PlayerSent[Id]
+                        if RecordSent == nil then
+                            RecordSent = {}
+                            PlayerSent[Id] = RecordSent
+                        end
+                        for _, Entry in Set.Newest do
+                            local FieldMask = Entry.Mask
+                            local Last = RecordSent[FieldMask]
+                            local Due = Last == nil or Now - Last.At >= 1 / Entry.Hz - 1e-6
+                            if Due and (Last == nil or not Set.SameField(FieldMask, Last.Record, Record)) then
+                                local Seq = Set.NewestSeq[FieldMask] or 0
+                                Seq = (Seq + 1) % 65536
+                                Set.NewestSeq[FieldMask] = Seq
+
+                                local Saved = Save()
+                                LoadScratch()
+                                local At = Allocate(1)
+                                buffer.writeu8(SendBuffer, At, Set.Index)
+                                At = Allocate(1)
+                                buffer.writeu8(SendBuffer, At, 4)
+                                At = Allocate(4)
+                                buffer.writeu32(SendBuffer, At, Id)
+                                At = Allocate(4)
+                                buffer.writeu32(SendBuffer, At, FieldMask)
+                                At = Allocate(2)
+                                buffer.writeu16(SendBuffer, At, Seq)
+                                Set.WriteDelta(Record, FieldMask)
+                                local Length = SendCursor
+                                local Packet = buffer.create(Length)
+                                buffer.copy(Packet, 0, SendBuffer, 0, Length)
+                                StateLossy:FireClient(Player, Packet, SendInstances)
+                                KeepScratch()
+                                Load(Saved)
+
+                                RecordSent[FieldMask] = { At = Now, Seq = Seq, Record = StateCopy(Record) }
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+end
+
 local function StateStart()
     if StateRemote ~= nil then
         return
@@ -1637,8 +1706,13 @@ local function StateStart()
             StateNeedsFlush = true
         end
     end)
+    local Lossy = Instance.new("UnreliableRemoteEvent")
+    Lossy.Name = BASE_EVENT_NAME .. "_STATE_LOSSY_REMOTE"
+    Lossy.Archivable = false
     Remote.Parent = ReplicatedStorage
+    Lossy.Parent = ReplicatedStorage
     StateRemote = Remote
+    StateLossy = Lossy
     StateBudgetAt = os.clock()
 end
 
@@ -1646,6 +1720,7 @@ Players.PlayerRemoving:Connect(function(Player: Player)
     StateReady[Player] = nil
     for _, Set in StateSets do
         Set.Sent[Player] = nil
+        Set.NewestSent[Player] = nil
         for _, Audience in Set.Audiences do
             Audience[Player] = nil
         end
@@ -1656,6 +1731,7 @@ local StateStepBefore = StepReplication
 StepReplication = function()
     StateFlush()
     StateStepBefore()
+    StateFlushNewest()
 end
 local function STATE_1_WriteFull(Value: any): ()
 	-- Allocate BLOCK: 3 bytes
@@ -1750,7 +1826,7 @@ end
 local function STATE_1_KeyOf(Value: any): any
 	return Value.Team
 end
-local STATE_1 = StateCreateSet(1, "Fighters", STATE_1_KeyOf, STATE_1_Diff, STATE_1_WriteFull, STATE_1_WriteDelta)
+local STATE_1 = StateCreateSet(1, "Fighters", STATE_1_KeyOf, STATE_1_Diff, STATE_1_WriteFull, STATE_1_WriteDelta, nil, 0, nil)
 local function STATE_2_WriteFull(Value: any): ()
 	-- Allocate BLOCK: 3 bytes
 	local BLOCK_START = Allocate(3)
@@ -1816,7 +1892,11 @@ local function STATE_2_Diff(Old: any, New: any): number
 	if not StateEqual(Old.Tag, New.Tag) then Mask += 2 end
 	return Mask
 end
-local STATE_2 = StateCreateSet(2, "Scores", nil, STATE_2_Diff, STATE_2_WriteFull, STATE_2_WriteDelta)
+local function STATE_2_SameField(Mask: number, A: any, B: any): boolean
+	if Mask == 1 then return StateEqual(A.Points, B.Points) end
+	return true
+end
+local STATE_2 = StateCreateSet(2, "Scores", nil, STATE_2_Diff, STATE_2_WriteFull, STATE_2_WriteDelta, { { Mask = 1, Hz = 20 } }, 1, STATE_2_SameField)
 local Decoding = -1
 local RunIndex = 0
 local RunRemaining = 0

@@ -119,15 +119,39 @@ function Declarations.State(Declaration: Parser.StateNode)
 	local Casing = State.Casing
 
 	if State.Context == "Server" then
-		--> A state record is validated before the server stores it, whatever `WriteValidations`
-		--> says for events: a bad record in the table would otherwise break every client's mirror.
 		local PreviousValidations = State.Options.WriteValidations
 		State.Options.WriteValidations = true
 		ServerHelpers(Pad, Record, Fields :: any, KeyBy)
 		State.Options.WriteValidations = PreviousValidations
+
+		local Newest = Value.Newest
+		local NewestEntries: { string } = {}
+		local NewestMask = 0
+		local SameFieldName = "nil"
+		if Newest then
+			local Lines = { `local function {Pad}_SameField(Mask: number, A: any, B: any): boolean` }
+			for FieldIndex, Field in Fields do
+				if Newest[Field.Name] ~= nil then
+					local BitValue = 2 ^ (FieldIndex - 1)
+					NewestMask += BitValue
+					table.insert(NewestEntries, `\{ Mask = {BitValue}, Hz = {Newest[Field.Name]} \}`)
+					local Path = Util.FormatIndex(Field.Name)
+					table.insert(Lines, `\tif Mask == {BitValue} then return StateEqual(A{Path}, B{Path}) end`)
+				end
+			end
+			if #NewestEntries > 0 then
+				SameFieldName = `{Pad}_SameField`
+				table.insert(Lines, "\treturn true")
+				table.insert(Lines, "end")
+				PushCode(table.concat(Lines, "\n"))
+			else
+				SameFieldName = "nil"
+			end
+		end
+		local NewestTable = if #NewestEntries > 0 then `\{ {table.concat(NewestEntries, ", ")} \}` else "nil"
 		local KeyOf = if KeyBy then `{Pad}_KeyOf` else "nil"
 		State.States.Push(
-			`local {Pad} = StateCreateSet({Index}, {Literal(Declaration.Name)}, {KeyOf}, {Pad}_Diff, {Pad}_WriteFull, {Pad}_WriteDelta)`
+			`local {Pad} = StateCreateSet({Index}, {Literal(Declaration.Name)}, {KeyOf}, {Pad}_Diff, {Pad}_WriteFull, {Pad}_WriteDelta, {NewestTable}, {NewestMask}, {SameFieldName})`
 		)
 
 		PushMember(

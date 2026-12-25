@@ -31,6 +31,7 @@ local function StateClientCreate(Index: number, Name: string, ReadFull: () -> an
         Added = {},
         Changed = {},
         Removed = {},
+        Seqs = {},
     }
     StateClientSets[Index] = Set
     return Set
@@ -113,6 +114,7 @@ local function StateClientDecode(Packet: buffer, Refs: any)
                     do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
                     local Old = Set.Records[Id]
                     Set.Records[Id] = Record
+                    Set.Seqs[Id] = nil
                     if Old == nil then
                         table.insert(Pending, { Set, "Added", Id, Record, nil })
                     else
@@ -134,6 +136,7 @@ local function StateClientDecode(Packet: buffer, Refs: any)
                     local Id = ReadId()
                     local Old = Set.Records[Id]
                     Set.Records[Id] = nil
+                    Set.Seqs[Id] = nil
                     if Old ~= nil then
                         table.insert(Pending, { Set, "Removed", Id, "removed", nil })
                     end
@@ -161,11 +164,81 @@ local function StateClientDecode(Packet: buffer, Refs: any)
     end
 end
 
+local function StateClientDecodeNewest(Packet: buffer, Refs: any)
+    local PreviousBuffer = RecieveBuffer
+    local PreviousCursor = RecieveCursor
+    local PreviousInstances = RecieveInstances
+    local PreviousInstanceCursor = RecieveInstanceCursor
+
+    RecieveBuffer = Packet
+    RecieveCursor = 0
+    RecieveInstances = if type(Refs) == "table" then Refs else {}
+    RecieveInstanceCursor = 0
+
+    local Pending = {}
+    local Length = buffer.len(Packet)
+
+    local Ok, Failure = pcall(function()
+        while RecieveCursor < Length do
+            local Set = StateClientSets[buffer.readu8(Packet, RecieveCursor)]
+            RecieveCursor += 1
+            if Set == nil then
+                error("state lossy section named an unknown set")
+            end
+            local Op = buffer.readu8(Packet, RecieveCursor)
+            RecieveCursor += 1
+            if Op ~= 4 then
+                error(`state lossy op {Op} is not known`)
+            end
+            local Id = buffer.readu32(Packet, RecieveCursor)
+            local Mask = buffer.readu32(Packet, RecieveCursor + 4)
+            local Seq = buffer.readu16(Packet, RecieveCursor + 8)
+            RecieveCursor += 10
+            local Record = Set.Records[Id]
+            if Record ~= nil then
+                local Seqs = Set.Seqs[Id]
+                if Seqs == nil then
+                    Seqs = {}
+                    Set.Seqs[Id] = Seqs
+                end
+                local Last = Seqs[Mask]
+                if Last == nil or ((Seq - Last) % 65536) < 32768 then
+                    Seqs[Mask] = Seq
+                    local Old = StateCopy(Record)
+                    Set.ReadDelta(Record, Mask)
+                    do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
+                    table.insert(Pending, { Set, Id, Record, Old })
+                end
+            end
+        end
+    end)
+
+    RecieveBuffer = PreviousBuffer
+    RecieveCursor = PreviousCursor
+    RecieveInstances = PreviousInstances
+    RecieveInstanceCursor = PreviousInstanceCursor
+    do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
+
+    if not Ok then
+        warn(`[BlinkBlox]: A state lossy packet could not be read: {Failure}`)
+    else
+        for _, Entry in Pending do
+            StateClientFire(Entry[1], "Changed", Entry[2], Entry[3], Entry[4])
+        end
+    end
+end
+
 local function StateStart()
     local Remote = ReplicatedStorage:WaitForChild(BASE_EVENT_NAME .. "_STATE_REMOTE") :: RemoteEvent
+    local Lossy = ReplicatedStorage:WaitForChild(BASE_EVENT_NAME .. "_STATE_LOSSY_REMOTE") :: UnreliableRemoteEvent
     Remote.OnClientEvent:Connect(function(Packet: any, Refs: any)
         if typeof(Packet) == "buffer" then
             StateClientDecode(Packet, Refs)
+        end
+    end)
+    Lossy.OnClientEvent:Connect(function(Packet: any, Refs: any)
+        if typeof(Packet) == "buffer" then
+            StateClientDecodeNewest(Packet, Refs)
         end
     end)
     Remote:FireServer("ready")

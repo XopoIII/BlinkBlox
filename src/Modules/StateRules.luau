@@ -1,6 +1,7 @@
 --!strict
 --- Semantic checks for `state` declarations.
 local Error = require("./Error")
+local Grammar = require("./Grammar")
 local Size = require("./Size")
 local Walk = require("./Walk")
 
@@ -8,6 +9,7 @@ local StateRules = {}
 
 local MAX_FIELDS = 32
 local MAX_RECORD_BYTES = 1_000_000
+local NEWEST_HEADER = 12
 
 local KEY_PRIMITIVES: { [string]: boolean } = {
 	boolean = true,
@@ -32,80 +34,184 @@ local function KeyEligible(Field: any): boolean
 	return false
 end
 
-function StateRules.Check(Source: string, File: string?, Declarations: { any })
+local function Invalid(Source: string, File: string?, Identifier: any, Message: string, Label: string, Note: string?)
+	local Diagnostic = Error.new(Error.AnalyzeInvalidState, Source, Message, File):Primary(Identifier, Label)
+	if Note then
+		Diagnostic:Note(Note)
+	end
+	Diagnostic:Emit()
+end
+
+local function FindField(Fields: { any }, Name: string): any
+	for _, Field in Fields do
+		if Field.Name == Name then
+			return Field
+		end
+	end
+	return nil
+end
+
+local function CheckKey(Source: string, File: string?, Declaration: any, Fields: { any })
+	local KeyBy = Declaration.Value.KeyBy
+	if not KeyBy then
+		return
+	end
+	local Identifier = Declaration.Tokens.Identifier
+	local Found = FindField(Fields, KeyBy)
+	if not Found then
+		Invalid(
+			Source,
+			File,
+			Identifier,
+			`State "{Declaration.Name}" has no field "{KeyBy}"`,
+			`KeyBy names "{KeyBy}", which its Record does not hold`,
+			"Name a top-level field of the Record."
+		)
+	elseif not KeyEligible(Found) then
+		Invalid(
+			Source,
+			File,
+			Identifier,
+			`State "{Declaration.Name}" cannot key by "{KeyBy}"`,
+			"A key must be a bool, integer, string or enum",
+			"Key by an exact, scalar field so both sides agree on who sees the record."
+		)
+	end
+end
+
+local function CheckNewestField(
+	Source: string,
+	File: string?,
+	Declaration: any,
+	Field: any,
+	Measured: any,
+	Limit: number,
+	InstanceBytes: number
+)
+	local Identifier = Declaration.Tokens.Identifier
+	if Field.Name == Declaration.Value.KeyBy then
+		Invalid(
+			Source,
+			File,
+			Identifier,
+			`State "{Declaration.Name}" cannot send its key field as Newest`,
+			`"${Field.Name}" is the KeyBy field`,
+			"The key decides visibility and must arrive reliably."
+		)
+	end
+	if Measured.Unbounded or NEWEST_HEADER + Measured.Max + Measured.Refs * InstanceBytes > Limit then
+		Invalid(
+			Source,
+			File,
+			Identifier,
+			`State "{Declaration.Name}" Newest field "${Field.Name}" may exceed the packet limit`,
+			`Its worst case is over {Limit} bytes including the header`,
+			"Bound the field: an unreliable update holds at most one record's newest field."
+		)
+	end
+end
+
+local function CheckNewest(
+	Source: string,
+	File: string?,
+	Declaration: any,
+	Fields: { any },
+	Limit: number,
+	InstanceBytes: number
+)
+	local Newest = Declaration.Value.Newest
+	if not Newest then
+		return
+	end
+
+	local Matched = 0
+	for _, Field in Fields do
+		local Hz = Newest[Field.Name]
+		if Hz ~= nil then
+			Matched += 1
+			CheckNewestField(Source, File, Declaration, Field, Size.Sealed(Field), Limit, InstanceBytes)
+		end
+	end
+
+	local Wanted = 0
+	for _ in Newest do
+		Wanted += 1
+	end
+	if Matched == Wanted then
+		return
+	end
+	for Name in Newest do
+		if not FindField(Fields, Name) then
+			Invalid(
+				Source,
+				File,
+				Declaration.Tokens.Identifier,
+				`State "{Declaration.Name}" Newest names "{Name}", which its Record does not hold`,
+				"Name a top-level field of the Record"
+			)
+		end
+	end
+end
+
+local function CheckState(Source: string, File: string?, Declaration: any, Limit: number, InstanceBytes: number)
+	local Identifier = Declaration.Tokens.Identifier
+	local Value = Declaration.Value
+	local Record = Value.Record
+	local Fields = Record.Value.Values
+
+	if #Fields == 0 then
+		Invalid(Source, File, Identifier, `State "{Declaration.Name}" has no fields`, "Add fields to its Record")
+	end
+	if #Fields > MAX_FIELDS then
+		Invalid(
+			Source,
+			File,
+			Identifier,
+			`State "{Declaration.Name}" has too many fields`,
+			`This record has {#Fields} fields; a state record holds at most {MAX_FIELDS}`,
+			"A delta names its changed fields in one 32-bit mask."
+		)
+	end
+
+	CheckKey(Source, File, Declaration, Fields)
+	CheckNewest(Source, File, Declaration, Fields, Limit, InstanceBytes)
+
+	local Measured = Size.Sealed(Record)
+	if Measured.Unbounded or Measured.Max > MAX_RECORD_BYTES then
+		Invalid(
+			Source,
+			File,
+			Identifier,
+			`State "{Declaration.Name}" has an unbounded record`,
+			`Worst-case record size is over {MAX_RECORD_BYTES} bytes or unbounded`,
+			"Bound variable-length fields with ranges, such as string(1..64) or u8[..16]."
+		)
+	end
+end
+
+function StateRules.Check(Source: string, File: string?, Declarations: { any }, Options: any)
 	local Count = 0
 	local First: any = nil
+	local Limit = (Options and Options.MaxUnreliableSize) or Grammar.DEFAULTS.MaxUnreliableSize
+	local InstanceBytes = Grammar.DEFAULTS.UnreliableInstanceBytes
 
 	Walk.Declarations(Declarations, function(Declaration: any)
 		if Declaration.Type ~= "State" then
 			return
 		end
-
 		Count += 1
 		First = First or Declaration
-		local Identifier = Declaration.Tokens.Identifier
-		local Value = Declaration.Value
-		local Record = Value.Record
-		local Fields = Record.Value.Values
-
-		if #Fields == 0 then
-			Error.new(Error.AnalyzeInvalidState, Source, `State "{Declaration.Name}" has no fields`, File)
-				:Primary(Identifier, "Add fields to its Record")
-				:Emit()
-		end
-
-		if #Fields > MAX_FIELDS then
-			Error.new(Error.AnalyzeInvalidState, Source, `State "{Declaration.Name}" has too many fields`, File)
-				:Primary(Identifier, `This record has {#Fields} fields; a state record holds at most {MAX_FIELDS}`)
-				:Note("A delta names its changed fields in one 32-bit mask.")
-				:Emit()
-		end
-
-		if Value.KeyBy then
-			local Found: any = nil
-			for _, Field in Fields do
-				if Field.Name == Value.KeyBy then
-					Found = Field
-					break
-				end
-			end
-
-			if not Found then
-				Error.new(
-					Error.AnalyzeInvalidState,
-					Source,
-					`State "{Declaration.Name}" has no field "{Value.KeyBy}"`,
-					File
-				)
-					:Primary(Identifier, `KeyBy names "{Value.KeyBy}", which its Record does not hold`)
-					:Note("Name a top-level field of the Record.")
-					:Emit()
-			elseif not KeyEligible(Found) then
-				Error.new(
-					Error.AnalyzeInvalidState,
-					Source,
-					`State "{Declaration.Name}" cannot key by "${Value.KeyBy}"`,
-					File
-				)
-					:Primary(Identifier, "A key must be a bool, integer, string or enum")
-					:Note("Key by an exact, scalar field so both sides agree on who sees the record.")
-					:Emit()
-			end
-		end
-
-		local Measured = Size.Sealed(Record)
-		if Measured.Unbounded or Measured.Max > MAX_RECORD_BYTES then
-			Error.new(Error.AnalyzeInvalidState, Source, `State "{Declaration.Name}" has an unbounded record`, File)
-				:Primary(Identifier, `Worst-case record size is over {MAX_RECORD_BYTES} bytes or unbounded`)
-				:Note("Bound variable-length fields with ranges, such as string(1..64) or u8[..16].")
-				:Emit()
-		end
+		CheckState(Source, File, Declaration, Limit, InstanceBytes)
 	end)
 
 	if Count > 254 then
-		Error.new(Error.AnalyzeInvalidState, Source, "Too many state declarations", File)
-			:Primary(First.Tokens.Identifier, `There are {Count} states; at most 254 fit the state header`)
-			:Emit()
+		Invalid(
+			Source,
+			File,
+			First.Tokens.Identifier,
+			"Too many state declarations",
+			`There are {Count} states; at most 254 fit the state header`
+		)
 	end
 end
 
