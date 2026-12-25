@@ -170,6 +170,7 @@ Grammar.FUNCTION = {
 	{ Key = "Concurrency", Type = "Number", Values = {}, Optional = true, Numeric = true },
 	{ Key = "Data", Type = "Identifier", Values = {}, Optional = true },
 	{ Key = "Return", Type = "Identifier", Values = {}, Optional = true },
+	{ Key = "Validate", Type = "Identifier", Values = {}, Optional = true },
 } :: { EventOption }
 
 --- A replicated set of records: the server owns the table and the client keeps a copy of the

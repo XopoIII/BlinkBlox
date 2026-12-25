@@ -127,7 +127,16 @@ function Answer.Listening(Call: Call)
 		:Wrap("Spawn(", ")")
 
 	local Serialize = Blocks.Function("", "")
-		:Line(`{ReturnArguments} = Listener({if OnServer then "Player, " else ""}{DataArguments})`)
+	if Call.Declaration.Value.Validate then
+		State.UsesValidators = true
+		State.ValidatorsPath = State.Options.Validators
+		local ValidateArguments = `{if OnServer then "Player, " else ""}{DataArguments}`
+		Serialize:Line(`local ValidateResult = Validators.{Call.Declaration.Value.Validate}({ValidateArguments})`)
+		Serialize:Line(
+			`if ValidateResult ~= nil and ValidateResult ~= true then error("Validator refused the call.", 0) end`
+		)
+	end
+	Serialize:Line(`{ReturnArguments} = Listener({if OnServer then "Player, " else ""}{DataArguments})`)
 		:End()
 		:Wrap("local Success, Error = pcall(", ")")
 

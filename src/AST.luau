@@ -220,6 +220,7 @@ export type Function = Node<
 		Burst: number?,
 		--> Calls from one player the server runs at once; see Grammar.FUNCTION.
 		Concurrency: number?,
+		Validate: string?,
 	},
 	{
 		Identifier: Token,

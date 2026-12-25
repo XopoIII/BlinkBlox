@@ -8,7 +8,11 @@ local ConverterRules = {}
 function ConverterRules.Check(Source: string, File: string?, Declarations: { any }, Options: any)
 	Walk.Declarations(Declarations, function(Declaration: any)
 		local Identifier = Declaration.Tokens.Identifier
-		if Declaration.Type == "Event" and Declaration.Value.Validate and not Options.Validators then
+		if
+			(Declaration.Type == "Event" or Declaration.Type == "Function")
+			and Declaration.Value.Validate
+			and not Options.Validators
+		then
 			Error.new(
 				Error.AnalyzeMissingValidators,
 				Source,

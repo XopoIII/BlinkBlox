@@ -211,6 +211,7 @@ function Parser.Function(self: Parser, Name: Token): Function
 			Rate = Structure.Rate,
 			Burst = Structure.Burst,
 			Concurrency = Structure.Concurrency,
+			Validate = Structure.Validate,
 		},
 		Tokens = {
 			Identifier = Name,

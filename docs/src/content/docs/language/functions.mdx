@@ -213,6 +213,10 @@ rejects. What causes it:
 | Nobody answered within `InvocationTimeout` | The caller's side warns, naming the function and, on the server, the player. |
 | The player being asked left the game | Every call outstanding to them fails at once rather than timing out. |
 
+`Validate: FunctionName` on a function behaves like on an event: before the listener runs, the
+function named in the module given by `option Validators` is called with the listener's arguments;
+returning `nil` or `true` accepts, anything else answers the call with a failure.
+
 A late answer, arriving after its call has already failed, is ignored.
 
 The calling side may pass a timeout in seconds as the last argument to `Invoke`:
