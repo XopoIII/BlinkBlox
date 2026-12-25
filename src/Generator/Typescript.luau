@@ -276,7 +276,7 @@ function Generators.State(State: State, Declaration: Parser.StateNode)
 				end
 			end
 			StringBuilder.Push(
-				`{Casing.Audience}: (Key: {KeyType}, To: Player | Player[] | undefined) => void`,
+				`{Casing.Audience}: (Key: {KeyType}, To: Player | Player[] | "all" | undefined) => void`,
 				0,
 				Indent + 1
 			)

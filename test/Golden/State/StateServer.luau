@@ -1448,6 +1448,8 @@ local function StateAudience(Set: any, Key: any, To: any)
     end
     if To == nil then
         Set.Audiences[Key] = nil
+    elseif To == "all" then
+        Set.Audiences[Key] = "all"
     else
         local Audience = {}
         if typeof(To) == "Instance" then
@@ -1478,6 +1480,9 @@ local function StateSee(Set: any, Player: Player, Record: any): boolean
         return true
     end
     local Audience = Set.Audiences[(KeyOf :: any)(Record)]
+    if Audience == "all" then
+        return true
+    end
     return Audience ~= nil and Audience[Player] == true
 end
 
@@ -1722,7 +1727,9 @@ Players.PlayerRemoving:Connect(function(Player: Player)
         Set.Sent[Player] = nil
         Set.NewestSent[Player] = nil
         for _, Audience in Set.Audiences do
-            Audience[Player] = nil
+            if type(Audience) == "table" then
+                Audience[Player] = nil
+            end
         end
     end
 end)
