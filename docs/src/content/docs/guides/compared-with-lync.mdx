@@ -88,7 +88,9 @@ on its two channels.
 The [benchmarks](/BlinkBlox/guides/benchmarks/#state) now run Lync v4.0.3 beside BlinkBlox 1.9.1 on
 the same `Unit`, `Input` and state schemas, in the same LuneBlox harness, and Lync is in the common
 Runtime and Rivals tables too (three runs on an Intel Core i7-13700K, 2026-12-25, six workers on one
-performance core each). On the event benches, Lync's runtime table encoding takes 19.58 ms natively
+performance core each). The Studio tables also carry a Lync v4.0.3 row from a separate three-round
+Studio run on 2026-12-25 on the same machine and harness: 51, 20, 38 and 20 FPS on Booleans,
+Entities, BooleansRandom and EntitiesRandom. On the event benches, Lync's runtime table encoding takes 19.58 ms natively
 and 38.83 interpreted to fire 1000 booleans to BlinkBlox's 2.17 and 15.07, and 27.29 / 35.49 ms to
 decode them to BlinkBlox's 6.83 / 15.11; on Entities its 26.45 / 114.45 ms fire and 31.64 / 107.56 ms
 decode compare with BlinkBlox's 1.62 / 14.13 and 4.21 / 14.94. Its bit-packed wire stays within two

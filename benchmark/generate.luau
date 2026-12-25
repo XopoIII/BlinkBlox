@@ -136,6 +136,7 @@ local CLIENT_CODE: { [string]: string } = {
 	bytenet = "partly native",
 	warp = "partly native",
 	satset = "partly native",
+	lync = "partly native",
 	netray = "native",
 	["netray-checked"] = "native",
 }

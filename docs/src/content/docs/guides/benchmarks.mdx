@@ -14,8 +14,8 @@ There are two benchmarks, and they answer different questions.
   server decoding that packet. It runs BlinkBlox, Blink, zap, ByteNet, Packet, QuickNet, Warp, Satset,
   Lync and NetRay.
 - **The Studio benchmark** puts the tools it covers and plain remotes inside Roblox Studio, and
-  reports frame rate, the time the fires took, and bandwidth. Lync's figures below are from the
-  LuneBlox harness; the Studio tables predate it.
+  reports frame rate, the time the fires took, and bandwidth. The Studio tables are the 2026-09-28
+  run, with Lync's row measured separately on 2026-12-25.
 
 Blink is the original project BlinkBlox forked from, measured at its last release, 0.18.9, with the
 same schema compiled by its own compiler.
@@ -149,42 +149,43 @@ are in [`benchmark/Benchmarks.md`](https://github.com/XopoIII/BlinkBlox/blob/mai
 | Tiny | NetRay | 0.21 | 0.07 | 0.04 | 0.14 | 1 |
 
 BlinkBlox decodes fastest on every bench, natively and interpreted: Booleans in 6.83 ms natively
-against QuickNet's 6.99 and NetRay's 9.57, and Entities in 4.21 against QuickNet's 12.31 and
+against QuickNet's 6.99 and NetRay's 9.56, and Entities in 4.21 against QuickNet's 12.31 and
 NetRay's 11.89. Interpreted it fires the boolean benches fastest (15.08 ms against QuickNet's 18.48
-and NetRay's 18.17), while NetRay leads native Booleans and Entities by a hair (2.02 against
-BlinkBlox's 2.19 and 1.62 against 1.66) and interpreted Entities and EntitiesRandom by a hair
-(13.92 against 14.18 and 14.89 against 15.59).
+and NetRay's 18.17), while NetRay leads native Booleans and Entities (2.02 against BlinkBlox's 2.19
+and 1.62 against 1.66), is ahead on native EntitiesRandom (2.39 against 2.65), and leads interpreted
+Entities and EntitiesRandom by a hair (13.92 against 14.18 and 14.89 against 15.59).
 
 BlinkBlox packs a frame's consecutive events of one id under a shared three-byte header instead of
 a byte of index each, which is where the smallest packets' last spare byte was going: a thousand
-booleans cost 127.01 bytes an event to Satset's 127.01 and NetRay's 127.00 -- Lync's bit-packed
-wire is 127.03 -- and a hundred entities cost 601.01 where every other tool pays 602 or 603,
-except Lync's 603.00. Since 1.4.0 a run of consecutive events of one index in a batch travels under
+booleans cost 127.01 bytes an event to Satset's 127.01, NetRay's 127.00 and Lync's bit-packed
+127.03, and a hundred entities cost 601.01 where every other tool pays 602 or 603 (Lync pays
+603.00). Since 1.4.0 a run of consecutive events of one index in a batch travels under
 a shared three-byte header -- 255, the index, the count less one -- instead of a byte of index each,
 which is where that byte was going: the decoder reads the marker once and then that many events
 without an index each, so a run decodes faster too. What a run's member costs its sender is one
 small copy and a count byte, invisible on real payloads and measurable on the smallest: a thousand
 one-byte events fire in 0.048 ms natively rather than a 0.020 path without framing.
 
-BlinkBlox, QuickNet, Warp and Satset pack a `boolean[]` eight to a byte, an eighth of what Blink,
-zap, ByteNet, Packet and Lync send. BlinkBlox also checks the length it reads against its bounds
-before it allocates, where QuickNet allocates whatever length the packet names; both run a packet
-under a `pcall`. Warp encodes at the flush, and its send is four to nineteen times BlinkBlox's
-natively, five to eleven interpreted. ByteNet and Packet spend a byte on each boolean and are among
-the slowest to decode on the boolean benches; interpreted, Warp's Entities decode is the slowest of
-all.
+BlinkBlox, QuickNet, Warp and Satset pack a `boolean[]` eight to a byte, and Lync bit-packs it,
+where Blink, zap, ByteNet and Packet spend a whole byte on each boolean: a thousand booleans are
+127 to 128 bytes from the packing encoders and 1003 from the others. BlinkBlox also checks the
+length it reads against its bounds before it allocates, where QuickNet allocates whatever length
+the packet names; both run a packet under a `pcall`. Warp encodes at the flush, and its send is 2.2
+to 13.7 times BlinkBlox's natively and 1.5 to 5.4 times interpreted. ByteNet and Packet spend a
+byte on each boolean and are among the slowest to decode on the boolean benches; interpreted,
+Warp's Entities decode is the slowest of all.
 
-Two tools' client rows read faster than they run on a player's device. **Blink and zap generate
-their client modules with `--!native`**, and a client that can compile natively runs them that way;
-BlinkBlox's generated client asks for no such thing, because Roblox compiles client code natively on
-Android alone, and every other device logs `Native code generation is not supported on this device`
-once per module that asks. Most players' clients run code interpreted, so BlinkBlox's client figures
-are what a player's device actually pays, while Blink's and zap's native client figures assume an
-Android client -- and even interpreted, BlinkBlox's client is the fastest sender on the boolean
-benches, while NetRay's is a hair ahead on Entities. Its server module does ask for native
-compilation, as every Roblox server supports it, which is what the decode column runs. **Warp encodes
-nothing when an event is fired** -- it queues the value and serialises the whole queue at its flush,
-so its near-zero fire time is not a faster encoder.
+Three tools' client rows read faster than they run on a player's device. **Blink, zap and NetRay
+generate their client modules with `--!native`**, and a client that can compile natively runs them
+that way; BlinkBlox's generated client asks for no such thing, because Roblox compiles client code
+natively on Android alone, and every other device logs `Native code generation is not supported on
+this device` once per module that asks. Most players' clients run code interpreted, so BlinkBlox's
+client figures are what a player's device actually pays, while Blink's, zap's and NetRay's native
+client figures assume an Android client -- and even interpreted, BlinkBlox's client is the fastest
+sender on the boolean benches, while NetRay's is a hair ahead on Entities. BlinkBlox's server module
+does ask for native compilation, as every Roblox server supports it, which is what the decode
+column runs. **Warp encodes nothing when an event is fired** -- it queues the value and serialises
+the whole queue at its flush, so its near-zero fire time is not a faster encoder.
 
 ## Sending to a crowd, unreliable events and Instances
 
@@ -206,10 +207,11 @@ opt-in `checked` and `fields` configurations are in its own section below.
 
 A reliable `FireAll` in BlinkBlox is written once into a broadcast batch and sent in one
 `FireAllClients`; Blink and zap copy it into every player's batch and send each one, and QuickNet,
-Warp and Lync batch a frame per player too, so a send to 50 players is 50 remote calls. ByteNet and
-Packet share a buffer as BlinkBlox does, and BlinkBlox decodes its packet in a fifth of ByteNet's
-time and a sixth of Packet's. `BatchUnreliable` gathers a client's inputs into one remote call, as
-ByteNet, QuickNet, Warp, Satset, Lync and NetRay do -- and since 1.6.0 it is on by default;
+Warp and Lync batch a frame per player too, so a send to 50 players is 50 remote calls. ByteNet,
+Packet, Satset and NetRay share a buffer as BlinkBlox does, and BlinkBlox decodes its packet in a
+fifth of ByteNet's time and a sixth of Packet's. `BatchUnreliable` gathers a client's inputs into
+one remote call, as ByteNet, QuickNet, Warp, Satset, Lync and NetRay do -- and since 1.6.0 it is on
+by default;
 `option BatchUnreliable = false` still sends the eight calls every release before 1.6.0 shipped --
 without it BlinkBlox's eight small packets each pay the checks every packet gets: its size, the
 player's byte budget, an isolated decode. zap packs its booleans into a bit stream besides, which
@@ -352,9 +354,10 @@ BlinkBlox's. `Lync.all` resolves to one `FireClient` per player, so `Broadcast` 
 Lync 50 remote calls against BlinkBlox's one `FireAllClients`; `Instances` pays for its 204-byte
 buffer and an Instance sidecar Roblox serialises beside the buffer, which this column does not
 count, while BlinkBlox carries the checked reference inside its 103-byte packet. In state-bearing
-schemas BlinkBlox's run framing closes the gap on `Broadcast` (80,150 bytes to Lync's 80,200) and
-`UnreliableInput` (33 each). `State` and `StateNewest` are in [State](#state): both broadcast unkeyed
-sets in one reliable and one unreliable call per channel.
+schemas BlinkBlox's run framing puts `Broadcast` at 80,150 bytes a frame to Lync's 80,200 and
+`UnreliableInput` at 33 bytes each. `State` sends its shared reliable section in one
+`FireAllClients`, and `StateNewest` adds a shared newest section in a second, unreliable call;
+[State](#state) has the timings and bytes.
 
 ### A schema with many events
 
@@ -442,7 +445,8 @@ numbers below are medians. The percentiles, and the harness itself, are in
 
 The run was made on 2026-09-28 on an Intel Core i7-13700K with 64 GB of memory, in Roblox Studio,
 with nothing else open. The versions were BlinkBlox 0.41.2, Blink 0.18.9, zap 0.6.29, ByteNet
-0.4.3, Packet 1.7.0, QuickNet 0.3.5 and Warp 1.1.0-pre7.
+0.4.3, Packet 1.7.0, QuickNet 0.3.5 and Warp 1.1.0-pre7. Lync's row[^lync-studio] was measured on
+2026-12-25 on the same machine and harness with Lync v4.0.3; the other rows are the 2026-09-28 run.
 
 "Fire ms" is the CPU time a frame's thousand fires took on the client. It is the column to read when
 two tools are both at Studio's 60 FPS cap. Warp only queues a value when it is fired and encodes the
@@ -465,11 +469,13 @@ The payload is an array of 1000 `true` values: `boolean[0..1000]`.
 | Packet | 35 | 27.31 | 0.13 |
 | QuickNet | **60** | **1.89** | **0.04** |
 | Warp | **60** | -- | 0.15 |
+| Lync | 51 | 16.68 | 0.06 |
 
 The same array a thousand times compresses to almost nothing for every tool. BlinkBlox, QuickNet and
 Warp pack a [`boolean[]`](/BlinkBlox/language/types/#arrays-of-booleans) eight elements to a byte
-before the compressor sees it; BlinkBlox's and QuickNet's came to 0.04 bytes an event and Warp's to
-0.15. Blink, zap, ByteNet and Packet spend a whole byte on each boolean.
+before the compressor sees it, and Lync bit-packs it, coming to 0.06 bytes an event; BlinkBlox's and
+QuickNet's came to 0.04 and Warp's to 0.15. Blink, zap, ByteNet and Packet spend a whole byte on each
+boolean.
 
 ### Entities
 
@@ -486,11 +492,12 @@ animation.
 | Packet | 27 | 19.24 | **0.69** |
 | QuickNet | 58 | 6.21 | **0.69** |
 | Warp | 33 | -- | 1.33 |
+| Lync | 20 | 45.76 | **0.69** |
 
 Every tool encodes six `u8` fields in six bytes, and the compressor removes nearly all the rest;
 Warp's XOR framing left 1.33 bytes an event. Blink fires in 2.8 ms to BlinkBlox's 2.0 and runs at 44
 FPS all the same: Studio runs the server in the same process, and the time goes to decoding, which
-the LuneBlox table above measures.
+the LuneBlox table above measures. Lync's runtime packets fire in 45.8 ms and run at 20 FPS.
 
 ### BooleansRandom
 
@@ -504,12 +511,14 @@ The same shape as Booleans, with a different array in every event.
 | zap | 46 | 18.08 | 193.8 |
 | ByteNet | 23 | 21.40 | 193.3 |
 | Packet | 28 | 31.79 | 194.2 |
-| QuickNet | **60** | 7.12 | **128.1** |
+| QuickNet | **60** | 7.12 | 128.1 |
 | Warp | 55 | -- | 128.6 |
+| Lync | 38 | 24.34 | **127.1** |
 
 A thousand random booleans hold 125 bytes of information. BlinkBlox, QuickNet and Warp send 128,
-the packed array and its length. The others send a byte per boolean and leave zstd to find the bits,
-and it gets to 194.
+the packed array and its length, and Lync's bit-packed packet sends 127.1. The others send a byte per
+boolean and leave zstd to find the bits, and it gets to 194. Lync fires the random booleans in
+24.3 ms and runs at 38 FPS.
 
 ### EntitiesRandom
 
@@ -522,13 +531,15 @@ The same shape as Entities, with different structs in every event.
 | Blink | 45 | 3.16 | 604.1 |
 | zap | 44 | 7.77 | 603.4 |
 | ByteNet | 34 | 16.55 | 605.2 |
-| Packet | 27 | 19.93 | **602.9** |
+| Packet | 27 | 19.93 | 602.9 |
 | QuickNet | 57 | 6.74 | 604.2 |
 | Warp | 32 | -- | 603.4 |
+| Lync | 20 | 47.10 | **601.4** |
 
 600 bytes of random data do not compress, and every tool sends them with a few bytes of framing:
-BlinkBlox writes 602 bytes an event where the others write 603, and the gaps in this column, under a
-byte, are the sampling of `Stats.DataSendKbps` rather than the encoding.
+Lync writes 601.4 bytes an event and Packet 602.9, the lowest here; BlinkBlox's 603.7 sits among the
+others' 603 to 605, and gaps this small are the sampling of `Stats.DataSendKbps` rather than the
+encoding. Lync fires the random entities in 47.1 ms and runs at 20 FPS.
 
 Warp's fire time is left out of all four: its Fire only queues the value, and it encodes the queue
 later in the frame on a signal of its own that the bench cannot time, so the figure read 0.1 ms while
@@ -540,6 +551,13 @@ ones, at 56 and 51 FPS on the Entities benches; this machine is faster, and betw
 0.40.0 Entities' decode went from 25 ms to 6 on LuneBlox (above). QuickNet publishes a frame rate of one and a half to
 three times Blink 0.18.8's. On this machine the boolean benches put both at the cap, where the frame
 rate cannot tell them apart, and on the Entities benches QuickNet ran at 1.3 times Blink's.
+
+[^lync-studio]: Three rounds of the same Studio harness with Lync v4.0.3 on 2026-12-25, on the same
+    Intel Core i7-13700K with 64 GB of memory and nothing else open; each figure is the median and
+    every Lync event was received (1,528,000 Booleans, 605,000 Entities, 1,148,000 BooleansRandom
+    and 594,000 EntitiesRandom). Lync's client modules declare `--!native` on `shape/emit/*`,
+    `wire/Bytes`, `wire/Varint` and `shape/Words`. Its full percentiles are in
+    [`benchmark/Benchmarks.md`](https://github.com/XopoIII/BlinkBlox/blob/main/benchmark/Benchmarks.md#lync-in-studio-2026-12-25).
 
 ## Reading the numbers
 
@@ -597,6 +615,11 @@ Packet's EntitiesRandom came to 486 bytes an event, less than the 600 bytes of r
 - **Satset's token bucket is lifted in its modes.** Its server charges a token a remote call, 1000 at
   most and 500 a second, and drops the call once they run out; the modes pass `math.huge` for both
   to `Satset.start`. Its batching is left as it ships. It is fetched from its GitHub tag, `v0.6.0`.
+- **Lync's per-flush state budget is lifted in its modes.** Lync's `flush` takes a byte budget
+  (`Lync.flush(1e9)` in `src/shared/modes/lync.luau` and `runtime/rivals/modes/lync.luau`), and its
+  runtime has no limiter of its own; raising the budget removes the only refusal the benchmark
+  traffic could hit. Its source is fetched from its GitHub `v4.0.3` tag, and its `shape/emit/*`,
+  `wire/Bytes`, `wire/Varint` and `shape/Words` modules declare `--!native`.
 - **NetRay ships most of its limits off, and they are a schema option.** Its rate, byte, decode-work
   and polling budgets default to zero, which disables them; `MaxBatchMessages` (65,535) and
   `MaxUnreliableBytes` (900) are the two it leaves on, and the bench stays under both, so nothing is

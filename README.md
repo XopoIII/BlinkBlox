@@ -136,9 +136,9 @@ Android alone, and every other device logs `Native code generation is not suppor
 once per module that asks. Most players' clients run code interpreted, so BlinkBlox's client figures
 are what a player's device actually pays, while Blink's, zap's and NetRay's native rows assume an
 Android client. Interpreted, BlinkBlox sends fastest on the boolean benches (15.1 against QuickNet's
-18.5 and NetRay's 18.2) and Lync trails both by 2.4 times (38.9), while NetRay leads the interpreted
-entity sends by a hair (13.9 to BlinkBlox's 14.2, and 14.9 to 15.6 on random entities) and QuickNet
-leads native Booleans by a hair (2.09 to BlinkBlox's 2.19). Its server module does ask for native
+18.5 and NetRay's 18.2) and Lync trails both by 2.6 times (38.9), while NetRay leads the interpreted
+entity sends by a hair (13.9 to BlinkBlox's 14.2, and 14.9 to 15.6 on random entities) and
+Booleans natively (2.02 to BlinkBlox's 2.19). BlinkBlox's server module does ask for native
 compilation, as every Roblox server supports it, which is what the decode column runs. **Warp
 encodes nothing when an event is fired** -- it queues the value and serialises the whole queue at
 its flush, so its send cost is in the flush column the table folds in, and its near-zero fire time
@@ -151,7 +151,8 @@ The gap depends on the payload: against zap the server decodes 2.0 times faster 
 than BlinkBlox's compiled structs. NetRay's rows and its opt-in validation and compression are
 measured in [Benchmarks](https://xopoiii.github.io/BlinkBlox/guides/benchmarks/).
 
-The frame rates in Studio, a server sending to fifty players, unreliable inputs, a schema of 128
+The frame rates in Studio (including Lync's 51, 20, 38 and 20 FPS from a separate 2026-12-25 Studio
+run), a server sending to fifty players, unreliable inputs, a schema of 128
 events, the bandwidth and the methodology are in
 [Benchmarks](https://xopoiii.github.io/BlinkBlox/guides/benchmarks/) and
 [`benchmark/Benchmarks.md`](benchmark/Benchmarks.md). Release highlights are in

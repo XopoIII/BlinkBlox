@@ -7,6 +7,32 @@ A line marked **Recompile both modules** means a client and a server must be gen
 release to talk to each other; the schema signature added in 0.23.0 makes a mismatch refuse at
 startup instead of misreading packets.
 
+## 1.9.2 - 2026-12-25
+
+A documentation release: the generated modules, wire format and compiler behaviour are those of
+1.9.0, so modules from 1.9.0, 1.9.1 and 1.9.2 are interchangeable and schemas compile to the same
+bytes and signature.
+
+### Changed
+
+- **Lync in the Studio benchmark tables.** The benchmarks guide now lists Lync v4.0.3 in all four
+  Studio frame-rate, fire-time and bandwidth tables (Booleans, Entities, BooleansRandom,
+  EntitiesRandom), from a separate three-round Studio run on 2026-12-25 on the same Intel Core
+  i7-13700K and harness as the rest of the Studio tables; the guide states the run date and
+  versions. `benchmark/Benchmarks.md` adds a matching Lync Studio section with full percentiles, and
+  `benchmark/generate.luau` labels Lync's client as partly native for future runs.
+- **Benchmark prose corrected.** The benchmarks guide's encoding paragraph now includes Lync's
+  bit-packed booleans, adds NetRay as a `--!native` client alongside Blink and zap, corrects Warp's
+  send ratio and the Rivals buffer-sharing list, and the limits section documents Lync's per-flush
+  state budget. The README performance section no longer credits QuickNet with native Booleans
+  where NetRay leads at 2.02 ms, and records Lync's 2.6 times interpreted gap. The bandwidth guide
+  mentions Lync's bit-packed `boolean[]`, and the compared-with-Lync page notes the Studio row.
+
+### Validation
+
+- `luneblox run Test --yes`, `stylua`, `selene`, strict, file-size and version gates, both type
+  solvers, the docs site build with link validation, and the release bundle all pass.
+
 ## 1.9.1 - 2026-12-25
 
 A benchmark and documentation release: the generated modules, wire format and compiler behaviour are

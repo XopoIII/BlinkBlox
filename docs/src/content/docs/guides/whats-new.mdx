@@ -5,10 +5,21 @@ description: Highlights of each BlinkBlox release -- 1.6's inlined writes and ba
 
 import { Aside } from '@astrojs/starlight/components';
 
-The current release is 1.9.1. This page keeps highlights from recent releases and an archive of
+The current release is 1.9.2. This page keeps highlights from recent releases and an archive of
 older ones for reference. Entries before 1.0 describe earlier versions of the fork; for what the
 compiler does now, read the language and reference pages. Every release is in the
 [Changelog](/BlinkBlox/changelog/).
+
+## 1.9.2
+
+A documentation release: the generated modules and wire format are those of 1.9.0 and 1.9.1.
+
+- **Lync in the Studio benchmark tables.** All four Studio frame-rate, fire-time and bandwidth
+  tables now list Lync v4.0.3, from a separate three-round Studio run on 2026-12-25 on the same
+  Intel Core i7-13700K and harness; the table note gives its date and compilation, and
+  `benchmark/Benchmarks.md` adds the full percentiles. Benchmark prose picks up Lync's bit-packed
+  booleans and state budget, adds NetRay to the `--!native` client note and fixes the README's
+  native Booleans leader to NetRay.
 
 ## 1.9.1
 
