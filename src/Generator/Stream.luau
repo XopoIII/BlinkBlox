@@ -61,6 +61,7 @@ function Streams.Server(
 		IsReliable = false,
 		WriteEvent = WriteEvent,
 		Name = Name,
+		Index = Index,
 		Traffic = Counters,
 		Stream = true,
 		PerPlayer = Settings.PerPlayer == true,

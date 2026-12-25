@@ -77,6 +77,9 @@ export type State = {
 	--- client template's Frame. Only a client that fires a reliable event needs it.
 	UsesFraming: boolean,
 
+	--- Set when this side's module sends an unreliable event from the client, which the compact
+	--- one-byte run framing in Batches.luau and the server's uncompressed unreliable decoder cover.
+	UsesClientUnreliable: boolean,
 	--- Set when this side's module invokes a function whose Yield is Future or Promise -- only the
 	--- invoking side does -- so the library is required only by a module that calls into it. A
 	--- require nothing used was a lint warning in every listening module.
@@ -132,6 +135,7 @@ local State: State = {
 	UsesBatches = false,
 	UsesStamps = false,
 	UsesFraming = false,
+	UsesClientUnreliable = false,
 	UsesFuture = false,
 	UsesPromise = false,
 	RateSlots = {},
@@ -172,6 +176,7 @@ function State.Reset()
 	State.UsesBatches = false
 	State.UsesStamps = false
 	State.UsesFraming = false
+	State.UsesClientUnreliable = false
 	State.UsesFuture = false
 	State.UsesPromise = false
 

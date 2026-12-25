@@ -38,8 +38,10 @@
 --- 4: run framing. Four or more consecutive events of one index in a batch travel under a 3-byte
 ---    header -- 255, the index, the count less one -- instead of a byte of index each, and 255 stops
 ---    being an event index, so a channel declares at most 255 events and functions.
---- State sections travel under a reserved event index on the same channels (their `S2` line marks
---- that format), so schemas without state keep the wire version they had.
+--- State sections travel under a reserved event index on the same channels (their `S3` line marks
+--- that format: 1.8.0's `S2` sections became 1.9.0's columnar bulk updates, compact newest
+--- sections and framed state-bearing batches), so schemas without state keep the wire version they
+--- had.
 local WIRE_VERSION = 4
 
 --- Structural stand-ins for the parser's nodes. Requiring the parser here would close a cycle.
@@ -214,7 +216,7 @@ local function Collect(Declarations: { Node }, Channels: { Reliable: number, Unr
 			end
 			table.insert(
 				Parts,
-				`S2|{Declaration.Name}|{Value.KeyBy or ""}|{table.concat(NewestParts, ",")}|{Serialise(Value.Record)}`
+				`S3|{Declaration.Name}|{Value.KeyBy or ""}|{table.concat(NewestParts, ",")}|{Serialise(Value.Record)}`
 			)
 		end
 	end

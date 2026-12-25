@@ -148,12 +148,7 @@ function Packets.OpenDecode(Name: string): Blocks.Block
 	Decoder:Line("else")
 	Decoder:Line("\tIndex = buffer.readu8(RecieveBuffer, RecieveCursor)")
 	Decoder:Line("\tRecieveCursor += 1")
-	Decoder:Line("\tif Index == 255 then")
-	Decoder:Line("\t\tIndex = buffer.readu8(RecieveBuffer, RecieveCursor)")
-	Decoder:Line("\t\tRunIndex = Index")
-	Decoder:Line("\t\tRunRemaining = buffer.readu8(RecieveBuffer, RecieveCursor + 1)")
-	Decoder:Line("\t\tRecieveCursor += 2")
-	Decoder:Line("\tend")
+	Decoder:Line("\t-- RUN-HEADER --")
 	Decoder:Line("end")
 	Decoder:Line("Decoding = Index")
 	return Decoder
@@ -231,6 +226,38 @@ local function Shape(Decoder: Blocks.Block, Name: string, MaxEvents: number): bo
 	return true
 end
 
+--> Expands the index-read placeholder left by OpenDecode. A compact channel may also carry a
+--> one-byte run header (128 + index * 8 + count - 2) in place of the first event's index byte.
+local function ExpandRunHeader(Decoder: Blocks.Block, Compact: boolean)
+	local Marker = "-- RUN-HEADER --"
+	for Index, Line in Decoder.Content do
+		if string.find(Line, Marker, 1, true) == nil then
+			continue
+		end
+		local Indent = string.match(Line, "^(\t*)") or ""
+		local Lines = {
+			`{Indent}if Index == 255 then\n`,
+			`{Indent}\tIndex = buffer.readu8(RecieveBuffer, RecieveCursor)\n`,
+			`{Indent}\tRunIndex = Index\n`,
+			`{Indent}\tRunRemaining = buffer.readu8(RecieveBuffer, RecieveCursor + 1)\n`,
+			`{Indent}\tRecieveCursor += 2\n`,
+		}
+		if Compact then
+			table.insert(Lines, `{Indent}elseif Index >= 128 then\n`)
+			table.insert(Lines, `{Indent}\tlocal Packed = Index - 128\n`)
+			table.insert(Lines, `{Indent}\tIndex = math.floor(Packed / 8)\n`)
+			table.insert(Lines, `{Indent}\tRunIndex = Index\n`)
+			table.insert(Lines, `{Indent}\tRunRemaining = Packed % 8 + 1\n`)
+		end
+		table.insert(Lines, `{Indent}end\n`)
+		table.remove(Decoder.Content, Index)
+		for Offset, Added in Lines do
+			table.insert(Decoder.Content, Index - 1 + Offset, Added)
+		end
+		break
+	end
+end
+
 function Packets.CloseDecode(
 	Decoder: Blocks.Block,
 	Connection: Blocks.Block,
@@ -238,6 +265,11 @@ function Packets.CloseDecode(
 	MaxEvents: number
 ): Blocks.Block
 	local OnServer = State.Context == "Server"
+	local Compact = State.UsesStates
+		and Name == "Unreliable"
+		and State.UsesClientUnreliable
+		and State.Channels.Unreliable.Count <= 16
+	ExpandRunHeader(Decoder, Compact)
 	local Holds = Shape(Decoder, Name, MaxEvents)
 	Decoder:End()
 	local Sender = if OnServer then `Player, "{Name}", ` else ""

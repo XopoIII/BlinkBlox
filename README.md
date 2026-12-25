@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
   <img src="https://raw.githubusercontent.com/XopoIII/BlinkBlox/main/docs/src/assets/logo.png" alt="BlinkBlox logo" width="160">
 
 # BlinkBlox
@@ -159,7 +159,7 @@ events, the bandwidth and the methodology are in
 
 Lync 4.0.3 is a runtime networking library rather than an IDL compiler: both sides require it and
 build the schema in memory at `Lync.start()`. On the same schemas and LuneBlox harness, three runs on
-2026-12-25 on an Intel Core i7-13700K with LuneBlox 0.16.0 (Luau 0.751), BlinkBlox 1.8.0 and Lync
+2026-12-25 on an Intel Core i7-13700K with LuneBlox 0.16.0 (Luau 0.751), BlinkBlox 1.9.0 and Lync
 v4.0.3, every cell in its own process pinned to one performance core at high priority, medians of
 three runs:
 
@@ -177,12 +177,15 @@ BlinkBlox's compiled structs, while its bit-packed wire is nearly the same size.
 
 | Scenario | BlinkBlox native fire / flush / decode, calls, bytes | Lync native fire / flush / decode, calls, bytes |
 |---|---|---|
-| State | **0.004** / 0.625 / **0.024** ms, 50 calls, 15,933.5 B | 0.048 / **0.055** / 0.029 ms, **1 call, 7,800 B** |
-| StateNewest | **0.004** / 1.278 / 0.047 ms, 100 calls, 26,333.5 B | 0.049 / **0.061** / **0.043** ms, **2 calls, 8,350 B** |
+| State | **0.004** / **0.012** / **0.021** ms, **1 call**, **7,750 B** | 0.046 / 0.053 / 0.028 ms, 1 call, 7,800 B |
+| StateNewest | **0.004** / **0.023** / **0.039** ms, **2 calls**, **8,100 B** | 0.048 / 0.060 / 0.042 ms, 2 calls, 8,350 B |
 
-Lync's unkeyed sets broadcast shared sections to all fifty clients in one remote call per channel;
-BlinkBlox sends per-player batches with a per-player `StateBytesPerSecond` budget and keyed
-`Audience`. Full tables, interpreted rows and caveats are in
+Both broadcast unkeyed sets' shared sections in one remote call per channel; BlinkBlox's compact
+state wire now sends fewer bytes and flushes and decodes faster than Lync on both, while its
+per-player `StateBytesPerSecond` budget and keyed `Audience` still apply per client. State-bearing
+schemas also frame reliable broadcast runs and client unreliable runs, cutting `Broadcast` to
+80,150 bytes a frame (Lync 80,200) and `UnreliableInput` to 33 (Lync 33). Full tables, interpreted
+rows and caveats are in
 [Benchmarks](https://xopoiii.github.io/BlinkBlox/guides/benchmarks/#lync) and
 [`benchmark/Benchmarks.md`](benchmark/Benchmarks.md#lync).
 

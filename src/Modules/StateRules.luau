@@ -9,8 +9,8 @@ local StateRules = {}
 
 local MAX_FIELDS = 32
 local MAX_RECORD_BYTES = 1_000_000
---> Set id, op, id, mask, sequence and the reserved event index the update rides after.
-local NEWEST_HEADER = 13
+--> Event index, set index, mask varint, sequence, id header, first id varint.
+local NEWEST_HEADER = 15
 
 local KEY_PRIMITIVES: { [string]: boolean } = {
 	boolean = true,
@@ -107,7 +107,7 @@ local function CheckNewestField(
 			Identifier,
 			`State "{Declaration.Name}" Newest field "${Field.Name}" may exceed the packet limit`,
 			`Its worst case is over {Limit} bytes including the header`,
-			"Bound the field: an unreliable update holds at most one record's newest field."
+			"Bound the field: a single newest update must fit the unreliable packet limit."
 		)
 	end
 end

@@ -25,6 +25,7 @@ export type Send = {
 	IsReliable: boolean,
 	WriteEvent: string,
 	Name: string,
+	Index: number,
 	Ordered: number?,
 	Traffic: number?,
 	--> A stream's scheduled send rather than the game's Fire; see CheckSize.
@@ -241,6 +242,11 @@ function Send.Broadcast(
 			Fire:Line("end")
 		else
 			Fire:Line(Event.WriteEvent)
+		end
+		if State.UsesStates then
+			Fire:Line("if not AnyDiverged then")
+			Fire:Line(`\tFrameShared(BEFORE, {Event.Index})`)
+			Fire:Line("end")
 		end
 		Fire:Line("SharedBuffer = SendBuffer")
 		Fire:Line("SharedSize = SendSize")

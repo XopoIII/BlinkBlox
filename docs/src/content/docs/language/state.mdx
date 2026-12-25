@@ -102,10 +102,11 @@ state Fighters {
 }
 ```
 
-A newest field cannot be the `KeyBy` field, and its worst-case update, including the 13-byte header
-with the reserved event index, must fit `MaxUnreliableSize` (980 bytes by default). Each update
-carries a 16-bit sequence number; a client discards a value older than the last one it applied.
-Reliable adds still carry the whole record.
+A newest field cannot be the `KeyBy` field, and its worst-case update, including the 15-byte event
+header before the value (reserved event index, set index, mask, sequence and id header), must fit
+`MaxUnreliableSize` (980 bytes by default). Updates for several records may share one event when the
+batch fits, and are split when it would not. Each event carries a 16-bit sequence number; a client
+discards a value older than the last one it applied. Reliable adds still carry the whole record.
 
 ## What goes on the wire
 
@@ -115,9 +116,12 @@ unreliable channel. Reliable sections then travel in the same per-player reliabl
 frame's events, and newest updates travel in the same unreliable batches.
 
 A reliable state event holds a count of sections followed by one section per state with changes:
-an `Add` carries the whole record, an `Update` carries a 32-bit mask of changed fields followed by
-only those fields, and a `Remove` carries the id. Within one flush several changes to the same
-record are combined.
+an `Add` carries the whole record, a `Remove` carries the id, and changed existing records batch
+into one update (`4`, or `0x84` when it is the section's only op) with compact sorted ids, a union
+field mask and one column per changed field (booleans bit-packed). Unkeyed states broadcast their
+sections in one shared `FireAllClients` call; keyed states send per-player sections. A newest event
+carries the set index, field mask, sequence, compact ids and the field columns; unkeyed ones share
+the unreliable broadcast too.
 
 Missing `Instance` values inside a record arrive as `nil`, the same as for events. A client never
 sends state to the server.

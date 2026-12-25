@@ -29,7 +29,7 @@ local Traffic = require("@self/Traffic")
 --> `state` runtimes, spliced into the context that emits them.
 local GroupTemplate = require("./Templates/Group")
 local StateClientTemplate = require("./Templates/StateClient")
-local StateServerTemplate = require("./Templates/StateServer")
+local StateServerTemplate = require("./Templates/StateServer") .. require("./Templates/StateServerFlush")
 local Util = require("@self/Util")
 
 local EVENTS_TYPE = Fragments.EVENTS_TYPE
@@ -68,7 +68,7 @@ local function StateTemplateFor(Context: string): string
 		Source = string.gsub(
 			Source,
 			"%%STATE_APPEND_UNRELIABLE%%",
-			if State.HasNewest then "AppendUnreliable" else "function(_Player: Player) end"
+			if State.HasNewest then "AppendUnreliable" else "function(_Player: Player?) end"
 		)
 	end
 	return Source
@@ -198,6 +198,23 @@ local function Helpers(): { string }
 	)
 end
 
+--> Whether the document declares a state anywhere, including inside a scope or import, so event
+--> code emitted before that declaration is reached can see the state-bearing runtime is present.
+local function DeclaresState(Declarations: { Parser.Declaration }): boolean
+	for _, Declaration in Declarations do
+		local Kind = Declaration.Type
+		if Kind == "State" then
+			return true
+		elseif Kind == "Scope" then
+			local Values: { Parser.Declaration } = (Declaration :: any).Value.Values
+			if DeclaresState(Values) then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 function Generator.Generate(FileContext: Context, AbstractSyntaxTree: Parser.Body): string
 	local Imports = Builder.new()
 
@@ -205,6 +222,7 @@ function Generator.Generate(FileContext: Context, AbstractSyntaxTree: Parser.Bod
 	State.Context = FileContext
 	State.Options = AbstractSyntaxTree.Value.Options
 	State.Casing = Settings.GetCasing((State.Options.Casing :: Settings.Case) or "Pascal")
+	State.UsesStates = DeclaresState(AbstractSyntaxTree.Value.Declarations)
 	local Preamble = Stubs()
 	local ReliableConnection, UnreliableConnection = Packets.Connections()
 

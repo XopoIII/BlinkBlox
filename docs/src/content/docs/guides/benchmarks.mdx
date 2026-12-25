@@ -1,4 +1,4 @@
----
+﻿---
 title: Benchmarks
 description: What BlinkBlox's generated code costs to fire, flush and decode against Blink, zap, ByteNet, Packet, QuickNet, Warp, Satset, Lync and NetRay -- measured on LuneBlox, a thousand events a frame, and a server sending to fifty players, unreliable events and Instances -- and its frame rate, fire time and bandwidth against them and plain remotes in Studio.
 ---
@@ -182,9 +182,9 @@ reached and the bytes a frame on the wire.
 
 | Scenario | BlinkBlox | Blink | zap | ByteNet | Packet | QuickNet | Warp | Satset |
 |---|---|---|---|---|---|---|---|---|
-| **Broadcast**: 100 structs a frame to 50 players, `FireAll` | **0.018**, **0.033**, **1 call**, **85,000 B** | 0.738, 0.028, 50 calls | 0.774, 0.026, 50 calls, 85,000 B | 0.047, 0.148, **1 call** | 0.089, 0.185, **1 call** | 0.300, 0.045, 50 calls | 2.417, 0.132, 50 calls | 0.086, 0.086, **1 call**, 85,250 B |
-| **UnreliableInput**: 8 small inputs a frame, client to server | **0.005**, **0.003**, 8 calls, 40 B | **0.002**, 0.003, 8 calls, 48 B | 0.003, 0.002, 8 calls, **32 B** | 0.004, 0.009, **1 call**, 48 B | no unreliable channel | **0.002**, 0.004, **1 call**, 50 B | **0.002**, 0.010, **1 call**, 51 B | 0.005, 0.006, **1 call**, 52 B |
-| ... with `BatchUnreliable` | **0.005**, **0.001**, **1 call**, 40 B | | | | | | | |
+| **Broadcast**: 100 structs a frame to 50 players, `FireAll` | **0.017**, **0.029**, **1 call**, **80,150 B** | 0.738, 0.028, 50 calls | 0.774, 0.026, 50 calls, 85,000 B | 0.047, 0.148, **1 call** | 0.089, 0.185, **1 call** | 0.300, 0.045, 50 calls | 2.417, 0.132, 50 calls | 0.086, 0.086, **1 call**, 85,250 B |
+| **UnreliableInput**: 8 small inputs a frame, client to server | **0.005**, **0.003**, 8 calls, 33 B | **0.002**, 0.003, 8 calls, 48 B | 0.003, 0.002, 8 calls, **32 B** | 0.004, 0.009, **1 call**, 48 B | no unreliable channel | **0.002**, 0.004, **1 call**, 50 B | **0.002**, 0.010, **1 call**, 51 B | 0.005, 0.006, **1 call**, 52 B |
+| ... with `BatchUnreliable` | **0.005**, **0.001**, **1 call**, 33 B | | | | | | | |
 | **Instances**: 100 events a frame carrying a part | 0.032, **0.012**, **103 B** | **0.005**, 0.014, 200 B | 0.006, 0.009, 200 B | 0.031, 0.102, 300 B | 0.039, 0.136, 200 B | 0.014, 0.032, 202 B | 0.031, 0.100, 303 B | no Instance type |
 | **WorldState**: 16 units a frame to 50 players, unreliable | **0.001**, **0.003**, **1 call**, **12,900 B** | **0.001**, 0.004, **1 call**, 13,700 B | 0.003, 0.004, **1 call**, 12,850 B | 0.008, 0.009, **1 call**, 13,750 B | no unreliable channel | 0.014, **0.003**, 50 calls, 13,850 B | 0.217, 0.007, 50 calls, 13,850 B | 0.037, 0.008, 50 calls, 14,050 B |
 | **SelfState**: each of 50 players their own unit, unreliable | **0.011**, **0.001**, **850 B** | 0.012, 0.001, 900 B | 0.015, 0.001, 800 B | 0.031, 0.002, 900 B | no unreliable channel | 0.024, 0.001, 1,000 B | 0.056, 0.002, 1,050 B | 0.059, 0.001, 1,100 B |
@@ -198,7 +198,7 @@ ByteNet, QuickNet, Warp and Satset do -- and since 1.6.0 it is on by default, so
 row above are what `option BatchUnreliable = false` still sends; without it BlinkBlox's eight small
 packets each pay the checks every packet gets -- its size, the player's byte budget, an isolated
 decode -- which zap's do not, and zap packs its booleans into a bit stream besides, which is where
-its 32 bytes to BlinkBlox's 40 on `UnreliableInput` come from. On Instances BlinkBlox's hundred
+its 32 bytes to BlinkBlox's 33 on `UnreliableInput` come from. On Instances BlinkBlox's hundred
 same-index events travel as one run, 103 bytes where every other tool pays a byte of index each --
 200 to 303 -- and it decodes fastest; its client fire is slower than Blink's and zap's because its
 client module runs interpreted on this harness by design (see the note above), and a run's member
@@ -261,18 +261,18 @@ decode 0.056 to BlinkBlox's 0.034. On `Instances` NetRay fires in 0.003 ms to Bl
 0.026[^instances], where BlinkBlox's client runs `Begin`/`Settle`, three packet-limit checks and
 `Frame` so that a rejected write leaves nothing behind; interpreted the decode is NetRay's, 0.015 to
 0.020. `UnreliableInput` is one remote call a frame for both -- BlinkBlox's eight fires are gathered,
-40 bytes to NetRay's 43[^input]; the `BatchUnreliable = false` row in
+33 bytes to NetRay's 43[^input]; the `BatchUnreliable = false` row in
 [`benchmark/Benchmarks.md`](https://github.com/XopoIII/BlinkBlox/blob/main/benchmark/Benchmarks.md)
 is the eight calls every release before 1.6.0 shipped. BlinkBlox decodes a struct more than three
 times faster; NetRay's server writes the hundred same-index `Broadcast` events under one 3-byte run
-header, 80,150 bytes a frame to BlinkBlox's 85,000 (both payloads are 16 bytes; BlinkBlox writes a
-byte of event id each), where `WorldState` still costs BlinkBlox 12,900 to NetRay's 13,700 and
+header, 80,150 bytes a frame; BlinkBlox now frames its reliable broadcast runs too (80,150 against
+Lync's 80,200), where `WorldState` still costs BlinkBlox 12,900 to NetRay's 13,700 and
 `SelfState` is 850 apiece, and BlinkBlox holds `SelfState`'s fire.
 
 `Validate = Full` costs NetRay 15 times its fire time on Booleans and eight on Entities[^checked] and
 buys nothing the tables can see: a thousand booleans take 27.7 ms natively rather than 1.8, a thousand
 entity structs 9.7 rather than 1.3, and its decode is unchanged. Its opt-in `Compression: Repeat`
-keeps a broadcast in one packet: 0.015 ms of fire, one call, 85,150 bytes a frame against 85,000;
+keeps a broadcast in one packet: 0.015 ms of fire, one call, 85,150 bytes a frame against 80,150;
 `Compression: Fields` -- a mask of the fields that moved -- finds enough in these payloads to cut it
 to 73,434 bytes at the same cost. The `checked` row carries validation and `Repeat` together, and
 `fields` swaps `Repeat` for `Fields`; `Rivals` primes the other forty-nine simulated clients with the
@@ -308,7 +308,7 @@ admitted on Lync's server session, as each player's own client would after its h
 
 Three runs of `Runtime` and `Rivals` on 2026-12-25, each cell in its own process pinned to one
 performance core at high priority on an Intel Core i7-13700K with LuneBlox 0.16.0 (Luau 0.751),
-BlinkBlox 1.8.0 and Lync v4.0.3; each figure is the median of three runs.
+BlinkBlox 1.9.0 and Lync v4.0.3; each figure is the median of three runs.
 
 | Bench | BlinkBlox native fire / decode | Lync native fire / decode | BlinkBlox interpreted fire / decode | Lync interpreted fire / decode | Bytes/event, BlinkBlox / Lync |
 |---|---|---|---|---|---|
@@ -322,20 +322,21 @@ On the Rivals scenarios, native fire / flush / decode in milliseconds a frame:
 
 | Scenario | BlinkBlox | Lync | Calls/frame, BlinkBlox / Lync | Bytes/frame, BlinkBlox / Lync |
 |---|---|---|---|---|
-| Broadcast | 0.013 / 0.001 / 0.031 | 0.100 / 0.106 / 0.080 | 1 / 50 | 85,000 / 80,200 |
-| UnreliableInput | 0.004 / 0.001 / 0.001 | 0.006 / 0.005 / 0.009 | 1 / 1 | 40 / 33 |
-| Instances | 0.028 / 0.001 / 0.012 | 0.059 / 0.007 / 0.059 | 1 / 1 | 103 / 204 |
+| Broadcast | 0.017 / 0.001 / 0.029 | 0.097 / 0.104 / 0.079 | 1 / 50 | 80,150 / 80,200 |
+| UnreliableInput | 0.004 / 0.001 / 0.001 | 0.006 / 0.005 / 0.009 | 1 / 1 | 33 / 33 |
+| Instances | 0.026 / 0.001 / 0.011 | 0.059 / 0.007 / 0.058 | 1 / 1 | 103 / 204 |
 | WorldState | 0.002 / 0.001 / 0.003 | 0.008 / 0.051 / 0.011 | 1 / 50 | 12,900 / 12,900 |
-| SelfState | 0.015 / 0.001 / 0.001 | 0.090 / 0.047 / 0.006 | 50 / 50 | 850 / 850 |
+| SelfState | 0.015 / 0.001 / 0.001 | 0.089 / 0.047 / 0.006 | 50 / 50 | 850 / 850 |
 
 Lync's runtime tables cost it several times to about an order of magnitude more than BlinkBlox's
-compiled structs to fire and decode, while its bit-packed wire stays within two bytes of
-BlinkBlox's on every bench. `Lync.all` resolves to one `FireClient` per player, so `Broadcast` and
+compiled structs to fire and decode, while its bit-packed wire stays within a byte an event of
+BlinkBlox's. `Lync.all` resolves to one `FireClient` per player, so `Broadcast` and
 `WorldState` cost Lync 50 remote calls against BlinkBlox's one `FireAllClients`; `Instances` pays
 for its 204-byte buffer and an Instance sidecar Roblox serialises beside the buffer, which this
 column does not count, while BlinkBlox carries the checked reference inside its 103-byte packet.
-`State` and `StateNewest` are in [State](#state): Lync's unkeyed sets share one reliable and one
-unreliable broadcast, while BlinkBlox sends per-player batches.
+In state-bearing schemas BlinkBlox's run framing closes the gap on `Broadcast` (80,150 bytes to
+Lync's 80,200) and `UnreliableInput` (33 each). `State` and `StateNewest` are in
+[State](#state): both broadcast unkeyed sets in one reliable and one unreliable call per channel.
 
 ### A schema with many events
 
@@ -376,29 +377,27 @@ reliable delta to each player; `StateNewest` moves `x` into a `Newest` field, so
 unreliable batch while the other fields stay reliable. Each `Add`/`Update` validates the record
 before storing it, each flush diffs against what was last sent, and state sections ride the same
 reliable or unreliable batch as events. On the i7-13700K with LuneBlox 0.16.0 (Luau 0.751),
-medians of three runs on 2026-12-25, with BlinkBlox 1.8.0 and Lync v4.0.3:
+medians of three runs on 2026-12-25, with BlinkBlox 1.9.0 and Lync v4.0.3:
 
 | Scenario | Tool | Code | Fire | Flush | Decode | Calls/frame | Bytes/frame |
 |---|---|---|---|---|---|---|---|
-| **State** | BlinkBlox | native | 0.004 | 0.625 | 0.024 | 50 | 15,933.5 |
-| | Lync | native | 0.048 | 0.055 | 0.029 | 1 | 7,800 |
-| **StateNewest** | BlinkBlox | native | 0.004 | 1.278 | 0.047 | 100 | 26,333.5 |
-| | Lync | native | 0.049 | 0.061 | 0.043 | 2 | 8,350 |
-| **State** | BlinkBlox | interpreted | 0.010 | 1.499 | 0.024 | 50 | 15,933.5 |
-| | Lync | interpreted | 0.053 | 0.059 | 0.032 | 1 | 7,800 |
-| **StateNewest** | BlinkBlox | interpreted | 0.010 | 2.937 | 0.048 | 100 | 26,333.5 |
-| | Lync | interpreted | 0.054 | 0.067 | 0.048 | 2 | 8,350 |
+| **State** | BlinkBlox | native | 0.004 | 0.012 | 0.021 | 1 | 7,750 |
+| | Lync | native | 0.046 | 0.053 | 0.028 | 1 | 7,800 |
+| **StateNewest** | BlinkBlox | native | 0.004 | 0.023 | 0.039 | 2 | 8,100 |
+| | Lync | native | 0.048 | 0.060 | 0.042 | 2 | 8,350 |
+| **State** | BlinkBlox | interpreted | 0.009 | 0.027 | 0.022 | 1 | 7,750 |
+| | Lync | interpreted | 0.051 | 0.057 | 0.031 | 1 | 7,800 |
+| **StateNewest** | BlinkBlox | interpreted | 0.009 | 0.048 | 0.041 | 2 | 8,100 |
+| | Lync | interpreted | 0.053 | 0.064 | 0.046 | 2 | 8,350 |
 
-The calls and bytes are summed over the 50 players: BlinkBlox reliable state is one `FireClient` a
-player (50), and `StateNewest` adds one unreliable `FireClient` a player (100). Lync's unkeyed set
-broadcasts shared reliable and unreliable sections in one `FireAllClients` call each against the
-fifty recipients (`Bytes/frame` multiplies the packet by 50), so it makes one call for `State` and
-two for `StateNewest` with 7,800 and 8,350 bytes a frame. Lync flushes the set faster and with less
-than half BlinkBlox's bytes, since its records are shared and bit-packed; BlinkBlox fires the
-updates faster, and its `State` decode leads (0.024 against 0.029 ms) while `StateNewest` native
-decode is within a few thousandths (0.047 against 0.043). BlinkBlox's per-player
-`StateBytesPerSecond` budget defers per client when a set outgrows it, while Lync's budget is lifted
-for this run. Full notes are in
+The calls and bytes are summed over the 50 players: both tools broadcast unkeyed sets' shared
+reliable and newest sections in one `FireAllClients` call each against the fifty recipients
+(`Bytes/frame` multiplies the packet by 50), so each makes one call for `State` and two for
+`StateNewest`. BlinkBlox's compact columnar wire sends 7,750 and 8,100 bytes a frame against
+Lync's 7,800 and 8,350, flushes faster (0.012 against 0.053 ms natively, 0.027 against 0.057
+interpreted) and decodes faster on both (0.021 against 0.028, 0.039 against 0.042). BlinkBlox's
+per-player `StateBytesPerSecond` budget and keyed `Audience` still defer and filter per client,
+while Lync's budget is lifted to 1e9 bytes for this run. Full notes are in
 [`benchmark/Benchmarks.md`](https://github.com/XopoIII/BlinkBlox/blob/main/benchmark/Benchmarks.md#state).
 
 ## The cost of a remote call, in Studio

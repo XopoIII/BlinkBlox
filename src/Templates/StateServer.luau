@@ -10,11 +10,16 @@ return [[
 --> unreliable batch. See Generator/States.luau and Generator/Batches.luau.
 local StateStarted = false
 local StateReady: {[Player]: boolean} = {}
+local StateReadyCount = 0
 local StateSets: {any} = {}
 local StateNeedsFlush = false
 local StateRate = %STATE_RATE%
 local StateFloor = 1024
 local StateBudgetAt = os.clock()
+local StateHasShared = false
+local StateHasKeyed = false
+local StateHasSharedNewest = false
+local StateHasKeyedNewest = false
 
 local function StateCopy(Value: any): any
     if type(Value) ~= "table" then
@@ -62,26 +67,103 @@ local function StateValidate(Writer: any, Value: any)
     end
 end
 
-local function StateCreateSet(Index: number, Name: string, KeyOf: ((any) -> any)?, Diff: (any, any) -> number, WriteFull: (any) -> (), WriteDelta: (any, number) -> (), Newest: {any}?, NewestMask: number?, SameField: any): any
+--> A length as a varint: seven bits a byte, the top bit saying another byte follows.
+local function StateWriteVarint(Value: number)
+    while Value >= 128 do
+        local At = Allocate(1)
+        buffer.writeu8(SendBuffer, At, Value % 128 + 128)
+        Value = math.floor(Value / 128)
+    end
+    local At = Allocate(1)
+    buffer.writeu8(SendBuffer, At, Value)
+end
+
+--> A sorted id list: consecutive ids take a header, the first id and nothing per step; any other
+--> gap is bit-packed at the width that holds the largest delta minus one. The common short dense
+--> list fits one header byte (count * 4 + width) and escapes to a count varint and a width byte
+--> past 31 records or a three-bit width.
+local function StateWriteIds(Ids: {number}, Count: number)
+    local Top = 1
+    for Index = 2, Count do
+        local Delta = Ids[Index] - Ids[Index - 1]
+        if Delta > Top then
+            Top = Delta
+        end
+    end
+    local Width = 0
+    local Bits = Top - 1
+    while Bits > 0 do
+        Width += 1
+        Bits = bit32.rshift(Bits, 1)
+    end
+    if Count <= 31 and Width <= 3 then
+        local At = Allocate(1)
+        buffer.writeu8(SendBuffer, At, Count * 4 + Width)
+    else
+        local At = Allocate(1)
+        buffer.writeu8(SendBuffer, At, 255)
+        StateWriteVarint(Count)
+        At = Allocate(1)
+        buffer.writeu8(SendBuffer, At, Width)
+    end
+    StateWriteVarint(Ids[1])
+    if Width > 0 then
+        local Steps = Count - 1
+        local Bytes = math.floor((Steps * Width + 7) / 8)
+        local Base = Allocate(Bytes)
+        for Offset = 0, Bytes - 1 do
+            buffer.writeu8(SendBuffer, Base + Offset, 0)
+        end
+        local Bit = 0
+        for Index = 2, Count do
+            local Value = Ids[Index] - Ids[Index - 1] - 1
+            for Shift = 0, Width - 1 do
+                if bit32.btest(Value, 2 ^ Shift) then
+                    local At = Base + math.floor(Bit / 8)
+                    buffer.writeu8(SendBuffer, At, buffer.readu8(SendBuffer, At) + 2 ^ (Bit % 8))
+                end
+                Bit += 1
+            end
+        end
+    end
+end
+
+local function StateCreateSet(Index: number, Name: string, KeyOf: ((any) -> any)?, Diff: (any, any) -> number, WriteFull: (any) -> (), WriteColumns: (any, {number}, number, number) -> (), Newest: {any}?, NewestMask: number?, SameField: any): any
     local Mask = NewestMask or 0
+    local Shared = KeyOf == nil
     local Set = {
         Index = Index,
         Name = Name,
         KeyOf = KeyOf,
         Diff = Diff,
         WriteFull = WriteFull,
-        WriteDelta = WriteDelta,
+        WriteColumns = WriteColumns,
+        Shared = Shared,
         Records = {},
         Audiences = {},
         Sent = {},
+        SharedSent = nil,
         Newest = Newest or {},
         NewestMask = Mask,
         ReliableMask = bit32.bxor(Mask, 0xFFFFFFFF),
         SameField = SameField,
         NewestSent = {},
+        SharedNewestSent = nil,
         NewestSeq = {},
     }
     StateSets[Index] = Set
+    if Shared then
+        StateHasShared = true
+    else
+        StateHasKeyed = true
+    end
+    if #Set.Newest > 0 then
+        if Shared then
+            StateHasSharedNewest = true
+        else
+            StateHasKeyedNewest = true
+        end
+    end
     return Set
 end
 
@@ -158,7 +240,7 @@ local function StateGet(Set: any, Id: number): any
     return Set.Records[Id]
 end
 
-local function StateSee(Set: any, Player: Player, Record: any): boolean
+local function StateSee(Set: any, Player: Player?, Record: any): boolean
     local KeyOf = Set.KeyOf
     if KeyOf == nil then
         return true
@@ -170,272 +252,80 @@ local function StateSee(Set: any, Player: Player, Record: any): boolean
     return Audience ~= nil and Audience[Player] == true
 end
 
+--> An unkeyed set is identical for every client, so it keeps one shared mirror and resets it when
+--> a new client becomes ready -- the next flush rebroadcasts the backlog to everyone in one packet.
 local function StateReadyPlayer(Player: Player)
     if StateReady[Player] == nil then
         StateReady[Player] = true
+        StateReadyCount += 1
+        if StateHasShared then
+            for _, Set in StateSets do
+                if Set.Shared then
+                    Set.SharedSent = nil
+                    Set.SharedNewestSent = nil
+                end
+            end
+        end
         StateNeedsFlush = true
     end
 end
 
-local function StateFlushPlayer(Player: Player, Budget: number): boolean
-    local Saved = Save()
-    LoadScratch()
-    local IndexAt = Allocate(1)
-    buffer.writeu8(SendBuffer, IndexAt, %STATE_RELIABLE_INDEX%)
-    local CountAt = Allocate(1)
-    buffer.writeu8(SendBuffer, CountAt, 0)
-    local Sections = 0
-    local Total = 0
-    local More = false
+--> Server reliable broadcast run framing: consecutive FireAll events of one index share the 3-byte
+--> 255/index/count header instead of a byte of index each, unless a player has diverged -- their
+--> batch already copied the run's earlier bytes, so later broadcasts stay raw for that frame.
+local SharedRunIndex = -1
+local SharedRunCount = 0
+local SharedRunHead = 0
+local SharedRunTail = 0
+local SharedRunFirst = 0
+local SharedRunSecond = 0
+local SharedRunThird = 0
 
-    local function PutId(Id: number)
-        local Here = Allocate(4)
-        buffer.writeu32(SendBuffer, Here, Id)
-    end
-
-    for _, Set in StateSets do
-        local Known = Set.Sent[Player]
-        if Known == nil then
-            Known = {}
-            Set.Sent[Player] = Known
-        end
-
-        local SectionStart = SendCursor
-        local At = Allocate(1)
-        buffer.writeu8(SendBuffer, At, Set.Index)
-        local Count = 0
-
-        local function Op(Kind: number)
-            local Here = Allocate(1)
-            buffer.writeu8(SendBuffer, Here, Kind)
-            Count += 1
-        end
-
-        local function Rollback(Start: number, Instances: number)
-            SendCursor = Start
-            for Index = #SendInstances, Instances + 1, -1 do
-                SendInstances[Index] = nil
-            end
-            More = true
-        end
-
-        for Id, Record in Set.Records do
-            if More then
-                break
-            end
-            local Old = Known[Id]
-            local Visible = StateSee(Set, Player, Record)
-            if Visible and Old == nil then
-                local Start, Instances = SendCursor, #SendInstances
-                Op(1)
-                PutId(Id)
-                Set.WriteFull(Record)
-                local Bytes = SendCursor - Start
-                if Total > 0 and Total + Bytes > Budget then
-                    Rollback(Start, Instances)
-                else
-                    Total += Bytes
-                    Known[Id] = StateCopy(Record)
-                end
-            elseif Visible then
-                local Mask = bit32.band(Set.Diff(Old, Record), Set.ReliableMask)
-                if Mask ~= 0 then
-                    local Start, Instances = SendCursor, #SendInstances
-                    Op(2)
-                    PutId(Id)
-                    local Where = Allocate(4)
-                    buffer.writeu32(SendBuffer, Where, Mask)
-                    Set.WriteDelta(Record, Mask)
-                    local Bytes = SendCursor - Start
-                    if Total > 0 and Total + Bytes > Budget then
-                        Rollback(Start, Instances)
-                    else
-                        Total += Bytes
-                        Known[Id] = StateCopy(Record)
-                    end
-                end
-            elseif Old ~= nil then
-                local Start, Instances = SendCursor, #SendInstances
-                Op(3)
-                PutId(Id)
-                local Bytes = SendCursor - Start
-                if Total > 0 and Total + Bytes > Budget then
-                    Rollback(Start, Instances)
-                else
-                    Total += Bytes
-                    Known[Id] = nil
-                end
-            end
-        end
-
-        local KnownIds = {}
-        for Id in Known do
-            table.insert(KnownIds, Id)
-        end
-        for _, Id in KnownIds do
-            if More then
-                break
-            end
-            if Set.Records[Id] == nil and Known[Id] ~= nil then
-                local Start, Instances = SendCursor, #SendInstances
-                Op(3)
-                PutId(Id)
-                local Bytes = SendCursor - Start
-                if Total > 0 and Total + Bytes > Budget then
-                    Rollback(Start, Instances)
-                else
-                    Total += Bytes
-                    Known[Id] = nil
-                end
-            end
-        end
-
-        if Count == 0 then
-            SendCursor = SectionStart
+local function FrameShared(Start: number, Index: number)
+    if Index ~= SharedRunIndex or Start ~= SharedRunTail or SharedRunCount == 256 then
+        SharedRunIndex = Index
+        SharedRunCount = 1
+        SharedRunHead = Start
+        SharedRunFirst = Start
+        SharedRunSecond = 0
+        SharedRunThird = 0
+    elseif SharedRunCount < 3 then
+        if SharedRunCount == 1 then
+            SharedRunSecond = Start
         else
-            local EndAt = Allocate(1)
-            buffer.writeu8(SendBuffer, EndAt, 0)
-            Sections += 1
+            SharedRunThird = Start
         end
-        if More then
-            break
+        SharedRunCount += 1
+    elseif SharedRunCount == 3 then
+        local End = SendCursor
+        local First = SharedRunSecond - SharedRunFirst - 1
+        local Second = SharedRunThird - SharedRunSecond - 1
+        local Third = Start - SharedRunThird - 1
+        local Fourth = End - Start - 1
+        buffer.copy(SendBuffer, SharedRunHead + 3 + First + Second + Third, SendBuffer, Start + 1, Fourth)
+        buffer.copy(SendBuffer, SharedRunHead + 3 + First, SendBuffer, SharedRunSecond + 1, Second)
+        buffer.copy(SendBuffer, SharedRunHead + 3, SendBuffer, SharedRunHead + 1, First)
+        buffer.writeu8(SendBuffer, SharedRunHead, 255)
+        buffer.writeu8(SendBuffer, SharedRunHead + 1, Index)
+        buffer.writeu8(SendBuffer, SharedRunHead + 2, 3)
+        SendCursor = SharedRunHead + 3 + First + Second + Third + Fourth
+        SharedRunCount = 4
+    else
+        local End = SendCursor
+        local Body = End - Start - 1
+        if Body == 1 then
+            buffer.writeu8(SendBuffer, SharedRunTail, buffer.readu8(SendBuffer, Start + 1))
+        elseif Body == 2 then
+            buffer.writeu16(SendBuffer, SharedRunTail, buffer.readu16(SendBuffer, Start + 1))
+        elseif Body == 4 then
+            buffer.writeu32(SendBuffer, SharedRunTail, buffer.readu32(SendBuffer, Start + 1))
+        else
+            buffer.copy(SendBuffer, SharedRunTail, SendBuffer, Start + 1, Body)
         end
+        buffer.writeu8(SendBuffer, SharedRunHead + 2, SharedRunCount)
+        SendCursor = SharedRunTail + Body
+        SharedRunCount += 1
     end
-
-    if Sections > 0 then
-        buffer.writeu8(SendBuffer, CountAt, Sections)
-    end
-    local Buffer, List, Count, Size = SendBuffer, SendInstances, #SendInstances, SendCursor
-    KeepScratch()
-    if Sections > 0 then
-        LoadPlayer(Player)
-        local Position = Allocate(Size)
-        buffer.copy(SendBuffer, Position, Buffer, 0, Size)
-        if Count > 0 then
-            table.move(List, 1, Count, #SendInstances + 1, SendInstances)
-        end
-        SavePlayerBuffer(Player, false)
-    end
-    Load(Saved)
-    return More
-end
-
-local function StateFlush()
-    if not StateNeedsFlush or not StateStarted then
-        return
-    end
-    StateNeedsFlush = false
-
-    local Now = os.clock()
-    local Budget = math.max(math.floor(StateRate * (Now - StateBudgetAt)), StateFloor)
-    StateBudgetAt = Now
-
-    local More = false
-    for Player in StateReady do
-        if not Player:IsDescendantOf(Players) then
-            continue
-        end
-        if StateFlushPlayer(Player, Budget) then
-            More = true
-        end
-    end
-    if More then
-        StateNeedsFlush = true
-    end
-end
-
-local StateAppendUnreliable = %STATE_APPEND_UNRELIABLE%
-
-local function StateFlushNewest()
-    if not StateStarted then
-        return
-    end
-    local Now = os.clock()
-    for Player in StateReady do
-        if not Player:IsDescendantOf(Players) then
-            continue
-        end
-        for _, Set in StateSets do
-            if #Set.Newest > 0 then
-                local PlayerSent = Set.NewestSent[Player]
-                if PlayerSent == nil then
-                    PlayerSent = {}
-                    Set.NewestSent[Player] = PlayerSent
-                end
-                for Id, Record in Set.Records do
-                    if not StateSee(Set, Player, Record) then
-                        PlayerSent[Id] = nil
-                    else
-                        local RecordSent = PlayerSent[Id]
-                        if RecordSent == nil then
-                            RecordSent = {}
-                            PlayerSent[Id] = RecordSent
-                        end
-                        for _, Entry in Set.Newest do
-                            local FieldMask = Entry.Mask
-                            local Last = RecordSent[FieldMask]
-                            local Due = Last == nil or Now - Last.At >= 1 / Entry.Hz - 1e-6
-                            if Due and (Last == nil or not Set.SameField(FieldMask, Last.Record, Record)) then
-                                local Seq = Set.NewestSeq[FieldMask] or 0
-                                Seq = (Seq + 1) % 65536
-                                Set.NewestSeq[FieldMask] = Seq
-
-                                local Saved = Save()
-                                LoadScratch()
-                                local At = Allocate(1)
-                                buffer.writeu8(SendBuffer, At, %STATE_UNRELIABLE_INDEX%)
-                                At = Allocate(1)
-                                buffer.writeu8(SendBuffer, At, Set.Index)
-                                At = Allocate(1)
-                                buffer.writeu8(SendBuffer, At, 4)
-                                At = Allocate(4)
-                                buffer.writeu32(SendBuffer, At, Id)
-                                At = Allocate(4)
-                                buffer.writeu32(SendBuffer, At, FieldMask)
-                                At = Allocate(2)
-                                buffer.writeu16(SendBuffer, At, Seq)
-                                Set.WriteDelta(Record, FieldMask)
-                                local Length = SendCursor
-                                %STATE_TRAFFIC_SEND_LOSSY%
-                                StateAppendUnreliable(Player)
-                                KeepScratch()
-                                Load(Saved)
-
-                                RecordSent[FieldMask] = { At = Now, Seq = Seq, Record = StateCopy(Record) }
-                            end
-                        end
-                    end
-                end
-            end
-        end
-    end
-end
-
-local function StateStart()
-    if StateStarted then
-        return
-    end
-    StateStarted = true
-    StateBudgetAt = os.clock()
-end
-
-Players.PlayerRemoving:Connect(function(Player: Player)
-    StateReady[Player] = nil
-    for _, Set in StateSets do
-        Set.Sent[Player] = nil
-        Set.NewestSent[Player] = nil
-        for _, Audience in Set.Audiences do
-            if type(Audience) == "table" then
-                Audience[Player] = nil
-            end
-        end
-    end
-end)
-
-local StateStepBefore = StepReplication
-StepReplication = function()
-    StateFlush()
-    StateFlushNewest()
-    StateStepBefore()
+    SharedRunTail = SendCursor
 end
 ]]

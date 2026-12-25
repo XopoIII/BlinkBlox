@@ -5,10 +5,36 @@ description: Highlights of each BlinkBlox release -- 1.6's inlined writes and ba
 
 import { Aside } from '@astrojs/starlight/components';
 
-The current release is 1.8.0. This page keeps highlights from recent releases and an archive of
+The current release is 1.9.0. This page keeps highlights from recent releases and an archive of
 older ones for reference. Entries before 1.0 describe earlier versions of the fork; for what the
 compiler does now, read the language and reference pages. Every release is in the
 [Changelog](/BlinkBlox/changelog/).
+
+## 1.9.0
+
+The state parity release. State schemas use a compact columnar wire format and shared unkeyed
+broadcasts, and state-bearing modules frame reliable broadcasts and compact client unreliable runs;
+schemas without `state` compile to the same bytes and signature as 1.8.0. **Recompile both modules**
+for a state schema: the `S3` state signature refuses a 1.8.0/1.9.0 mismatch.
+
+- **Columnar state wire.** Updates batch into one op per section with compact sorted ids, a union
+  field mask and one column per changed field, boolean columns bit-packed; a section with only that
+  update spends one opcode and no end marker. `Newest` sends one sequenced batch per field mask
+  instead of an event per record. `State` and `StateNewest` now send 7,750 and 8,100 bytes a frame
+  against Lync's 7,800 and 8,350, with one reliable and two total calls a frame and faster flush and
+  decode.
+- **Shared unkeyed broadcasts.** A state without `KeyBy` keeps one shared mirror and broadcasts its
+  reliable and newest sections in one `FireAllClients` call each; keyed sets keep per-player mirrors,
+  audiences and the per-player `StateBytesPerSecond` budget. A newly ready client resets the shared
+  mirror so the next flush carries the backlog.
+- **Run framing everywhere in state-bearing modules.** Server reliable `FireAll` runs share the
+  3-byte `255/index/count` header, and client unreliable batches of a schema with a client-sent
+  unreliable event pack runs of up to eight events under one-byte headers (`128 + index * 8 + count
+  - 2` when the channel has at most sixteen slots). `Broadcast` drops from 85,000 to 80,150 bytes a
+  frame against Lync's 80,200, and `UnreliableInput` from 40 to 33 against Lync's 33.
+- **Benchmarks and docs.** Lync v4.0.3 and BlinkBlox 1.9.0 comparisons in
+  [Benchmarks](/BlinkBlox/guides/benchmarks/#state) and [Compared with Lync](/BlinkBlox/guides/compared-with-lync/)
+  are refreshed; [Wire compatibility](/BlinkBlox/reference/wire-compatibility/) records `S3`.
 
 ## 1.8.0
 

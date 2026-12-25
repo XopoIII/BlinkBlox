@@ -293,6 +293,89 @@ StepReplication = function()
 end
 ]]
 
+--> The client's unreliable batch with compact run headers: a run of two to eight consecutive
+--> events of one index takes a single header byte (128 + index * 8 + count - 2) where the first
+--> event's index byte stood, and the following events travel as payloads without an index. Channels
+--> of more than sixteen indices keep the raw byte-per-event form so a high byte never collides.
+local CLIENT_FRAMED = [[
+
+local ClientUnreliable = NewUnreliable()
+local ClientRunIndex = -1
+local ClientRunCount = 0
+local ClientRunHead = 0
+local ClientRunTail = 0
+
+local function SendUnreliable()
+    local Used = ClientUnreliable.Cursor
+    if Used == 0 then
+        return
+    end
+
+    local Packet = buffer.create(Used)
+    buffer.copy(Packet, 0, ClientUnreliable.Buffer, 0, Used)
+    Unreliable:FireServer(Packet, ClientUnreliable.Instances)
+
+    ClientUnreliable.Cursor = 0
+    ClientUnreliable.Events = 0
+    ClientRunIndex = -1
+    ClientRunCount = 0
+    if ClientUnreliable.Committed > 0 then
+        ClientUnreliable.Committed = 0
+        table.clear(ClientUnreliable.Instances)
+    end
+end
+
+--> Appends the event in the scratch buffer to the batch, sending the batch first when the event would
+--> take it past the unreliable limit or the server's event cap.
+local function AppendUnreliable()
+    local Batch = ClientUnreliable
+    if Overflows(Batch) or Batch.Events >= MAX_EVENTS_PER_PACKET then
+        SendUnreliable()
+    end
+
+    local Size = SendCursor
+    local Start = Batch.Cursor
+    local Index = buffer.readu8(SendBuffer, 0)
+    if ClientRunCount > 0 and ClientRunCount < 8 and Index == ClientRunIndex and Start == ClientRunTail then
+        local Body = Size - 1
+        local InUse = Start + Body
+        if InUse > Batch.Size then
+            local Grown = Batch.Size
+            while InUse > Grown do
+                Grown *= 1.5
+            end
+            local Resized = buffer.create(Grown)
+            buffer.copy(Resized, 0, Batch.Buffer, 0, Start)
+            Batch.Buffer = Resized
+            Batch.Size = Grown
+        end
+        buffer.copy(Batch.Buffer, Start, SendBuffer, 1, Body)
+        Batch.Cursor = InUse
+        Batch.Events += 1
+        ClientRunCount += 1
+        ClientRunTail = InUse
+        buffer.writeu8(Batch.Buffer, ClientRunHead, 128 + ClientRunIndex * 8 + (ClientRunCount - 2))
+        local Count = #SendInstances
+        if Count > 0 then
+            table.move(SendInstances, 1, Count, Batch.Committed + 1, Batch.Instances)
+            Batch.Committed += Count
+        end
+    else
+        CopyUnreliable(Batch)
+        ClientRunIndex = Index
+        ClientRunCount = 1
+        ClientRunHead = Start
+        ClientRunTail = Batch.Cursor
+    end
+end
+
+local StepBeforeUnreliable = StepReplication
+StepReplication = function()
+    StepBeforeUnreliable()
+    SendUnreliable()
+end
+]]
+
 --> Before Start, a send is dropped rather than batched, as the stand-in remote would have dropped it.
 local GUARD = [[
     if not Started then
@@ -327,6 +410,9 @@ function Batches.Body(): { string }
 	end
 
 	if State.Context == "Client" then
+		if State.UsesStates and State.UsesClientUnreliable and State.Channels.Unreliable.Count <= 16 then
+			return { COMMON, CLIENT_FRAMED }
+		end
 		return { COMMON, CLIENT }
 	end
 

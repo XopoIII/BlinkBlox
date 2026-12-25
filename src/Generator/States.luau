@@ -11,7 +11,6 @@ local Builder = require("../Modules/Builder")
 local Generators = require("./Generators")
 local Parser = require("../Parser")
 local Prefabs = require("./Prefabs")
-local Scope = require("./Scope")
 local Serde = require("./Serde")
 local State = require("./State")
 local Util = require("./Util")
@@ -34,30 +33,78 @@ local function Literal(Text: string): string
 	return `"{Text}"`
 end
 
+local function IsBoolean(Field: Type): boolean
+	return Field.Type == "Primitive" and Field.Tokens.Primitive.Value == "boolean"
+end
+
 --- The write and diff helpers the server needs for one state set.
 local function ServerHelpers(Pad: string, Record: Parser.Struct, Fields: { Type }, KeyBy: string?)
+	local Paths = {}
+	for Index, Field in Fields do
+		Paths[Index] = Util.FormatIndex(Field.Name)
+	end
+
 	--> WriteFull: every field of a record, into the current SendBuffer.
 	local WriteFull = Blocks.Function(`{Pad}_WriteFull`, "Value: any", "()", false, true)
 	Generators.UserType(Record :: any, Blocks.Block(), WriteFull, "Value")
 	WriteFull:FlushBits()
 	State.States.PushLines(WriteFull:End().Content, 0)
 
-	--> WriteDelta: only the fields whose bit is set in Mask.
-	local WriteDelta = Blocks.Function(`{Pad}_WriteDelta`, "Value: any, Mask: number", "()", false, true)
+	--> A batch update writes one column per changed field over all the records it names, so the
+	--> record writer/reader helpers no longer carry a per-record opcode and mask. Records were
+	--> validated when stored, so the column writer skips the write-side checks a full write sends.
+	local Validations = State.Options.WriteValidations
+	State.Options.WriteValidations = false
 	for Index, Field in Fields do
-		local Branch = WriteDelta:Compare(`bit32.btest(Mask, {Bit(Index)})`, "true", "Equals")
-		Scope(Branch, function()
-			Serde.Emit(Field, Blocks.Block(), Branch, "Value" .. Util.FormatIndex(Field.Name))
-		end)
-		Branch:End()
+		local Path = Paths[Index]
+		if IsBoolean(Field) then
+			PushCode(table.concat({
+				`local function {Pad}_CW_{Index}(Records: any, Ids: any, Count: number): ()`,
+				"\tlocal Bytes = math.ceil(Count / 8)",
+				"\tlocal At = Allocate(Bytes)",
+				"\tfor Byte = 0, Bytes - 1 do",
+				"\t\tbuffer.writeu8(SendBuffer, At + Byte, 0)",
+				"\tend",
+				"\tfor Place = 1, Count do",
+				"\t\tlocal Value = Records[Ids[Place]]",
+				`\t\tif type(Value{Path}) ~= "boolean" then`,
+				`\t\t\terror("Expected Value{Path} to be of type boolean, got " .. type(Value{Path}) .. " instead.")`,
+				"\t\tend",
+				`\t\tif Value{Path} then`,
+				"\t\t\tlocal Bit = Place - 1",
+				"\t\t\tlocal ByteAt = At + math.floor(Bit / 8)",
+				"\t\t\tbuffer.writeu8(SendBuffer, ByteAt, buffer.readu8(SendBuffer, ByteAt) + 2 ^ (Bit % 8))",
+				"\t\tend",
+				"\tend",
+				"end",
+			}, "\n"))
+		else
+			local WriteField = Blocks.Function(`{Pad}_W_{Index}`, "Value: any", "()", false, true)
+			Serde.Emit(Field, Blocks.Block(), WriteField, "Value" .. Path)
+			WriteField:FlushBits()
+			State.States.PushLines(WriteField:End().Content, 0)
+			PushCode(table.concat({
+				`local function {Pad}_CW_{Index}(Records: any, Ids: any, Count: number): ()`,
+				"\tfor Place = 1, Count do",
+				`\t\t{Pad}_W_{Index}(Records[Ids[Place]])`,
+				"\tend",
+				"end",
+			}, "\n"))
+		end
 	end
-	WriteDelta:FlushBits()
-	State.States.PushLines(WriteDelta:End().Content, 0)
+	State.Options.WriteValidations = Validations
+
+	local Dispatch = { `local function {Pad}_WriteColumns(Records: any, Ids: any, Count: number, Mask: number): ()` }
+	for Index in Fields do
+		table.insert(Dispatch, `\tif bit32.btest(Mask, {Bit(Index)}) then {Pad}_CW_{Index}(Records, Ids, Count) end`)
+	end
+	table.insert(Dispatch, "end")
+	PushCode(table.concat(Dispatch, "\n"))
 
 	--> Diff: a mask of the fields whose value differs between Old and New.
 	local Diff = { `local function {Pad}_Diff(Old: any, New: any): number`, "\tlocal Mask = 0" }
-	for Index, Field in Fields do
-		local FieldPath = Util.FormatIndex(Field.Name)
+	for Index in Fields do
+		local FieldPath = Paths[Index]
 		table.insert(Diff, `\tif not StateEqual(Old{FieldPath}, New{FieldPath}) then Mask += {2 ^ (Index - 1)} end`)
 	end
 	table.insert(Diff, "\treturn Mask")
@@ -69,28 +116,65 @@ local function ServerHelpers(Pad: string, Record: Parser.Struct, Fields: { Type 
 	end
 end
 
---- The read helpers the client needs for one state set.
+--- The read helpers the client needs for one state set. Every column reader consumes all
+--- `Count` values even when a record is missing or stale, writing those into StateDummy.
 local function ClientHelpers(Pad: string, Record: Parser.Struct, Fields: { Type }, RecordType: string)
+	local Paths = {}
+	for Index, Field in Fields do
+		Paths[Index] = Util.FormatIndex(Field.Name)
+	end
+
 	local ReadFull = Blocks.Function(`{Pad}_ReadFull`, "", `({RecordType})`, false, true)
 	Generators.UserType(Record :: any, ReadFull, Blocks.Block(), "Value")
 	ReadFull:FlushBits()
 	ReadFull:Return("Value")
 	State.States.PushLines(ReadFull:End().Content, 0)
 
-	local ReadDelta = Blocks.Function(`{Pad}_ReadDelta`, "Value: any, Mask: number", "()", false, true)
 	for Index, Field in Fields do
-		local Branch = ReadDelta:Compare(`bit32.btest(Mask, {Bit(Index)})`, "true", "Equals")
-		local Target = "Value" .. Util.FormatIndex(Field.Name)
-		if Field.Type == "Optional" then
-			Branch:Line(`{Target} = nil`)
+		local Path = Paths[Index]
+		if IsBoolean(Field) then
+			PushCode(table.concat({
+				`local function {Pad}_CR_{Index}(Records: any, Ids: any, Count: number, Apply: any): ()`,
+				"\tlocal At = RecieveCursor",
+				"\tRecieveCursor += math.ceil(Count / 8)",
+				"\tfor Place = 1, Count do",
+				"\t\tlocal Bit = Place - 1",
+				"\t\tlocal Value = Records[Ids[Place]]",
+				"\t\tif Value ~= nil and (Apply == nil or Apply[Place]) then",
+				`\t\t\tValue{Path} = bit32.btest(buffer.readu8(RecieveBuffer, At + math.floor(Bit / 8)), 2 ^ (Bit % 8))`,
+				"\t\tend",
+				"\tend",
+				"end",
+			}, "\n"))
+		else
+			local ReadField = Blocks.Function(`{Pad}_R_{Index}`, "Value: any", "()", false, true)
+			Serde.Emit(Field, ReadField, Blocks.Block(), "Value" .. Path)
+			ReadField:FlushBits()
+			State.States.PushLines(ReadField:End().Content, 0)
+			PushCode(table.concat({
+				`local function {Pad}_CR_{Index}(Records: any, Ids: any, Count: number, Apply: any): ()`,
+				"\tfor Place = 1, Count do",
+				"\t\tlocal Value = Records[Ids[Place]]",
+				"\t\tif Value == nil or (Apply ~= nil and not Apply[Place]) then",
+				"\t\t\tValue = StateDummy",
+				"\t\tend",
+				`\t\t{Pad}_R_{Index}(Value)`,
+				"\tend",
+				"end",
+			}, "\n"))
 		end
-		Scope(Branch, function()
-			Serde.Emit(Field, Branch, Blocks.Block(), Target)
-		end)
-		Branch:End()
 	end
-	ReadDelta:FlushBits()
-	State.States.PushLines(ReadDelta:End().Content, 0)
+
+	local Dispatch =
+		{ `local function {Pad}_ReadColumns(Records: any, Ids: any, Count: number, Mask: number, Apply: any): ()` }
+	for Index in Fields do
+		table.insert(
+			Dispatch,
+			`\tif bit32.btest(Mask, {Bit(Index)}) then {Pad}_CR_{Index}(Records, Ids, Count, Apply) end`
+		)
+	end
+	table.insert(Dispatch, "end")
+	PushCode(table.concat(Dispatch, "\n"))
 end
 
 local function MarkNewest(Fields: { Type }, Newest: { [string]: number }?)
@@ -164,7 +248,7 @@ function Declarations.State(Declaration: Parser.StateNode)
 		local NewestTable = if #NewestEntries > 0 then `\{ {table.concat(NewestEntries, ", ")} \}` else "nil"
 		local KeyOf = if KeyBy then `{Pad}_KeyOf` else "nil"
 		State.States.Push(
-			`local {Pad} = StateCreateSet({Index}, {Literal(Declaration.Name)}, {KeyOf}, {Pad}_Diff, {Pad}_WriteFull, {Pad}_WriteDelta, {NewestTable}, {NewestMask}, {SameFieldName})`
+			`local {Pad} = StateCreateSet({Index}, {Literal(Declaration.Name)}, {KeyOf}, {Pad}_Diff, {Pad}_WriteFull, {Pad}_WriteColumns, {NewestTable}, {NewestMask}, {SameFieldName})`
 		)
 
 		PushMember(
@@ -226,7 +310,7 @@ function Declarations.State(Declaration: Parser.StateNode)
 			PushCode("StateHooks.ResetMissing = function()\n\tMissingInstance = false\nend")
 		end
 		State.States.Push(
-			`local {Pad} = StateClientCreate({Index}, {Literal(Declaration.Name)}, {Pad}_ReadFull, {Pad}_ReadDelta)`
+			`local {Pad} = StateClientCreate({Index}, {Literal(Declaration.Name)}, {Pad}_ReadFull, {Pad}_ReadColumns)`
 		)
 
 		PushMember(

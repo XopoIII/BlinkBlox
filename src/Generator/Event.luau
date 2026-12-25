@@ -88,6 +88,7 @@ local function ServerFire(
 		IsReliable = Shape.IsReliable,
 		WriteEvent = WriteEvent,
 		Name = Shape.Declaration.Name,
+		Index = Shape.Index,
 		Ordered = if Shape.IsSequenced then Shape.Index else nil,
 		Instances = Writes.CarriesInstances(Value.Data),
 		Traffic = Counters,
@@ -219,6 +220,9 @@ function Declarations.Event(Declaration: Parser.Event)
 	--> a poll would not.
 	local IsPolling = not Value.Stream and not Value.Stamp and (Value.Call == "Polling" or State.Options.UsePolling)
 	local IsSameContext = Value.From == State.Context
+	if Value.From == "Client" and IsUnreliable then
+		State.UsesClientUnreliable = true
+	end
 
 	local Channel = IsUnreliable and State.Channels.Unreliable or State.Channels.Reliable
 	local Counters = Traffic.Register(Declaration.Name, Value.Data, IsSequenced)

@@ -4,6 +4,8 @@ return [[
 --> STATES. Client mirrors of the server-owned record sets.
 local StateClientSets: {any} = {}
 local StateHooks: any = {}
+local StateDummy: any = {}
+local StateIds: {number} = {}
 
 local function StateCopy(Value: any): any
     if type(Value) ~= "table" then
@@ -21,12 +23,32 @@ local function StateCopy(Value: any): any
     return Copy
 end
 
-local function StateClientCreate(Index: number, Name: string, ReadFull: () -> any, ReadDelta: (any, number) -> ())
+local function StateEqual(A: any, B: any): boolean
+    if A == B then
+        return true
+    end
+    if type(A) ~= "table" or type(B) ~= "table" then
+        return false
+    end
+    for Key, Value in A do
+        if not StateEqual(Value, B[Key]) then
+            return false
+        end
+    end
+    for Key in B do
+        if A[Key] == nil then
+            return false
+        end
+    end
+    return true
+end
+
+local function StateClientCreate(Index: number, Name: string, ReadFull: () -> any, ReadColumns: (any, {number}, number, number, {any}?) -> ())
     local Set = {
         Index = Index,
         Name = Name,
         ReadFull = ReadFull,
-        ReadDelta = ReadDelta,
+        ReadColumns = ReadColumns,
         Records = {},
         Added = {},
         Changed = {},
@@ -43,7 +65,7 @@ end
 
 local function StateClientListen(Set: any, Kind: string, Fn: (any, any, any) -> ()): () -> ()
     if type(Fn) ~= "function" then
-        error(`[BlinkBlox]: State "${Set.Name}" listener must be a function.`, 3)
+        error(`[BlinkBlox]: State "{Set.Name}" listener must be a function.`, 3)
     end
     local List = Set[Kind]
     table.insert(List, Fn)
@@ -69,6 +91,63 @@ local function StateClientFire(Set: any, Kind: string, A: any, B: any, C: any)
             warn(`[BlinkBlox]: A listener of state "{Set.Name}" errored: {Failure}`)
         end
     end
+end
+
+local function StateReadVarint(): number
+    local Value = 0
+    local Shift = 1
+    while true do
+        local Byte = buffer.readu8(RecieveBuffer, RecieveCursor)
+        RecieveCursor += 1
+        Value += (Byte % 128) * Shift
+        if Byte < 128 then
+            return Value
+        end
+        Shift *= 128
+    end
+end
+
+--> Reads a compact sorted id list into `Ids` and returns its count. See StateWriteIds.
+local function StateClientReadIds(Ids: {number}): number
+    local Header = buffer.readu8(RecieveBuffer, RecieveCursor)
+    RecieveCursor += 1
+    local Count: number
+    local Width: number
+    if Header == 255 then
+        Count = StateReadVarint()
+        Width = buffer.readu8(RecieveBuffer, RecieveCursor)
+        RecieveCursor += 1
+    else
+        Count = math.floor(Header / 4)
+        Width = Header % 4
+    end
+    if Count < 1 or Width > 32 then
+        error("state id list is malformed")
+    end
+    local First = StateReadVarint()
+    Ids[1] = First
+    if Width > 0 then
+        local Steps = RecieveCursor
+        RecieveCursor += math.floor(((Count - 1) * Width + 7) / 8)
+        local Bit = 0
+        for Place = 2, Count do
+            local Value = 0
+            for Shift = 0, Width - 1 do
+                local At = Bit + Shift
+                local Byte = buffer.readu8(RecieveBuffer, Steps + math.floor(At / 8))
+                if bit32.btest(Byte, 2 ^ (At % 8)) then
+                    Value += 2 ^ Shift
+                end
+            end
+            Ids[Place] = Ids[Place - 1] + Value + 1
+            Bit += Width
+        end
+    else
+        for Place = 2, Count do
+            Ids[Place] = Ids[Place - 1] + 1
+        end
+    end
+    return Count
 end
 
 local function StateClientDecode()
@@ -97,22 +176,9 @@ local function StateClientDecode()
                 Set.Seqs[Id] = nil
                 if Old == nil then
                     table.insert(Pending, { Set, "Added", Id, Record, nil })
-                else
+                elseif not StateEqual(Old, Record) then
                     table.insert(Pending, { Set, "Changed", Id, Record, Old })
                 end
-            elseif Op == 2 then
-                local Id = buffer.readu32(RecieveBuffer, RecieveCursor)
-                RecieveCursor += 4
-                local Mask = buffer.readu32(RecieveBuffer, RecieveCursor)
-                RecieveCursor += 4
-                local Record = Set.Records[Id]
-                if Record == nil then
-                    error("state update named a record this client does not hold")
-                end
-                local Old = StateCopy(Record)
-                Set.ReadDelta(Record, Mask)
-                do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
-                table.insert(Pending, { Set, "Changed", Id, Record, Old })
             elseif Op == 3 then
                 local Id = buffer.readu32(RecieveBuffer, RecieveCursor)
                 RecieveCursor += 4
@@ -121,6 +187,22 @@ local function StateClientDecode()
                 Set.Seqs[Id] = nil
                 if Old ~= nil then
                     table.insert(Pending, { Set, "Removed", Id, "removed", nil })
+                end
+            elseif Op == 4 or Op == 0x84 then
+                local Count = StateClientReadIds(StateIds)
+                local Mask = StateReadVarint()
+                for Place = 1, Count do
+                    local Id = StateIds[Place]
+                    local Record = Set.Records[Id]
+                    if Record == nil then
+                        error("state update named a record this client does not hold")
+                    end
+                    table.insert(Pending, { Set, "Changed", Id, Record, StateCopy(Record) })
+                end
+                Set.ReadColumns(Set.Records, StateIds, Count, Mask, nil)
+                do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
+                if Op == 0x84 then
+                    break
                 end
             else
                 error(`state op {Op} is not known`)
@@ -139,36 +221,36 @@ local function StateClientDecodeNewest()
     if Set == nil then
         error("state lossy section named an unknown set")
     end
-    local Op = buffer.readu8(RecieveBuffer, RecieveCursor)
-    RecieveCursor += 1
-    if Op ~= 4 then
-        error(`state lossy op {Op} is not known`)
-    end
-    local Id = buffer.readu32(RecieveBuffer, RecieveCursor)
-    local Mask = buffer.readu32(RecieveBuffer, RecieveCursor + 4)
-    local Seq = buffer.readu16(RecieveBuffer, RecieveCursor + 8)
-    RecieveCursor += 10
-    local Record = Set.Records[Id]
-    local Apply = false
-    if Record ~= nil then
-        local Seqs = Set.Seqs[Id]
-        if Seqs == nil then
-            Seqs = {}
-            Set.Seqs[Id] = Seqs
-        end
-        local Last = Seqs[Mask]
-        if Last == nil or ((Seq - Last) % 65536) < 32768 then
-            Seqs[Mask] = Seq
-            local Old = StateCopy(Record)
-            Set.ReadDelta(Record, Mask)
-            do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
-            StateClientFire(Set, "Changed", Id, Record, Old)
-            Apply = true
+    local Mask = StateReadVarint()
+    local Seq = buffer.readu16(RecieveBuffer, RecieveCursor)
+    RecieveCursor += 2
+    local Ids: {number} = {}
+    local Count = StateClientReadIds(Ids)
+    local Old: {any} = {}
+    for Place = 1, Count do
+        local Id = Ids[Place]
+        local Record = Set.Records[Id]
+        if Record ~= nil then
+            local Seqs: any = Set.Seqs[Id]
+            local Last: any = if Seqs ~= nil then Seqs[Mask] else nil
+            if Last == nil or ((Seq - Last) % 65536) < 32768 then
+                if Seqs == nil then
+                    Seqs = {}
+                    Set.Seqs[Id] = Seqs
+                end
+                Seqs[Mask] = Seq
+                Old[Place] = StateCopy(Record)
+            end
         end
     end
-    if not Apply then
-        Set.ReadDelta({}, Mask)
-        do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
+    Set.ReadColumns(Set.Records, Ids, Count, Mask, Old)
+    do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
+    for Place = 1, Count do
+        local Previous = Old[Place]
+        if Previous ~= nil then
+            local Id = Ids[Place]
+            StateClientFire(Set, "Changed", Id, Set.Records[Id], Previous)
+        end
     end
 end
 

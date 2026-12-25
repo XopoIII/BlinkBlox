@@ -1,4 +1,4 @@
-# Benchmarks
+﻿# Benchmarks
 
 **No tool ran with a limit that refuses traffic.** The bench fires far faster than an honest client,
 so every cap is lifted: BlinkBlox's inbound limits (in its definition files), Packet's 8000-byte cap,
@@ -452,7 +452,7 @@ players admitted on Lync's server session, as each player's own client would aft
 
 Three runs of `Runtime` and `Rivals` on 2026-12-25, each cell in its own process pinned to one
 performance core at high priority on an Intel Core i7-13700K with LuneBlox 0.16.0 (Luau 0.751),
-BlinkBlox 1.8.0 from this checkout and Lync v4.0.3; each figure is the median of three runs. Lync's
+BlinkBlox 1.9.0 from this checkout and Lync v4.0.3; each figure is the median of three runs. Lync's
 `Lync.all` broadcasts resolve to one `FireClient` per player (50 calls); its unkeyed `state` sets use
 one shared `FireAllClients` packet, measured in [State](#state). `StreamWorld` and `StreamPerPlayer`
 are not compared: Lync has no stream scheduler, and its `:newest` field is a state-set modifier rather
@@ -485,34 +485,35 @@ The Rivals scenarios:
 
 |Scenario|Tool|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|
 |---|---|---|---|---|---|---|---|
-|Broadcast|BlinkBlox|native|0.013|0.001|0.031|1.0|85000.0|
-||Lync|native|0.100|0.106|0.080|50.0|80200.0|
-||BlinkBlox|interpreted|0.031|0.002|0.031|1.0|85000.0|
-||Lync|interpreted|0.168|0.112|0.141|50.0|80200.0|
-|UnreliableInput|BlinkBlox|native|0.004|0.001|0.001|1.0|40.0|
+|Broadcast|BlinkBlox|native|0.017|0.001|0.029|1.0|80150.0|
+||Lync|native|0.097|0.104|0.079|50.0|80200.0|
+||BlinkBlox|interpreted|0.045|0.002|0.029|1.0|80150.0|
+||Lync|interpreted|0.160|0.102|0.133|50.0|80200.0|
+|UnreliableInput|BlinkBlox|native|0.004|0.001|0.001|1.0|33.0|
 ||Lync|native|0.006|0.005|0.009|1.0|33.0|
-||BlinkBlox|interpreted|0.004|0.001|0.002|1.0|40.0|
-||Lync|interpreted|0.011|0.006|0.013|1.0|33.0|
-|Instances|BlinkBlox|native|0.028|0.001|0.012|1.0|103.0|
-||Lync|native|0.059|0.007|0.059|1.0|204.0|
-||BlinkBlox|interpreted|0.027|0.001|0.020|1.0|103.0|
-||Lync|interpreted|0.089|0.007|0.083|1.0|204.0|
+||BlinkBlox|interpreted|0.004|0.001|0.002|1.0|33.0|
+||Lync|interpreted|0.010|0.005|0.013|1.0|33.0|
+|Instances|BlinkBlox|native|0.026|0.001|0.011|1.0|103.0|
+||Lync|native|0.059|0.007|0.058|1.0|204.0|
+||BlinkBlox|interpreted|0.026|0.001|0.020|1.0|103.0|
+||Lync|interpreted|0.086|0.007|0.080|1.0|204.0|
 |WorldState|BlinkBlox|native|0.002|0.001|0.003|1.0|12900.0|
 ||Lync|native|0.008|0.051|0.011|50.0|12900.0|
 ||BlinkBlox|interpreted|0.004|0.001|0.003|1.0|12900.0|
-||Lync|interpreted|0.020|0.054|0.022|50.0|12900.0|
+||Lync|interpreted|0.019|0.052|0.021|50.0|12900.0|
 |SelfState|BlinkBlox|native|0.015|0.001|0.001|50.0|850.0|
-||Lync|native|0.090|0.047|0.006|50.0|850.0|
+||Lync|native|0.089|0.047|0.006|50.0|850.0|
 ||BlinkBlox|interpreted|0.027|0.001|0.001|50.0|850.0|
-||Lync|interpreted|0.129|0.049|0.008|50.0|850.0|
+||Lync|interpreted|0.124|0.047|0.007|50.0|850.0|
 
 Lync's runtime table records cost it several times to an order of magnitude more than BlinkBlox's
-compiled structs on the event benches, while its bit-packed wire is within two bytes of BlinkBlox's
-on every bench. On `Instances`, Lync's 204-byte buffer carries a reference index while its Instance
+compiled structs on the event benches, while its bit-packed wire stays within a byte an event of
+BlinkBlox's. On `Instances`, Lync's 204-byte buffer carries a reference index while its Instance
 travels beside the buffer in a sidecar Roblox serialises and this column does not count, as NetRay's
-does; BlinkBlox's 103-byte buffer carries the checked reference inside the packet. Lync's state sets
-send shared sections rather than per-player batches, so [State](#state) has those rows and their
-per-player budget note.
+does; BlinkBlox's 103-byte buffer carries the checked reference inside the packet. On the Rivals
+scenarios BlinkBlox's state-bearing framing cuts `Broadcast` to 80,150 bytes a frame to Lync's
+80,200 and `UnreliableInput` to 33 bytes each, and both broadcast unkeyed set sections in one
+remote call per channel; [State](#state) has those rows and their budget note.
 
 ## Sending to a crowd, unreliable events and Instances
 
@@ -715,32 +716,30 @@ reliable or unreliable batch.
 
 Each figure is the median of three runs of 200 frames on 2026-12-25 on an Intel Core i7-13700K with
 LuneBlox 0.16.0 (Luau 0.751), each cell in its own process pinned to one performance core at high
-priority, with BlinkBlox 1.8.0 and Lync v4.0.3. Lync's per-flush state budget is raised to 1e9 bytes
+priority, with BlinkBlox 1.9.0 and Lync v4.0.3. Lync's per-flush state budget is raised to 1e9 bytes
 in its mode, as all other benchmark limits are lifted; BlinkBlox's `StateBytesPerSecond` is the
 default and the scenarios stay far below it. `Scenarios -- State` still times BlinkBlox alone.
 
 |Scenario|Tool|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|
-|---|---|---|---|---|---|---|---|
-|State|BlinkBlox|native|0.004|0.625|0.024|50.0|15933.5|
-||Lync|native|0.048|0.055|0.029|1.0|7800.0|
-||BlinkBlox|interpreted|0.010|1.499|0.024|50.0|15933.5|
-||Lync|interpreted|0.053|0.059|0.032|1.0|7800.0|
-|StateNewest|BlinkBlox|native|0.004|1.278|0.047|100.0|26333.5|
-||Lync|native|0.049|0.061|0.043|2.0|8350.0|
-||BlinkBlox|interpreted|0.010|2.937|0.048|100.0|26333.5|
-||Lync|interpreted|0.054|0.067|0.048|2.0|8350.0|
+|---|---|---|---|---|---|---|
+|State|BlinkBlox|native|0.004|0.012|0.021|1.0|7750.0|
+||Lync|native|0.046|0.053|0.028|1.0|7800.0|
+||BlinkBlox|interpreted|0.009|0.027|0.022|1.0|7750.0|
+||Lync|interpreted|0.051|0.057|0.031|1.0|7800.0|
+|StateNewest|BlinkBlox|native|0.004|0.023|0.039|2.0|8100.0|
+||Lync|native|0.048|0.060|0.042|2.0|8350.0|
+||BlinkBlox|interpreted|0.009|0.048|0.041|2.0|8100.0|
+||Lync|interpreted|0.053|0.064|0.046|2.0|8350.0|
 
-`Remote calls/frame` and `Bytes/frame` are summed over all 50 players: BlinkBlox reliable state is one
-`FireClient` a player (50), and `StateNewest` adds one unreliable `FireClient` a player (100). Lync's
-unkeyed set broadcasts shared reliable and unreliable sections in one `FireAllClients` call each
-against the fifty recipients (`Bytes/frame` multiplies the packet by 50); hence one call for `State`
-and two for `StateNewest`, with 7,800 and 8,350 bytes a frame. Lync flushes the state set faster
-(0.055 against BlinkBlox's 0.625 ms natively) with less than half its bytes and calls, because its
-records are shared by every client and bit-packed; BlinkBlox fires the update faster, and its
-`State` decode leads (0.024 against 0.029 ms) while `StateNewest` native decode is within a few
-thousandths (0.047 against 0.043). BlinkBlox's per-player `StateBytesPerSecond` budget defers per
-client when a set outgrows it, while Lync's budget is lifted to 1e9 bytes for this run. The records
-here are unkeyed and every player sees every record.
+`Remote calls/frame` and `Bytes/frame` are summed over all 50 players: both tools broadcast unkeyed
+sets' shared reliable and newest sections in one `FireAllClients` call each against the fifty
+recipients (`Bytes/frame` multiplies the packet by 50), so each makes one call for `State` and two
+for `StateNewest`. BlinkBlox's compact columnar wire sends 7,750 and 8,100 bytes a frame against
+Lync's 7,800 and 8,350, flushes faster (0.012 against 0.053 ms natively, 0.027 against 0.057
+interpreted) and decodes faster on both (0.021 against 0.028, 0.039 against 0.042). BlinkBlox's
+per-player `StateBytesPerSecond` budget and keyed `Audience` still defer and filter per client,
+while Lync's budget is lifted to 1e9 bytes for this run. The records here are unkeyed and every
+player sees every record.
 
 ## Many events
 
@@ -990,7 +989,7 @@ together.
 *The tables below were automatically generated by this [script](https://github.com/XopoIII/BlinkBlox/blob/main/benchmark/generate.luau).*
 ## Last Updated 2026-12-25 (LuneBlox tables above; the Results below are Studio's, last recorded 2026-10-25 on an Apple M1)
 ## Tool Versions
-BlinkBlox: v1.8.0, compiled from this repository  
+BlinkBlox: v1.9.0, compiled from this repository  
 Blink: v0.18.9  
 zap: v0.6.29  
 ByteNet: v0.4.3  
