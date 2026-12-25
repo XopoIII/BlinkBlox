@@ -245,6 +245,26 @@ local Primitives: { [string]: Primitive } = {
 		--> block's bitfield, and `src/Modules/Size.luau` counts it there.
 		Bytes = 0,
 	},
+	--> Variable-length whole numbers: one byte per seven bits, 1 to 8 bytes, below 2^53 exact.
+	vlq = {
+		Integer = true,
+		Component = false,
+		AllowsRange = false,
+		AllowsOptional = true,
+		AllowedComponents = 0,
+		Bytes = 1,
+		MaxBytes = 8,
+	},
+	--> The same with a sign, in zigzag form; magnitude stays below 2^52.
+	vli = {
+		Integer = true,
+		Component = false,
+		AllowsRange = false,
+		AllowsOptional = true,
+		AllowedComponents = 0,
+		Bytes = 1,
+		MaxBytes = 8,
+	},
 	string = {
 		Bounds = NumberRange.new(0, 4294967295),
 		Integer = true,

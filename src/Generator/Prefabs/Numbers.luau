@@ -247,6 +247,78 @@ Primitives.f24 = {
 --> Boolean
 do
 	--> One BIT, not one byte. Eight booleans in the same block share a byte; see `Block.Bit`.
+	local function EmitWrite(Block: Block, Source: string)
+		Block:Line(`local NumberValue = {Source}`)
+		Block:Line(
+			`if type(NumberValue) ~= "number" or NumberValue % 1 ~= 0 or NumberValue < 0 or NumberValue >= 2 ^ 53 then error("Expected a whole number from 0 to 2^53 - 1 for a vlq.", 0) end`
+		)
+		Block:Line("local Encoded = NumberValue")
+		Block:Line("repeat")
+		Block:Line("\tlocal Byte = Encoded % 128")
+		Block:Line("\tEncoded = (Encoded - Byte) / 128")
+		Block:Line("\tif Encoded > 0 then Byte += 128 end")
+		Block:Line("\tlocal At = Allocate(1)")
+		Block:Line("\tbuffer.writeu8(SendBuffer, At, Byte)")
+		Block:Line("until Encoded == 0")
+	end
+
+	local function EmitRead(Block: Block, Target: string)
+		Block:Line(`{Block:Declare(Target, true)} = 0`)
+		Block:Line("local VlqShift = 0")
+		Block:Line("local VlqMore = true")
+		Block:Line("while VlqMore do")
+		Block:Line('\tif VlqShift > 49 then error("A vlq carried more than 8 bytes.", 0) end')
+		Block:Line("\tlocal VlqByte = buffer.readu8(RecieveBuffer, Read(1))")
+		Block:Line(`\t{Target} += bit32.band(VlqByte, 0x7f) * 2 ^ VlqShift`)
+		Block:Line("\tVlqShift += 7")
+		Block:Line("\tif VlqByte < 0x80 then VlqMore = false end")
+		Block:Line("end")
+		Block:Line(`if {Target} >= 2 ^ 53 then error("A vlq value is past 2^53 - 1.", 0) end`)
+	end
+
+	Types.vlq = {
+		Read = function(Variable: string, Block: Block)
+			EmitRead(Block, Variable)
+		end,
+		Write = function(Value: string, Block: Block)
+			EmitWrite(Block, Value)
+		end,
+	}
+	Primitives.vlq = {
+		Type = "number",
+		Generate = GeneratePrimitivePrefab("number", Types.vlq, Asserts.number),
+	}
+
+	Types.vli = {
+		Read = function(Variable: string, Block: Block)
+			local Raw = "VlqSignedRaw"
+			Block:Line(`local {Raw} = 0`)
+			EmitRead(Block, Raw)
+			Block:Line(`{Block:Declare(Variable, true)} = if {Raw} % 2 == 0 then {Raw} / 2 else -({Raw} + 1) / 2`)
+		end,
+		Write = function(Value: string, Block: Block)
+			Block:Line(`local NumberValue = {Value}`)
+			Block:Line(
+				`if type(NumberValue) ~= "number" or NumberValue % 1 ~= 0 or NumberValue <= -2 ^ 52 or NumberValue >= 2 ^ 52 then error("Expected a whole number with magnitude under 2^52 for a vli.", 0) end`
+			)
+			Block:Line("local SignedEncoded = if NumberValue >= 0 then NumberValue * 2 else -NumberValue * 2 - 1")
+			Block:Line("repeat")
+			Block:Line("\tlocal Byte = SignedEncoded % 128")
+			Block:Line("\tSignedEncoded = (SignedEncoded - Byte) / 128")
+			Block:Line("\tif SignedEncoded > 0 then Byte += 128 end")
+			Block:Line("\tlocal At = Allocate(1)")
+			Block:Line("\tbuffer.writeu8(SendBuffer, At, Byte)")
+			Block:Line("until SignedEncoded == 0")
+		end,
+	}
+	Primitives.vli = {
+		Type = "number",
+		Generate = GeneratePrimitivePrefab("number", Types.vli, Asserts.number),
+	}
+end
+
+--> Boolean
+do
 	Types.boolean = {
 		Read = function(Variable: string, Block: Block)
 			local Accumulator, Mask = Block:Bit("Read")

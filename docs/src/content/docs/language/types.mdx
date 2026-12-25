@@ -23,6 +23,8 @@ unreliable event that cannot fit in
 | `u24`, `i24`, `f24` | 3 |
 | `u32`, `i32`, `f32` | 4 |
 | `f64` | 8 |
+| `vlq` | 1 to 8 bytes: seven bits a byte, whole numbers from 0 below 2^53 |
+| `vli` | 1 to 8 bytes: zigzag varint, whole numbers with magnitude below 2^52 |
 | `boolean` | 1 **bit**, [shared](#booleans-and-optionals-share-a-bitfield) with neighbouring booleans |
 | `T?` | 1 bit, plus `T` when present. `Instance?` costs nothing extra |
 | `string(N)`, `buffer(N)` | `N` -- an exact length has no prefix |
