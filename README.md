@@ -94,60 +94,62 @@ to hold each release to the one before it: nothing may get slower.
 
 Each tool fires 1000 events a frame from client to server, on
 [LuneBlox](https://github.com/XopoIII/LuneBlox) -- the Luau version and flags Roblox runs, without
-Roblox -- on an Intel Core i7-13700K, with BlinkBlox 1.6.3 (the generated code is unchanged through
-1.6.5), on 2026-12-09. Each figure is the median
-of three runs of 200 frames, every tool in a process of its own, each cell pinned to one performance
-core at high priority. Blink is the original project BlinkBlox forked from, at its last release,
-0.18.9, and NetRay Compile is v0.2.1. "Send" is a frame's thousand fires and the flush into a packet,
-interpreted, as most players' clients run it; "decode" is the server decoding them, natively
-compiled, as a Roblox server runs it; bytes are one event before compression.
+Roblox -- on an Intel Core i7-13700K, with BlinkBlox 1.9.1, on 2026-12-25 on LuneBlox 0.16.0 (Luau
+0.751). Each figure is the median of three runs of 200 frames, every tool in a process of its own,
+each cell pinned to one performance core at high priority, six at a time. Blink is the original
+project BlinkBlox forked from, at its last release, 0.18.9, Lync is v4.0.3 and NetRay Compile is
+v0.2.1. "Send" is a frame's thousand fires and the flush into a packet, interpreted, as most
+players' clients run it; "decode" is the server decoding them, natively compiled, as a Roblox server
+runs it; bytes are one event before compression.
 
 | Tool | 1000 booleans: send / decode | 100 entities: send / decode | Bytes, booleans / entities |
 |---|---|---|---|
-| **BlinkBlox** | **14.4** / **7.0 ms** | **11.4** / **3.0 ms** | 127 / **601** |
-| Blink | 27.7 / 12.4 ms | 11.7 / 23.8 ms | 1003 / 603 |
-| zap | 68.4 / 13.1 ms | 30.5 / 23.2 ms | 1003 / 603 |
-| ByteNet | 52.4 / 57.0 ms | 41.1 / 44.9 ms | 1003 / 603 |
-| Packet | 55.9 / 57.2 ms | 41.1 / 54.7 ms | 1003 / 603 |
-| QuickNet | 16.1 / 7.9 ms | 17.0 / 9.9 ms | 128 / 603 |
-| Warp | 39.4 / 13.5 ms | 67.5 / 27.4 ms | 128 / 602 |
-| Satset | 37.9 / 10.4 ms | 44.6 / 38.8 ms | 127 / 602 |
-| NetRay | 16.7 / 9.7 ms | 11.9[^netray] / 9.6 ms | 127 / 602 |
+| **BlinkBlox** | 15.1 / 6.8 ms | 14.2 / 4.2 ms | 127 / 601 |
+| Blink | 30.4 / 12.3 ms | 14.6 / 25.9 ms | 1003 / 603 |
+| zap | 74.4 / 13.6 ms | 37.9 / 27.9 ms | 1003 / 603 |
+| ByteNet | 61.6 / 60 ms | 50 / 50.3 ms | 1003 / 603 |
+| Packet | 60 / 57.9 ms | 46.5 / 62.7 ms | 1003 / 603 |
+| QuickNet | 18.5 / 7 ms | 19.5 / 12.3 ms | 128 / 603 |
+| Warp | 44.4 / 13.2 ms | 77 / 35 ms | 128 / 602 |
+| Satset | 44.2 / 10 ms | 51.9 / 45.3 ms | 127 / 602 |
+| Lync | 38.9 / 27.3 ms | 114.8 / 31.6 ms | 127 / 603 |
+| NetRay | 18.2 / 9.6 ms | 13.9 / 11.9 ms | 127 / 602 |
 
-[^netray]: NetRay's native struct fire is still ahead, 1.25 to 1.36 ms, where its one arena write
-    pays none of the framing a BlinkBlox fire does; interpreted, BlinkBlox's write makes the send
-    column its own, 11.4 to 11.9 on entities. BlinkBlox's decode is more than three times faster and
-    its bytes a byte an event lower, and NetRay's smallest-payload lead is published, with the
-    measurements behind it, in [`benchmark/Benchmarks.md`](benchmark/Benchmarks.md).
+[^netray]: NetRay's arena write keeps its interpreted fire ahead on Entities (13.9 to BlinkBlox's
+    14.2 ms), and its native fire is a hair ahead on both benches (1.62 to 1.66 on Entities, 2.02
+    to 2.19 on Booleans), while BlinkBlox decodes natively in a third to three quarters of its time
+    (4.2 against 11.9 on Entities, 6.8 against 9.6 on Booleans) and saves a byte an event on
+    Entities. NetRay's smallest-payload lead is published, with the measurements behind it, in
+    [`benchmark/Benchmarks.md`](benchmark/Benchmarks.md).
 
 BlinkBlox packs a frame's consecutive events of one id under a shared three-byte header instead of a
 byte of index each, which is where the smallest packets' last spare byte was going: a thousand
 booleans cost 127.01 bytes an event to Satset's 127.01 and NetRay's 127.00, a hundred entities
 601.01 where every other tool pays 602 or 603, and a run of events carrying Instances costs three
-bytes of header where Blink, zap, Packet and Warp pay a byte of index each.
+bytes of header where Blink, zap, Packet and Warp pay a byte of index each. Lync's bit-packed wire
+stays within 0.03 of a byte on booleans and 1.99 on entities, 127.03 and 603.00.
 
-Two of those rows read faster than they are, each for a stated reason. **Blink, zap and NetRay
-generate their client modules with `--!native`**, and a client that can compile natively runs them
-that way; BlinkBlox's generated client asks for no such thing, because Roblox compiles client code
-natively on Android alone, and every other device logs `Native code generation is not supported on
-this device` once per module that asks. Most players' clients run code interpreted, so BlinkBlox's
-client figures are what a player's device actually pays, while Blink's, zap's and NetRay's native
-rows assume an Android client. Since 1.6.0 BlinkBlox splices the event's own write into its
-client's `Fire` as NetRay does, one call the less; Entities interpreted is BlinkBlox's by a hair now,
-11.3 against 11.8, and `Tiny` is NetRay's by what a fire's framing costs, which the
-[Benchmarks](https://xopoiii.github.io/BlinkBlox/guides/benchmarks/) tables carry. Its server module
-does ask for native
+Two rows read faster than they run on a player's device. **Blink, zap and NetRay generate their
+client modules with `--!native`**, and a client that can compile natively runs them that way;
+BlinkBlox's generated client asks for no such thing, because Roblox compiles client code natively on
+Android alone, and every other device logs `Native code generation is not supported on this device`
+once per module that asks. Most players' clients run code interpreted, so BlinkBlox's client figures
+are what a player's device actually pays, while Blink's, zap's and NetRay's native rows assume an
+Android client. Interpreted, BlinkBlox sends fastest on the boolean benches (15.1 against QuickNet's
+18.5 and NetRay's 18.2) and Lync trails both by 2.4 times (38.9), while NetRay leads the interpreted
+entity sends by a hair (13.9 to BlinkBlox's 14.2, and 14.9 to 15.6 on random entities) and QuickNet
+leads native Booleans by a hair (2.09 to BlinkBlox's 2.19). Its server module does ask for native
 compilation, as every Roblox server supports it, which is what the decode column runs. **Warp
 encodes nothing when an event is fired** -- it queues the value and serialises the whole queue at
 its flush, so its send cost is in the flush column the table folds in, and its near-zero fire time
 is not a faster encoder.
 
-The gap depends on the payload: against zap the server decodes 1.9 times faster on booleans and 7.7
-times on entities, and QuickNet is close behind on booleans. Against NetRay, the other IDL compiler
-in the table, the decode gap is more than three times on entities; interpreted, the send column is
-BlinkBlox's now, 11.4 to 11.9, though NetRay's native fire is still ahead. Its rows and its opt-in
-validation and compression are measured in
-[Benchmarks](https://xopoiii.github.io/BlinkBlox/guides/benchmarks/).
+The gap depends on the payload: against zap the server decodes 2.0 times faster on booleans and
+6.6 times on entities; against NetRay it decodes 2.8 times faster on Entities natively (4.2 against
+11.9 ms) and 1.25 times interpreted (14.9 against 18.6), while on EntitiesRandom the native gap is
+2.8 times as well. Lync's runtime tables cost it three times to eight times more to fire and decode
+than BlinkBlox's compiled structs. NetRay's rows and its opt-in validation and compression are
+measured in [Benchmarks](https://xopoiii.github.io/BlinkBlox/guides/benchmarks/).
 
 The frame rates in Studio, a server sending to fifty players, unreliable inputs, a schema of 128
 events, the bandwidth and the methodology are in
@@ -159,33 +161,33 @@ events, the bandwidth and the methodology are in
 
 Lync 4.0.3 is a runtime networking library rather than an IDL compiler: both sides require it and
 build the schema in memory at `Lync.start()`. On the same schemas and LuneBlox harness, three runs on
-2026-12-25 on an Intel Core i7-13700K with LuneBlox 0.16.0 (Luau 0.751), BlinkBlox 1.9.0 and Lync
-v4.0.3, every cell in its own process pinned to one performance core at high priority, medians of
-three runs:
+2026-12-25 on an Intel Core i7-13700K with LuneBlox 0.16.0 (Luau 0.751), BlinkBlox 1.9.1 and Lync
+v4.0.3, every cell in its own process pinned to one performance core at high priority, six workers
+at a time, medians of three runs:
 
 | Bench | BlinkBlox native fire / decode | Lync native fire / decode | BlinkBlox interpreted fire / decode | Lync interpreted fire / decode | Bytes/event, BlinkBlox / Lync |
 |---|---|---|---|---|---|
-| Booleans | **1.816** / **6.482** | 20.429 / 27.969 | **13.854** / **15.038** | 34.809 / 32.607 | 127.01 / 127.03 |
-| Entities | **1.290** / **3.000** | 22.432 / 27.340 | **11.958** / **12.583** | 118.486 / 111.142 | **601.01** / 603.00 |
-| BooleansRandom | **5.773** / **7.672** | 34.862 / 44.624 | **18.998** / **16.116** | 45.195 / 41.196 | 127.01 / 127.03 |
-| EntitiesRandom | **1.955** / **3.256** | 25.339 / 28.791 | **13.213** / **12.869** | 106.745 / 98.654 | **601.01** / 603.00 |
-| Tiny | **0.040** / **0.048** | 0.359 / 0.360 | **0.225** / **0.169** | 0.439 / 0.396 | **1.01** / 1.03 |
+| Booleans | **2.174** / **6.827** | 19.577 / 27.289 | **15.071** / **15.109** | 38.831 / 35.486 | 127.01 / 127.03 |
+| Entities | **1.618** / **4.210** | 26.447 / 31.638 | **14.132** / **14.936** | 114.449 / 107.561 | 601.01 / 603.00 |
+| BooleansRandom | **5.606** / **6.831** | 28.082 / 34.236 | **19.216** / **15.458** | 47.388 / 42.438 | 127.01 / 127.03 |
+| EntitiesRandom | **2.589** / **3.931** | 27.157 / 30.604 | **15.530** / **13.903** | 116.925 / 109.155 | 601.01 / 603.00 |
+| Tiny | **0.048** / **0.059** | 0.379 / 0.381 | **0.254** / **0.192** | 0.498 / 0.456 | 1.01 / 1.03 |
 
-Lync's runtime tables cost several times to an order of magnitude more to fire and decode than
-BlinkBlox's compiled structs, while its bit-packed wire is nearly the same size. On replicated state
-(16 records updated every frame for 50 players, `Rivals -- State`):
+Lync's runtime tables cost it several times to an order of magnitude more to fire and decode than
+BlinkBlox's compiled structs, while its bit-packed wire stays within two bytes of BlinkBlox's. On
+replicated state (16 records updated every frame for 50 players, `Rivals -- State`):
 
 | Scenario | BlinkBlox native fire / flush / decode, calls, bytes | Lync native fire / flush / decode, calls, bytes |
 |---|---|---|
-| State | **0.004** / **0.012** / **0.021** ms, **1 call**, **7,750 B** | 0.046 / 0.053 / 0.028 ms, 1 call, 7,800 B |
-| StateNewest | **0.004** / **0.023** / **0.039** ms, **2 calls**, **8,100 B** | 0.048 / 0.060 / 0.042 ms, 2 calls, 8,350 B |
+| State | **0.004** / **0.014** / **0.025** ms, **1 call**, **7,750 B** | 0.054 / 0.063 / 0.033 ms, 1 call, 7,800 B |
+| StateNewest | **0.004** / **0.026** / **0.045** ms, **2 calls**, **8,100 B** | 0.056 / 0.071 / 0.050 ms, 2 calls, 8,350 B |
 
 Both broadcast unkeyed sets' shared sections in one remote call per channel; BlinkBlox's compact
 state wire now sends fewer bytes and flushes and decodes faster than Lync on both, while its
 per-player `StateBytesPerSecond` budget and keyed `Audience` still apply per client. State-bearing
 schemas also frame reliable broadcast runs and client unreliable runs, cutting `Broadcast` to
-80,150 bytes a frame (Lync 80,200) and `UnreliableInput` to 33 (Lync 33). Full tables, interpreted
-rows and caveats are in
+80,150 bytes a frame (Lync 80,200) and `UnreliableInput` to 33 bytes (Lync 33). Full tables,
+interpreted rows and caveats are in
 [Benchmarks](https://xopoiii.github.io/BlinkBlox/guides/benchmarks/#lync) and
 [`benchmark/Benchmarks.md`](benchmark/Benchmarks.md#lync).
 

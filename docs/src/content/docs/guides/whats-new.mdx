@@ -1,14 +1,24 @@
----
+﻿---
 title: What's new
 description: Highlights of each BlinkBlox release -- 1.6's inlined writes and batched unreliable events, 1.4's run framing and 1.3's Roblox types, back through 1.0 and the fork's 0.x releases.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
 
-The current release is 1.9.0. This page keeps highlights from recent releases and an archive of
+The current release is 1.9.1. This page keeps highlights from recent releases and an archive of
 older ones for reference. Entries before 1.0 describe earlier versions of the fork; for what the
 compiler does now, read the language and reference pages. Every release is in the
 [Changelog](/BlinkBlox/changelog/).
+
+## 1.9.1
+
+A benchmark and documentation release: the generated modules and wire format are those of 1.9.0.
+
+- **Lync in the common benchmark tables.** The shared Runtime tables in the README and benchmarks guide
+  now list Lync v4.0.3 beside BlinkBlox, Blink, zap, ByteNet, Packet, QuickNet, Warp, Satset and
+  NetRay, and the Rivals table has Lync and NetRay columns; all rows come from one all-tool run on
+  2026-12-25 with LuneBlox 0.16.0 (Luau 0.751). `benchmark/Benchmarks.md` adds the current all-tool
+  Runtime and Rivals tables, and `benchmark/Names.luau` lists Lync in the published order.
 
 ## 1.9.0
 

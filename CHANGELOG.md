@@ -7,6 +7,26 @@ A line marked **Recompile both modules** means a client and a server must be gen
 release to talk to each other; the schema signature added in 0.23.0 makes a mismatch refuse at
 startup instead of misreading packets.
 
+## 1.9.1 - 2026-12-25
+
+A benchmark and documentation release: the generated modules, wire format and compiler behaviour are
+those of 1.9.0, so modules from the two releases are interchangeable and schemas compile to the same
+bytes and signature.
+
+### Changed
+
+- **Lync is in the common benchmark tables.** The shared Runtime tables in the README and benchmark
+  guide list Lync v4.0.3 beside BlinkBlox, Blink, zap, ByteNet, Packet, QuickNet, Warp, Satset and
+  NetRay, and the Rivals table has Lync and NetRay columns. All figures are refreshed from one
+  all-tool run on 2026-12-25 with LuneBlox 0.16.0 (Luau 0.751), six workers pinned to performance
+  cores, medians of three runs; `benchmark/Benchmarks.md` adds the matching all-tool Runtime and
+  Rivals tables and `benchmark/Names.luau` orders and displays Lync.
+
+### Validation
+
+- `luneblox run Test --yes`, `stylua`, `selene`, strict, file-size and version gates, both type
+  solvers, the docs site build with link validation, and the release bundle all pass.
+
 ## 1.9.0 - 2026-12-25
 
 The state parity release. State schemas move to the `S3` wire format and broadcast unkeyed sets

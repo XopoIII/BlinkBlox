@@ -83,6 +83,291 @@ unreliable packets as well now, each with a 2-byte header -- `SelfState` costs i
 from 950 -- and sends a whole packet once a second, so its `zstd` column on the repeated payloads rises with how many
 frames a second it runs: Entities came to 0.07 bytes an event native and 0.20 interpreted, from 0.03.
 
+### Every tool current -- 2026-12-25
+
+Three runs of `Runtime` and `Rivals` on 2026-12-25, each cell in its own process pinned to one performance core at high priority, six workers at a time, on an Intel Core i7-13700K with LuneBlox 0.16.0 (Luau 0.751), BlinkBlox 1.9.1 from this checkout, the tools from `download.luau`, and Lync v4.0.3. Every figure is the median of the three runs. The later sections keep the earlier per-tool runs that introduced each comparison.
+
+**Runtime**
+
+#### Runtime: Booleans
+
+|Tool|Code|Fire median|Fire p99|Flush median|Decode median|Decode p99|Bytes/event|zstd bytes/event|
+|---|---|---|---|---|---|---|---|---|
+|BlinkBlox|native|2.174|3.709|0.012|6.827|15.531|127.01|0.04|
+|Blink|native|4.871|7.523|0.290|12.295|23.906|1003.00|0.11|
+|zap|native|14.814|39.209|0.297|13.628|30.333|1003.00|0.11|
+|ByteNet|native|31.564|39.504|0.263|59.962|80.719|1003.00|0.11|
+|Packet|native|58.699|73.847|0.286|57.853|70.802|1003.00|0.11|
+|QuickNet|native|2.079|2.227|0.011|6.987|13.956|128.00|0.03|
+|Warp|native|0.196|0.334|4.595|13.184|22.877|128.00|0.02|
+|Satset|native|4.666|5.361|0.262|10.044|17.155|127.01|0.03|
+|Lync|native|19.577|24.448|0.066|27.289|36.634|127.03|0.04|
+|NetRay|native|1.940|2.351|0.079|9.565|16.917|127.00|0.03|
+|NetRay `checked`|native|30.199|33.518|0.084|10.192|17.644|127.00|0.03|
+|BlinkBlox|interpreted|15.071|19.449|0.010|15.109|22.120|127.01|0.04|
+|Blink|interpreted|30.187|40.643|0.259|40.718|52.509|1003.00|0.11|
+|zap|interpreted|74.142|94.704|0.257|42.611|53.278|1003.00|0.11|
+|ByteNet|interpreted|61.310|71.087|0.275|60.729|77.489|1003.00|0.11|
+|Packet|interpreted|59.727|73.173|0.274|57.167|75.763|1003.00|0.11|
+|QuickNet|interpreted|18.465|25.625|0.018|18.601|28.117|128.00|0.03|
+|Warp|interpreted|0.200|0.325|44.228|49.298|63.796|128.00|0.02|
+|Satset|interpreted|42.374|55.768|1.811|50.010|70.809|127.01|0.03|
+|Lync|interpreted|38.831|42.431|0.076|35.486|45.399|127.03|0.04|
+|NetRay|interpreted|18.002|21.685|0.171|26.569|36.186|127.00|0.03|
+|NetRay `checked`|interpreted|104.761|119.937|0.174|26.246|37.357|127.00|0.03|
+
+#### Runtime: Entities
+
+|Tool|Code|Fire median|Fire p99|Flush median|Decode median|Decode p99|Bytes/event|zstd bytes/event|
+|---|---|---|---|---|---|---|---|---|
+|BlinkBlox|native|1.618|2.096|0.040|4.210|12.685|601.01|0.71|
+|Blink|native|2.054|12.318|0.148|25.856|33.810|603.00|0.70|
+|zap|native|8.484|15.818|0.073|27.870|34.270|603.00|0.70|
+|ByteNet|native|30.899|38.433|0.083|50.251|60.423|603.00|0.70|
+|Packet|native|46.003|59.844|0.132|62.696|79.975|603.00|0.70|
+|QuickNet|native|6.320|7.139|0.039|12.309|19.498|603.00|0.71|
+|Warp|native|0.179|0.466|22.634|34.973|55.445|602.00|0.04|
+|Satset|native|43.169|49.900|0.739|45.337|53.994|602.01|0.71|
+|Lync|native|26.447|33.540|0.398|31.638|47.791|603.00|0.70|
+|NetRay|native|1.514|2.807|0.109|11.891|18.272|602.00|0.71|
+|NetRay `checked`|native|12.390|18.772|0.136|12.578|20.318|602.00|0.71|
+|BlinkBlox|interpreted|14.132|17.469|0.044|14.936|24.790|601.01|0.71|
+|Blink|interpreted|14.419|24.828|0.160|38.094|47.045|603.00|0.70|
+|zap|interpreted|37.774|48.823|0.089|38.713|54.269|603.00|0.70|
+|ByteNet|interpreted|49.858|64.978|0.101|53.425|68.462|603.00|0.70|
+|Packet|interpreted|46.394|62.245|0.126|61.474|86.437|603.00|0.70|
+|QuickNet|interpreted|19.487|24.061|0.047|27.763|37.871|603.00|0.71|
+|Warp|interpreted|0.177|0.288|76.872|67.060|84.516|602.00|0.14|
+|Satset|interpreted|45.469|53.884|6.391|78.292|93.123|602.01|0.71|
+|Lync|interpreted|114.449|131.434|0.388|107.561|125.547|603.00|0.70|
+|NetRay|interpreted|13.732|17.079|0.188|18.609|28.123|602.00|0.71|
+|NetRay `checked`|interpreted|59.458|74.134|0.193|17.017|27.641|602.00|0.71|
+
+#### Runtime: BooleansRandom
+
+|Tool|Code|Fire median|Fire p99|Flush median|Decode median|Decode p99|Bytes/event|zstd bytes/event|
+|---|---|---|---|---|---|---|---|---|
+|BlinkBlox|native|5.606|9.189|0.013|6.831|16.136|127.01|127.02|
+|Blink|native|11.273|20.324|0.265|12.262|23.037|1003.00|190.05|
+|zap|native|20.244|29.724|0.272|13.029|23.581|1003.00|190.05|
+|ByteNet|native|33.319|39.416|0.275|63.731|83.364|1003.00|190.05|
+|Packet|native|63.787|75.714|0.297|63.079|77.156|1003.00|190.05|
+|QuickNet|native|8.249|13.314|0.015|7.654|18.554|128.00|128.01|
+|Warp|native|0.197|0.378|12.668|13.282|23.792|128.00|128.01|
+|Satset|native|10.387|11.271|0.400|10.123|19.382|127.01|127.02|
+|Lync|native|28.082|34.320|0.072|34.236|45.701|127.03|127.04|
+|NetRay|native|8.167|9.131|0.074|10.022|18.286|127.00|127.01|
+|NetRay `checked`|native|36.286|42.174|0.097|10.457|19.803|127.00|127.01|
+|BlinkBlox|interpreted|19.216|24.847|0.015|15.458|25.567|127.01|127.02|
+|Blink|interpreted|35.531|47.526|0.270|44.641|55.920|1003.00|190.05|
+|zap|interpreted|77.698|96.303|0.270|42.988|56.776|1003.00|190.05|
+|ByteNet|interpreted|65.236|77.681|0.276|66.178|81.431|1003.00|190.05|
+|Packet|interpreted|65.216|82.342|0.293|62.427|77.035|1003.00|190.05|
+|QuickNet|interpreted|24.916|30.642|0.022|18.997|30.778|128.00|128.01|
+|Warp|interpreted|0.200|0.367|44.538|54.491|73.036|128.00|128.01|
+|Satset|interpreted|37.310|42.395|3.402|54.457|66.372|127.01|127.02|
+|Lync|interpreted|47.388|58.151|0.082|42.438|51.529|127.03|127.04|
+|NetRay|interpreted|24.443|29.594|0.170|32.035|45.384|127.00|127.01|
+|NetRay `checked`|interpreted|111.502|132.510|0.172|31.754|47.896|127.00|127.01|
+
+#### Runtime: EntitiesRandom
+
+|Tool|Code|Fire median|Fire p99|Flush median|Decode median|Decode p99|Bytes/event|zstd bytes/event|
+|---|---|---|---|---|---|---|---|---|
+|BlinkBlox|native|2.589|3.768|0.058|3.931|19.466|601.01|601.03|
+|Blink|native|2.774|7.980|0.100|26.166|41.644|603.00|603.02|
+|zap|native|9.060|14.495|0.104|25.634|42.266|603.00|603.02|
+|ByteNet|native|32.213|39.489|0.115|50.599|65.760|603.00|603.02|
+|Packet|native|47.747|60.716|0.148|63.157|85.988|603.00|603.02|
+|QuickNet|native|6.779|8.278|0.052|11.597|29.261|603.00|603.02|
+|Warp|native|0.244|0.446|23.017|34.471|53.636|602.00|602.02|
+|Satset|native|44.274|53.881|1.340|44.997|61.623|602.01|602.03|
+|Lync|native|27.157|34.063|0.444|30.604|48.073|603.00|603.02|
+|NetRay|native|2.246|3.109|0.144|11.194|23.225|602.00|602.02|
+|NetRay `checked`|native|12.439|15.138|0.158|11.633|28.520|602.00|602.02|
+|BlinkBlox|interpreted|15.530|20.751|0.063|13.903|31.804|601.01|601.03|
+|Blink|interpreted|15.619|21.775|0.112|37.819|51.080|603.00|603.02|
+|zap|interpreted|40.479|56.989|0.122|40.014|58.012|603.00|603.02|
+|ByteNet|interpreted|52.860|84.811|0.119|53.896|74.694|603.00|603.02|
+|Packet|interpreted|47.624|63.437|0.142|61.543|82.174|603.00|603.02|
+|QuickNet|interpreted|20.309|26.115|0.059|28.005|43.798|603.00|603.02|
+|Warp|interpreted|0.236|0.498|77.791|67.578|89.294|602.00|602.02|
+|Satset|interpreted|47.419|58.173|14.145|78.742|99.266|602.01|602.03|
+|Lync|interpreted|116.925|132.766|0.398|109.155|135.343|603.00|603.02|
+|NetRay|interpreted|14.678|20.242|0.208|18.034|33.402|602.00|602.02|
+|NetRay `checked`|interpreted|62.090|75.104|0.199|17.238|33.397|602.00|602.02|
+
+#### Runtime: Tiny
+
+|Tool|Code|Fire median|Fire p99|Flush median|Decode median|Decode p99|Bytes/event|zstd bytes/event|
+|---|---|---|---|---|---|---|---|---|
+|BlinkBlox|native|0.048|0.063|0.000|0.059|0.100|1.01|0.03|
+|Satset|native|0.351|0.425|0.142|0.614|1.150|1.01|0.02|
+|Lync|native|0.379|0.534|0.013|0.381|0.555|1.03|0.03|
+|NetRay|native|0.030|0.036|0.037|0.045|0.057|1.00|0.02|
+|NetRay `checked`|native|0.030|0.036|0.037|0.044|0.059|1.00|0.02|
+|BlinkBlox|interpreted|0.254|0.415|0.001|0.192|0.258|1.01|0.03|
+|Satset|interpreted|0.509|0.683|0.451|0.793|1.073|1.01|0.02|
+|Lync|interpreted|0.498|0.601|0.015|0.456|0.510|1.03|0.03|
+|NetRay|interpreted|0.097|0.136|0.113|0.143|0.199|1.00|0.02|
+|NetRay `checked`|interpreted|0.126|0.184|0.116|0.148|0.315|1.00|0.02|
+
+**Rivals**
+
+#### Rivals: Broadcast
+
+|Tool|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|
+|---|---|---|---|---|---|---|
+|BlinkBlox|native|0.020|0.001|0.033|1.0|80150.0|
+|Blink|native|0.795|0.024|0.030|50.0|90000.0|
+|zap|native|0.817|0.026|0.027|50.0|85000.0|
+|ByteNet|native|0.053|0.002|0.155|1.0|90000.0|
+|Packet|native|0.091|0.002|0.209|1.0|90000.0|
+|QuickNet|native|0.370|0.013|0.051|50.0|90100.0|
+|Warp|native|1.064|1.486|0.142|50.0|90150.0|
+|Satset|native|0.090|0.012|0.101|1.0|85250.0|
+|Lync|native|0.106|0.114|0.087|50.0|80200.0|
+|NetRay|native|0.014|0.005|0.036|1.0|80150.0|
+|NetRay `checked`|native|0.015|0.011|0.183|1.0|85150.0|
+|NetRay `fields`|native|0.017|0.008|0.198|1.0|73433.5|
+|BlinkBlox|interpreted|0.052|0.002|0.034|1.0|80150.0|
+|Blink|interpreted|1.735|0.031|0.053|50.0|90000.0|
+|zap|interpreted|1.943|0.033|0.047|50.0|85000.0|
+|ByteNet|interpreted|0.095|0.005|0.173|1.0|90000.0|
+|Packet|interpreted|0.098|0.003|0.230|1.0|90000.0|
+|QuickNet|interpreted|0.998|0.024|0.119|50.0|90100.0|
+|Warp|interpreted|1.097|5.528|0.208|50.0|90150.0|
+|Satset|interpreted|0.118|0.048|0.157|1.0|85250.0|
+|Lync|interpreted|0.178|0.114|0.148|50.0|80200.0|
+|NetRay|interpreted|0.034|0.015|0.068|1.0|80150.0|
+|NetRay `checked`|interpreted|0.050|0.036|0.233|1.0|85150.0|
+|NetRay `fields`|interpreted|0.056|0.059|0.281|1.0|73433.5|
+
+#### Rivals: UnreliableInput
+
+|Tool|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|
+|---|---|---|---|---|---|---|
+|BlinkBlox|native|0.005|0.001|0.001|1.0|33.0|
+|Blink|native|0.004|0.000|0.004|8.0|48.0|
+|zap|native|0.004|0.000|0.003|8.0|32.0|
+|ByteNet|native|0.003|0.001|0.011|1.0|48.0|
+|QuickNet|native|0.002|0.001|0.003|1.0|50.0|
+|Warp|native|0.002|0.003|0.011|1.0|51.0|
+|Satset|native|0.005|0.001|0.007|1.0|52.0|
+|Lync|native|0.007|0.005|0.010|1.0|33.0|
+|NetRay|native|0.001|0.001|0.002|1.0|43.0|
+|NetRay `checked`|native|0.001|0.001|0.002|1.0|43.0|
+|NetRay `fields`|native|0.001|0.001|0.002|1.0|43.0|
+|BlinkBlox|interpreted|0.005|0.001|0.003|1.0|33.0|
+|Blink|interpreted|0.006|0.000|0.006|8.0|48.0|
+|zap|interpreted|0.007|0.000|0.004|8.0|32.0|
+|ByteNet|interpreted|0.005|0.001|0.012|1.0|48.0|
+|QuickNet|interpreted|0.006|0.001|0.008|1.0|50.0|
+|Warp|interpreted|0.002|0.007|0.014|1.0|51.0|
+|Satset|interpreted|0.006|0.001|0.010|1.0|52.0|
+|Lync|interpreted|0.012|0.006|0.015|1.0|33.0|
+|NetRay|interpreted|0.002|0.002|0.004|1.0|43.0|
+|NetRay `checked`|interpreted|0.003|0.002|0.004|1.0|43.0|
+|NetRay `fields`|interpreted|0.003|0.002|0.005|1.0|43.0|
+
+#### Rivals: Instances
+
+|Tool|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|
+|---|---|---|---|---|---|---|
+|BlinkBlox|native|0.031|0.001|0.013|1.0|103.0|
+|Blink|native|0.005|0.001|0.015|1.0|200.0|
+|zap|native|0.008|0.001|0.012|1.0|200.0|
+|ByteNet|native|0.037|0.001|0.137|1.0|300.0|
+|Packet|native|0.040|0.002|0.164|1.0|200.0|
+|QuickNet|native|0.017|0.001|0.034|1.0|202.0|
+|Warp|native|0.025|0.015|0.127|1.0|303.0|
+|Lync|native|0.074|0.009|0.073|1.0|204.0|
+|NetRay|native|0.004|0.005|0.004|1.0|103.0|
+|NetRay `checked`|native|0.005|0.005|0.006|1.0|103.0|
+|NetRay `fields`|native|0.004|0.005|0.006|1.0|103.0|
+|BlinkBlox|interpreted|0.031|0.001|0.024|1.0|103.0|
+|Blink|interpreted|0.013|0.001|0.018|1.0|200.0|
+|zap|interpreted|0.022|0.001|0.027|1.0|200.0|
+|ByteNet|interpreted|0.055|0.001|0.140|1.0|300.0|
+|Packet|interpreted|0.042|0.002|0.168|1.0|200.0|
+|QuickNet|interpreted|0.037|0.001|0.076|1.0|202.0|
+|Warp|interpreted|0.026|0.047|0.162|1.0|303.0|
+|Lync|interpreted|0.099|0.008|0.091|1.0|204.0|
+|NetRay|interpreted|0.012|0.015|0.017|1.0|103.0|
+|NetRay `checked`|interpreted|0.019|0.015|0.023|1.0|103.0|
+|NetRay `fields`|interpreted|0.019|0.015|0.023|1.0|103.0|
+
+#### Rivals: WorldState
+
+|Tool|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|
+|---|---|---|---|---|---|---|
+|BlinkBlox|native|0.002|0.001|0.004|1.0|12900.0|
+|Blink|native|0.003|0.000|0.006|1.0|13700.0|
+|zap|native|0.004|0.000|0.005|1.0|12850.0|
+|ByteNet|native|0.007|0.002|0.011|1.0|13750.0|
+|QuickNet|native|0.007|0.011|0.004|50.0|13850.0|
+|Warp|native|0.014|0.262|0.010|50.0|13850.0|
+|Satset|native|0.019|0.028|0.010|50.0|14050.0|
+|Lync|native|0.009|0.061|0.013|50.0|12900.0|
+|NetRay|native|0.002|0.001|0.006|1.0|13700.0|
+|NetRay `checked`|native|0.003|0.001|0.006|1.0|13700.0|
+|NetRay `fields`|native|0.003|0.001|0.006|1.0|13700.0|
+|BlinkBlox|interpreted|0.004|0.001|0.004|1.0|12900.0|
+|Blink|interpreted|0.005|0.000|0.008|1.0|13700.0|
+|zap|interpreted|0.009|0.000|0.008|1.0|12850.0|
+|ByteNet|interpreted|0.011|0.003|0.011|1.0|13750.0|
+|QuickNet|interpreted|0.018|0.021|0.010|50.0|13850.0|
+|Warp|interpreted|0.013|0.846|0.019|50.0|13850.0|
+|Satset|interpreted|0.032|0.052|0.019|50.0|14050.0|
+|Lync|interpreted|0.022|0.060|0.024|50.0|12900.0|
+|NetRay|interpreted|0.005|0.001|0.008|1.0|13700.0|
+|NetRay `checked`|interpreted|0.009|0.001|0.008|1.0|13700.0|
+|NetRay `fields`|interpreted|0.009|0.001|0.008|1.0|13700.0|
+
+#### Rivals: SelfState
+
+|Tool|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|
+|---|---|---|---|---|---|---|
+|BlinkBlox|native|0.018|0.001|0.001|50.0|850.0|
+|Blink|native|0.018|0.000|0.001|50.0|900.0|
+|zap|native|0.023|0.000|0.001|50.0|800.0|
+|ByteNet|native|0.027|0.013|0.002|50.0|900.0|
+|QuickNet|native|0.020|0.010|0.001|50.0|1000.0|
+|Warp|native|0.016|0.054|0.003|50.0|1050.0|
+|Satset|native|0.047|0.026|0.002|50.0|1100.0|
+|Lync|native|0.105|0.058|0.007|50.0|850.0|
+|NetRay|native|0.023|0.014|0.001|50.0|850.0|
+|NetRay `checked`|native|0.024|0.014|0.001|50.0|850.0|
+|NetRay `fields`|native|0.023|0.013|0.001|50.0|850.0|
+|BlinkBlox|interpreted|0.034|0.001|0.001|50.0|850.0|
+|Blink|interpreted|0.033|0.000|0.001|50.0|900.0|
+|zap|interpreted|0.047|0.000|0.001|50.0|800.0|
+|ByteNet|interpreted|0.045|0.019|0.002|50.0|900.0|
+|QuickNet|interpreted|0.051|0.021|0.002|50.0|1000.0|
+|Warp|interpreted|0.016|0.112|0.004|50.0|1050.0|
+|Satset|interpreted|0.059|0.047|0.003|50.0|1100.0|
+|Lync|interpreted|0.139|0.053|0.008|50.0|850.0|
+|NetRay|interpreted|0.036|0.026|0.001|50.0|850.0|
+|NetRay `checked`|interpreted|0.043|0.025|0.001|50.0|850.0|
+|NetRay `fields`|interpreted|0.048|0.028|0.001|50.0|850.0|
+
+#### Rivals: State
+
+|Tool|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|
+|---|---|---|---|---|---|---|
+|BlinkBlox|native|0.004|0.014|0.025|1.0|7750.0|
+|Lync|native|0.054|0.063|0.033|1.0|7800.0|
+|BlinkBlox|interpreted|0.010|0.032|0.026|1.0|7750.0|
+|Lync|interpreted|0.062|0.068|0.037|1.0|7800.0|
+
+#### Rivals: StateNewest
+
+|Tool|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|
+|---|---|---|---|---|---|---|
+|BlinkBlox|native|0.004|0.026|0.045|2.0|8100.0|
+|Lync|native|0.056|0.071|0.050|2.0|8350.0|
+|BlinkBlox|interpreted|0.011|0.055|0.047|2.0|8100.0|
+|Lync|interpreted|0.061|0.073|0.053|2.0|8350.0|
 ### Satset
 
 Satset v0.6.0 was measured beside BlinkBlox in the run below. Three runs of `Runtime` and `Rivals`
@@ -439,75 +724,71 @@ and the four were run in turn, five runs each, on the same core. Each figure is 
 
 ### Lync
 
-Lync v4.0.3 joined on 2026-12-25. It is a runtime library rather than an IDL compiler: both sides
-require `packages/lync`, build the schema when the mode loads, call `Lync.start()` and flush on the
-Heartbeat. `download.luau` fetches its source archive, and `runtime/rivals/modes/lync.luau` and
-`src/shared/modes/lync.luau` declare the same schemas as the other tools. Its modules that declare
-`--!native` (`shape/emit/*`, `wire/Bytes`, `wire/Varint`, `shape/Words`) compile natively in the
-native rows, as they would on a Roblox server; the rest run interpreted. `Runtime` runs Lync through
-`World` with the real `typeof`; `Rivals` enables the Instance mock for its `inst()` fields. Its
-`Lync.flush` state budget is raised to 1e9 bytes in the modes as every other tool's limits are
-lifted. `Rivals` mounts one client module for a crowd, so the mode marks the other forty-nine
-players admitted on Lync's server session, as each player's own client would after its handshake.
-
-Three runs of `Runtime` and `Rivals` on 2026-12-25, each cell in its own process pinned to one
-performance core at high priority on an Intel Core i7-13700K with LuneBlox 0.16.0 (Luau 0.751),
-BlinkBlox 1.9.0 from this checkout and Lync v4.0.3; each figure is the median of three runs. Lync's
-`Lync.all` broadcasts resolve to one `FireClient` per player (50 calls); its unkeyed `state` sets use
-one shared `FireAllClients` packet, measured in [State](#state). `StreamWorld` and `StreamPerPlayer`
-are not compared: Lync has no stream scheduler, and its `:newest` field is a state-set modifier rather
-than a rate-scheduled stream.
+Lync v4.0.3 joined on 2026-12-25 and is in the common Runtime and Rivals tables above. It is a
+runtime library rather than an IDL compiler: both sides require `packages/lync`, build the schema
+when the mode loads, call `Lync.start()` and flush on the Heartbeat. `download.luau` fetches its
+source archive, and `runtime/rivals/modes/lync.luau` and `src/shared/modes/lync.luau` declare the
+same schemas as the other tools. Its modules that declare `--!native` (`shape/emit/*`, `wire/Bytes`,
+`wire/Varint`, `shape/Words`) compile natively in the native rows, as they would on a Roblox server;
+the rest run interpreted. `Runtime` runs Lync through `World` with the real `typeof`; `Rivals`
+enables the Instance mock for its `inst()` fields. Its `Lync.flush` state budget is raised to 1e9
+bytes in the modes as every other tool's limits are lifted. `Rivals` mounts one client module for a
+crowd, so the mode marks the other forty-nine players admitted on Lync's server session, as each
+player's own client would after its handshake. `Lync.all` broadcasts resolve to one `FireClient` per
+player (50 calls); its unkeyed `state` sets use one shared `FireAllClients` packet, measured in
+[State](#state). `StreamWorld` and `StreamPerPlayer` are not compared: Lync has no stream scheduler,
+and its `:newest` field is a state-set modifier rather than a rate-scheduled stream.
 
 |Bench|Tool|Code|Fire median|Fire p99|Flush median|Decode median|Decode p99|Bytes/event|zstd bytes/event|
 |---|---|---|---|---|---|---|---|---|---|
-|Booleans|BlinkBlox|native|1.816|2.901|0.008|6.482|13.868|127.01|0.04|
-||Lync|native|20.429|25.328|0.087|27.969|40.207|127.03|0.04|
-||BlinkBlox|interpreted|13.854|17.258|0.015|15.038|23.309|127.01|0.04|
-||Lync|interpreted|34.809|45.769|0.090|32.607|44.478|127.03|0.04|
-|Entities|BlinkBlox|native|1.290|1.601|0.025|3.000|8.296|601.01|0.71|
-||Lync|native|22.432|30.391|0.350|27.340|37.998|603.00|0.70|
-||BlinkBlox|interpreted|11.958|18.997|0.035|12.583|19.708|601.01|0.71|
-||Lync|interpreted|118.486|160.380|0.439|111.142|160.987|603.00|0.70|
-|BooleansRandom|BlinkBlox|native|5.773|9.534|0.017|7.672|18.276|127.01|127.02|
-||Lync|native|34.862|56.140|0.097|44.624|73.953|127.03|127.04|
-||BlinkBlox|interpreted|18.998|34.025|0.018|16.116|33.781|127.01|127.02|
-||Lync|interpreted|45.195|59.152|0.086|41.196|58.208|127.03|127.04|
-|EntitiesRandom|BlinkBlox|native|1.955|3.600|0.037|3.256|15.725|601.01|601.03|
-||Lync|native|25.339|38.962|0.379|28.791|45.924|603.00|603.02|
-||BlinkBlox|interpreted|13.213|16.886|0.047|12.869|26.822|601.01|601.03|
-||Lync|interpreted|106.745|128.687|0.392|98.654|119.196|603.00|603.02|
-|Tiny|BlinkBlox|native|0.040|0.113|0.000|0.048|0.086|1.01|0.03|
-||Lync|native|0.359|0.635|0.013|0.360|0.719|1.03|0.03|
-||BlinkBlox|interpreted|0.225|0.363|0.001|0.169|0.319|1.01|0.03|
-||Lync|interpreted|0.439|1.121|0.014|0.396|1.018|1.03|0.03|
+|Booleans|BlinkBlox|native|2.174|3.709|0.012|6.827|15.531|127.01|0.04|
+||Lync|native|19.577|24.448|0.066|27.289|36.634|127.03|0.04|
+||BlinkBlox|interpreted|15.071|19.449|0.010|15.109|22.120|127.01|0.04|
+||Lync|interpreted|38.831|42.431|0.076|35.486|45.399|127.03|0.04|
+|Entities|BlinkBlox|native|1.618|2.096|0.040|4.210|12.685|601.01|0.71|
+||Lync|native|26.447|33.540|0.398|31.638|47.791|603.00|0.70|
+||BlinkBlox|interpreted|14.132|17.469|0.044|14.936|24.790|601.01|0.71|
+||Lync|interpreted|114.449|131.434|0.388|107.561|125.547|603.00|0.70|
+|BooleansRandom|BlinkBlox|native|5.606|9.189|0.013|6.831|16.136|127.01|127.02|
+||Lync|native|28.082|34.320|0.072|34.236|45.701|127.03|127.04|
+||BlinkBlox|interpreted|19.216|24.847|0.015|15.458|25.567|127.01|127.02|
+||Lync|interpreted|47.388|58.151|0.082|42.438|51.529|127.03|127.04|
+|EntitiesRandom|BlinkBlox|native|2.589|3.768|0.058|3.931|19.466|601.01|601.03|
+||Lync|native|27.157|34.063|0.444|30.604|48.073|603.00|603.02|
+||BlinkBlox|interpreted|15.530|20.751|0.063|13.903|31.804|601.01|601.03|
+||Lync|interpreted|116.925|132.766|0.398|109.155|135.343|603.00|603.02|
+|Tiny|BlinkBlox|native|0.048|0.063|0.000|0.059|0.100|1.01|0.03|
+||Lync|native|0.379|0.534|0.013|0.381|0.555|1.03|0.03|
+||BlinkBlox|interpreted|0.254|0.415|0.001|0.192|0.258|1.01|0.03|
+||Lync|interpreted|0.498|0.601|0.015|0.456|0.510|1.03|0.03|
 
 The Rivals scenarios:
 
 |Scenario|Tool|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|
 |---|---|---|---|---|---|---|---|
-|Broadcast|BlinkBlox|native|0.017|0.001|0.029|1.0|80150.0|
-||Lync|native|0.097|0.104|0.079|50.0|80200.0|
-||BlinkBlox|interpreted|0.045|0.002|0.029|1.0|80150.0|
-||Lync|interpreted|0.160|0.102|0.133|50.0|80200.0|
-|UnreliableInput|BlinkBlox|native|0.004|0.001|0.001|1.0|33.0|
-||Lync|native|0.006|0.005|0.009|1.0|33.0|
-||BlinkBlox|interpreted|0.004|0.001|0.002|1.0|33.0|
-||Lync|interpreted|0.010|0.005|0.013|1.0|33.0|
-|Instances|BlinkBlox|native|0.026|0.001|0.011|1.0|103.0|
-||Lync|native|0.059|0.007|0.058|1.0|204.0|
-||BlinkBlox|interpreted|0.026|0.001|0.020|1.0|103.0|
-||Lync|interpreted|0.086|0.007|0.080|1.0|204.0|
-|WorldState|BlinkBlox|native|0.002|0.001|0.003|1.0|12900.0|
-||Lync|native|0.008|0.051|0.011|50.0|12900.0|
-||BlinkBlox|interpreted|0.004|0.001|0.003|1.0|12900.0|
-||Lync|interpreted|0.019|0.052|0.021|50.0|12900.0|
-|SelfState|BlinkBlox|native|0.015|0.001|0.001|50.0|850.0|
-||Lync|native|0.089|0.047|0.006|50.0|850.0|
-||BlinkBlox|interpreted|0.027|0.001|0.001|50.0|850.0|
-||Lync|interpreted|0.124|0.047|0.007|50.0|850.0|
+|Broadcast|BlinkBlox|native|0.020|0.001|0.033|1.0|80150.0|
+||Lync|native|0.106|0.114|0.087|50.0|80200.0|
+||BlinkBlox|interpreted|0.052|0.002|0.034|1.0|80150.0|
+||Lync|interpreted|0.178|0.114|0.148|50.0|80200.0|
+|UnreliableInput|BlinkBlox|native|0.005|0.001|0.001|1.0|33.0|
+||Lync|native|0.007|0.005|0.010|1.0|33.0|
+||BlinkBlox|interpreted|0.005|0.001|0.003|1.0|33.0|
+||Lync|interpreted|0.012|0.006|0.015|1.0|33.0|
+|Instances|BlinkBlox|native|0.031|0.001|0.013|1.0|103.0|
+||Lync|native|0.074|0.009|0.073|1.0|204.0|
+||BlinkBlox|interpreted|0.031|0.001|0.024|1.0|103.0|
+||Lync|interpreted|0.099|0.008|0.091|1.0|204.0|
+|WorldState|BlinkBlox|native|0.002|0.001|0.004|1.0|12900.0|
+||Lync|native|0.009|0.061|0.013|50.0|12900.0|
+||BlinkBlox|interpreted|0.004|0.001|0.004|1.0|12900.0|
+||Lync|interpreted|0.022|0.060|0.024|50.0|12900.0|
+|SelfState|BlinkBlox|native|0.018|0.001|0.001|50.0|850.0|
+||Lync|native|0.105|0.058|0.007|50.0|850.0|
+||BlinkBlox|interpreted|0.034|0.001|0.001|50.0|850.0|
+||Lync|interpreted|0.139|0.053|0.008|50.0|850.0|
 
 Lync's runtime table records cost it several times to an order of magnitude more than BlinkBlox's
-compiled structs on the event benches, while its bit-packed wire stays within a byte an event of
+compiled structs on the event benches, while its bit-packed wire stays within two bytes an event of
 BlinkBlox's. On `Instances`, Lync's 204-byte buffer carries a reference index while its Instance
 travels beside the buffer in a sidecar Roblox serialises and this column does not count, as NetRay's
 does; BlinkBlox's 103-byte buffer carries the checked reference inside the packet. On the Rivals
@@ -711,32 +992,29 @@ record once a frame for 50 players; the observed client decodes the updates. `St
 record's changed fields as a reliable state delta. `StateNewest` moves `x` to a `Newest` field, so
 `x` travels in the unreliable batch and the other changed fields stay reliable; each record changes
 twice a frame. Each `Add`/`Update` validates the record on the server before storing it, each flush
-diffs against the last record sent to that player, and each state section rides the player's common
-reliable or unreliable batch.
-
-Each figure is the median of three runs of 200 frames on 2026-12-25 on an Intel Core i7-13700K with
-LuneBlox 0.16.0 (Luau 0.751), each cell in its own process pinned to one performance core at high
-priority, with BlinkBlox 1.9.0 and Lync v4.0.3. Lync's per-flush state budget is raised to 1e9 bytes
-in its mode, as all other benchmark limits are lifted; BlinkBlox's `StateBytesPerSecond` is the
-default and the scenarios stay far below it. `Scenarios -- State` still times BlinkBlox alone.
+diffs against the last record sent, and each state section rides the same common reliable or
+unreliable batch as events. The medians of three runs on 2026-12-25 are in the all-tool tables above
+and below; BlinkBlox's `StateBytesPerSecond` budget is the default and the scenarios stay far below
+it, while Lync's per-flush state budget is raised to 1e9 bytes as every other tool's limits are
+lifted.
 
 |Scenario|Tool|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|
-|---|---|---|---|---|---|---|
-|State|BlinkBlox|native|0.004|0.012|0.021|1.0|7750.0|
-||Lync|native|0.046|0.053|0.028|1.0|7800.0|
-||BlinkBlox|interpreted|0.009|0.027|0.022|1.0|7750.0|
-||Lync|interpreted|0.051|0.057|0.031|1.0|7800.0|
-|StateNewest|BlinkBlox|native|0.004|0.023|0.039|2.0|8100.0|
-||Lync|native|0.048|0.060|0.042|2.0|8350.0|
-||BlinkBlox|interpreted|0.009|0.048|0.041|2.0|8100.0|
-||Lync|interpreted|0.053|0.064|0.046|2.0|8350.0|
+|---|---|---|---|---|---|---|---|
+|State|BlinkBlox|native|0.004|0.014|0.025|1.0|7750.0|
+||Lync|native|0.054|0.063|0.033|1.0|7800.0|
+||BlinkBlox|interpreted|0.010|0.032|0.026|1.0|7750.0|
+||Lync|interpreted|0.062|0.068|0.037|1.0|7800.0|
+|StateNewest|BlinkBlox|native|0.004|0.026|0.045|2.0|8100.0|
+||Lync|native|0.056|0.071|0.050|2.0|8350.0|
+||BlinkBlox|interpreted|0.011|0.055|0.047|2.0|8100.0|
+||Lync|interpreted|0.061|0.073|0.053|2.0|8350.0|
 
 `Remote calls/frame` and `Bytes/frame` are summed over all 50 players: both tools broadcast unkeyed
 sets' shared reliable and newest sections in one `FireAllClients` call each against the fifty
 recipients (`Bytes/frame` multiplies the packet by 50), so each makes one call for `State` and two
 for `StateNewest`. BlinkBlox's compact columnar wire sends 7,750 and 8,100 bytes a frame against
-Lync's 7,800 and 8,350, flushes faster (0.012 against 0.053 ms natively, 0.027 against 0.057
-interpreted) and decodes faster on both (0.021 against 0.028, 0.039 against 0.042). BlinkBlox's
+Lync's 7,800 and 8,350, flushes faster (0.014 against 0.063 ms natively, 0.032 against 0.068
+interpreted) and decodes faster on both (0.025 against 0.033, 0.045 against 0.050). BlinkBlox's
 per-player `StateBytesPerSecond` budget and keyed `Audience` still defer and filter per client,
 while Lync's budget is lifted to 1e9 bytes for this run. The records here are unkeyed and every
 player sees every record.
@@ -989,7 +1267,7 @@ together.
 *The tables below were automatically generated by this [script](https://github.com/XopoIII/BlinkBlox/blob/main/benchmark/generate.luau).*
 ## Last Updated 2026-12-25 (LuneBlox tables above; the Results below are Studio's, last recorded 2026-10-25 on an Apple M1)
 ## Tool Versions
-BlinkBlox: v1.9.0, compiled from this repository  
+BlinkBlox: v1.9.1, compiled from this repository  
 Blink: v0.18.9  
 zap: v0.6.29  
 ByteNet: v0.4.3  
