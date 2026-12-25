@@ -1,0 +1,61 @@
+---
+title: Coming from Lync
+description: Map Lync's runtime schema to BlinkBlox's .blink declarations, and where the two models differ.
+---
+
+[Lync](https://github.com/Axp3cter/Lync) is a runtime networking library: both sides require it,
+describe their schema in Luau or roblox-ts, and compile it when `Lync.start()` runs. BlinkBlox is a
+compiler: you describe the same traffic in a `.blink` file, and it generates plain Luau modules for
+both sides with no runtime library beside them.
+
+This page maps the common declarations first, then the features that work differently.
+
+## Declarations
+
+| Lync | BlinkBlox |
+|---|---|
+| `Lync.packet(codec)` | `event Name { From: ..., Type: ..., Call: ..., Data: ... }` |
+| `Lync.packet(codec):unreliable()` | `Type: Unreliable` (or `OrderedUnreliable` with a sequence number) |
+| `Lync.packet(codec):newest(hz)` | `event` with `Type: OrderedUnreliable` and a [`Stream`](/BlinkBlox/language/streams/) |
+| `Lync.packet(codec):timestamped()` | `Stamp: <window>` on an event, or a stream's built-in server time |
+| `Lync.query(request, reply)` | `function Name { Yield: ..., Data: ..., Return: ... }` |
+| `Lync.replicate(struct):keyBy("field")` | `state Name { KeyBy: field, Record: struct { ... } }` |
+| `Lync.group()` / `Lync.except(...)` | `FireList` / `FireExcept` with a player array; state audiences take a player or list |
+| `Lync.all` | `FireAll` for events; unkeyed states go to every client |
+
+Codecs map by shape as well as name:
+
+| Lync | BlinkBlox |
+|---|---|
+| `int(min, max)`, `quant(min, max, step)` | `u8`/`i16`/... with a range, or a quantized float |
+| `f32()`, `f64()` | `f32`, `f64` |
+| `bool()` | `boolean` |
+| `str(min, max)`, `buffer(min, max)` | `string(min..max)`, `buffer(min..max)` |
+| `enum({...})`, `bitfield({...})` | `enum { ... }`, `set { ... }` |
+| `struct({...})`, `array(...)`, `map(...)`, `optional(...)` | `struct { ... }`, arrays and maps, optional fields |
+| `tagged("tag", {...})` | Tagged enums |
+| `vec2()`, `vec3()`, `cframe()`, `color3()` | `Vector2`, `vector`, `CFrame`, `Color3` |
+| `inst("Class")` | `Instance(Class)` |
+| `rotation.quat(deg)` | `CFrame<quat>` with quaternion rotation |
+
+## Behaviour that differs
+
+- **Schema checking.** Lync checks structural limits when `start()` runs; BlinkBlox reports them at
+  compile time (`--check --json` for editors, and the Studio plugin). `--verify` fails a build when
+  committed modules no longer match the schema.
+- **Mismatched builds.** Both refuse a client and server built from different schemas at startup:
+  Lync through its handshake, BlinkBlox through the schema signature on the remote.
+- **Rate limits.** Lync has no built-in limiter: a `:validate` check reads `context.last` and drops
+  fast callers. BlinkBlox has `Rate` and `Burst` on every inbound event and function, per player,
+  with `DefaultRate` / `RequireRates` for whole-schema defaults.
+- **Custom checks.** A Lync `:validate(fn)` runs before a listener. BlinkBlox checks ranges and
+  lengths in the schema; any rule of the game's own belongs in the listener or in a range wide
+  enough to carry it.
+- **State.** Lync's sets support up to 64 record fields and an optional unreliable `:newest` field;
+  BlinkBlox `state` records hold up to 32 fields and are sent reliably with per-client budget
+  deferral (`option StateBytesPerSecond`). `Get`, `OnAdded`, `OnChanged` and `OnRemoved` match the
+  set callbacks closely.
+- **Queries.** Lync allows 64 running responders per client. BlinkBlox gives each function an
+  optional `Concurrency` limit and 32 calls in flight per sender.
+- **Flushing.** Lync calls `flush()` every frame. BlinkBlox batches reliable traffic automatically
+  each Heartbeat; under `ManualReplication` you call `StepReplication()` yourself.

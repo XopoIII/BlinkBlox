@@ -64,7 +64,7 @@ const sidebar = [
 			'guides/benchmarks',
 			{
 				label: 'Switching to BlinkBlox',
-				items: ['guides/switching', 'guides/coming-from-remote-events', 'guides/coming-from-zap', 'guides/coming-from-bytenet', 'guides/coming-from-packet', 'guides/coming-from-quicknet', 'guides/coming-from-warp', 'guides/migrating-from-blink'],
+				items: ['guides/switching', 'guides/coming-from-remote-events', 'guides/coming-from-lync', 'guides/coming-from-zap', 'guides/coming-from-bytenet', 'guides/coming-from-packet', 'guides/coming-from-quicknet', 'guides/coming-from-warp', 'guides/migrating-from-blink'],
 			},
 			'guides/roblox-ts',
 			'guides/ai-assistants',
@@ -163,3 +163,4 @@ export default defineConfig({
 		}),
 	],
 });
+
