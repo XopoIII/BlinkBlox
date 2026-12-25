@@ -34,12 +34,24 @@ local REQUIRES: { [string]: { string } } = {
 	quicknet = { "packages/quicknet/init.luau" },
 	warp = { "packages/warp/init.luau" },
 	satset = { "packages/satset/init.luau" },
+	lync = { "packages/lync/init.luau" },
 	netray = { "src/shared/netray/Server.luau", "src/shared/netray/Types.luau" },
 	["netray-checked"] = { "src/shared/netray-checked/Server.luau", "src/shared/netray-checked/Types.luau" },
 }
 
-Tools.ORDER =
-	{ "blink", "upstream", "zap", "bytenet", "packet", "quicknet", "warp", "satset", "netray", "netray-checked" }
+Tools.ORDER = {
+	"blink",
+	"upstream",
+	"zap",
+	"bytenet",
+	"packet",
+	"quicknet",
+	"warp",
+	"satset",
+	"lync",
+	"netray",
+	"netray-checked",
+}
 
 --> What every table's reader should know first: no tool ran with a limit that refuses traffic. The
 --> bench fires far faster than an honest client, so each tool's caps are raised where it downloads
@@ -47,9 +59,9 @@ Tools.ORDER =
 --> what the bench sends, and its checked schemas raise the decode-work cap to cover what one packet
 --> decodes.
 Tools.LIFTED = "Limits lifted on every tool: BlinkBlox's inbound limits, Packet's 8000-byte cap, QuickNet's rate "
-	.. "limit and packet caps, Warp's 8000-byte cap, Satset's token bucket; NetRay leaves MaxBatchMessages and "
-	.. "MaxUnreliableBytes on, both above what the bench sends, and the checked rows raise its decode-work cap to "
-	.. "the most its compiler takes. Nothing was refused."
+	.. "limit and packet caps, Warp's 8000-byte cap, Satset's token bucket, Lync's per-flush state budget; NetRay leaves "
+	.. "MaxBatchMessages and MaxUnreliableBytes on, both above what the bench sends, and the checked rows raise its "
+	.. "decode-work cap to the most its compiler takes. Nothing was refused."
 
 --> The packages a World mounts, those downloaded, and NetRay's compiled output beside them: its
 --> modules reach each other through `script.Parent`, so the directory must exist as instances. The
@@ -57,7 +69,7 @@ Tools.LIFTED = "Limits lifted on every tool: BlinkBlox's inbound limits, Packet'
 --> the mode file being loaded decides which of the two runs.
 function Tools.Mounts(): { string }
 	local Mounts = {}
-	for _, Name in { "bytenet", "packet", "quicknet", "warp", "satset" } do
+	for _, Name in { "bytenet", "packet", "quicknet", "warp", "satset", "lync" } do
 		local Path = `packages/{Name}`
 		if fs.isDir(Path) then
 			table.insert(Mounts, Path)
@@ -146,6 +158,7 @@ function Tools.Load(Name: string, Native: boolean, Bench: string, Sources: { Ser
 		or Name == "quicknet"
 		or Name == "warp"
 		or Name == "satset"
+		or Name == "lync"
 		or Name == "netray"
 		or Name == "netray-checked"
 	then

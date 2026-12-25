@@ -1,6 +1,6 @@
 ---
 title: Benchmarks
-description: What BlinkBlox's generated code costs to fire, flush and decode against Blink, zap, ByteNet, Packet, QuickNet, Warp, Satset and NetRay -- measured on LuneBlox, a thousand events a frame, and a server sending to fifty players, unreliable events and Instances -- and its frame rate, fire time and bandwidth against them and plain remotes in Studio.
+description: What BlinkBlox's generated code costs to fire, flush and decode against Blink, zap, ByteNet, Packet, QuickNet, Warp, Satset, Lync and NetRay -- measured on LuneBlox, a thousand events a frame, and a server sending to fifty players, unreliable events and Instances -- and its frame rate, fire time and bandwidth against them and plain remotes in Studio.
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -11,18 +11,19 @@ There are two benchmarks, and they answer different questions.
   [LuneBlox](https://github.com/XopoIII/LuneBlox) -- Lune on the Luau version Roblox runs, with
   Roblox's fast flags -- without Roblox. It is reproducible on any machine and
   separates the three things the code does: firing events, flushing them into a packet, and the
-  server decoding that packet. It runs BlinkBlox, Blink, zap, ByteNet, Packet, QuickNet, Warp, Satset and
-  NetRay.
-- **The Studio benchmark** puts the same tools and plain remotes inside Roblox Studio, and reports
-  frame rate, the time the fires took, and bandwidth.
+  server decoding that packet. It runs BlinkBlox, Blink, zap, ByteNet, Packet, QuickNet, Warp, Satset,
+  Lync and NetRay.
+- **The Studio benchmark** puts the tools it covers and plain remotes inside Roblox Studio, and
+  reports frame rate, the time the fires took, and bandwidth. Lync's figures below are from the
+  LuneBlox harness; the Studio tables predate it.
 
 Blink is the original project BlinkBlox forked from, measured at its last release, 0.18.9, with the
 same schema compiled by its own compiler.
 
 <Aside type="note" title="No tool runs with a limit that refuses traffic">
 The benchmarks fire far faster than an honest client, so every tool's caps are lifted: BlinkBlox's
-inbound limits, Packet's 8000-byte cap, QuickNet's rate limit and packet caps, Warp's 8000-byte cap
-and Satset's token bucket. NetRay ships most of its limits off, and the two it leaves on
+inbound limits, Packet's 8000-byte cap, QuickNet's rate limit and packet caps, Warp's 8000-byte cap,
+Satset's token bucket and Lync's per-flush state budget. NetRay ships most of its limits off, and the two it leaves on
 (`MaxBatchMessages` 65,535 and `MaxUnreliableBytes` 900) are above what the bench sends, so its
 default rows lift nothing; the `checked` rows opt into validation and budgets, with `MaxDecodeWork`
 raised to the maximum its compiler accepts because one benchmark packet decodes a million array
@@ -294,6 +295,48 @@ tables, and why the harness answers `typeof` with "Instance" in every scenario n
     15 times its fire time on Booleans and eight on Entities, and `Compression: Repeat` keeps the
     broadcast in one packet once every simulated client has answered its history request.
 
+### Lync
+
+Lync v4.0.3 is a runtime library rather than an IDL compiler: both sides require `packages/lync`,
+build the schema when the mode loads, call `Lync.start()`, and flush on the Heartbeat. Its
+`shape/emit/*`, `wire/Bytes`, `wire/Varint` and `shape/Words` modules declare `--!native`, so the
+native rows compile those modules as a Roblox server would and leave the rest interpreted. The
+schema in `runtime/rivals/modes/lync.luau` and `src/shared/modes/lync.luau` is the same `Unit`,
+`Input` and state schema the other tools declare, and its per-flush state budget is raised to 1e9
+bytes as every other tool's limits are lifted. `Rivals` marks the other forty-nine crowd players
+admitted on Lync's server session, as each player's own client would after its handshake.
+
+Three runs of `Runtime` and `Rivals` on 2026-12-25, each cell in its own process pinned to one
+performance core at high priority on an Intel Core i7-13700K with LuneBlox 0.16.0 (Luau 0.751),
+BlinkBlox 1.8.0 and Lync v4.0.3; each figure is the median of three runs.
+
+| Bench | BlinkBlox native fire / decode | Lync native fire / decode | BlinkBlox interpreted fire / decode | Lync interpreted fire / decode | Bytes/event, BlinkBlox / Lync |
+|---|---|---|---|---|---|
+| Booleans | 1.816 / 6.482 | 20.429 / 27.969 | 13.854 / 15.038 | 34.809 / 32.607 | 127.01 / 127.03 |
+| Entities | 1.290 / 3.000 | 22.432 / 27.340 | 11.958 / 12.583 | 118.486 / 111.142 | 601.01 / 603.00 |
+| BooleansRandom | 5.773 / 7.672 | 34.862 / 44.624 | 18.998 / 16.116 | 45.195 / 41.196 | 127.01 / 127.03 |
+| EntitiesRandom | 1.955 / 3.256 | 25.339 / 28.791 | 13.213 / 12.869 | 106.745 / 98.654 | 601.01 / 603.00 |
+| Tiny | 0.040 / 0.048 | 0.359 / 0.360 | 0.225 / 0.169 | 0.439 / 0.396 | 1.01 / 1.03 |
+
+On the Rivals scenarios, native fire / flush / decode in milliseconds a frame:
+
+| Scenario | BlinkBlox | Lync | Calls/frame, BlinkBlox / Lync | Bytes/frame, BlinkBlox / Lync |
+|---|---|---|---|---|
+| Broadcast | 0.013 / 0.001 / 0.031 | 0.100 / 0.106 / 0.080 | 1 / 50 | 85,000 / 80,200 |
+| UnreliableInput | 0.004 / 0.001 / 0.001 | 0.006 / 0.005 / 0.009 | 1 / 1 | 40 / 33 |
+| Instances | 0.028 / 0.001 / 0.012 | 0.059 / 0.007 / 0.059 | 1 / 1 | 103 / 204 |
+| WorldState | 0.002 / 0.001 / 0.003 | 0.008 / 0.051 / 0.011 | 1 / 50 | 12,900 / 12,900 |
+| SelfState | 0.015 / 0.001 / 0.001 | 0.090 / 0.047 / 0.006 | 50 / 50 | 850 / 850 |
+
+Lync's runtime tables cost it several times to about an order of magnitude more than BlinkBlox's
+compiled structs to fire and decode, while its bit-packed wire stays within two bytes of
+BlinkBlox's on every bench. `Lync.all` resolves to one `FireClient` per player, so `Broadcast` and
+`WorldState` cost Lync 50 remote calls against BlinkBlox's one `FireAllClients`; `Instances` pays
+for its 204-byte buffer and an Instance sidecar Roblox serialises beside the buffer, which this
+column does not count, while BlinkBlox carries the checked reference inside its 103-byte packet.
+`State` and `StateNewest` are in [State](#state): Lync's unkeyed sets share one reliable and one
+unreliable broadcast, while BlinkBlox sends per-player batches.
+
 ### A schema with many events
 
 `luneblox run Scenarios -- ManyEvents` sends 100 reliable events a frame spread over 128 declarations, the
@@ -327,22 +370,35 @@ and a stream held per player 0.039 ms for all fifty (0.012 and 0.076 interpreted
 
 ## State
 
-`state` is BlinkBlox-only too. `State` updates 16 records a frame for 50 players, sending each record's
-changed fields as a reliable delta to each player; `StateNewest` moves `x` into a `Newest` field, so it
-travels in the unreliable batch while the other fields stay reliable. On the i7-13700K with LuneBlox
-0.16.0 (Luau 0.751), medians of five runs in ms a frame on 2026-12-25:
+`state` is shared with Lync: `luneblox run Rivals -- State` measures both. Each scenario updates 16
+records of the `Unit` struct once a frame for 50 players, sending each record's changed fields as a
+reliable delta to each player; `StateNewest` moves `x` into a `Newest` field, so it travels in the
+unreliable batch while the other fields stay reliable. Each `Add`/`Update` validates the record
+before storing it, each flush diffs against what was last sent, and state sections ride the same
+reliable or unreliable batch as events. On the i7-13700K with LuneBlox 0.16.0 (Luau 0.751),
+medians of three runs on 2026-12-25, with BlinkBlox 1.8.0 and Lync v4.0.3:
 
-| Scenario | Code | Fire | Flush | Decode | Calls/frame | Bytes/frame |
-|---|---|---|---|---|---|---|
-| **State** | native | 0.003 | 0.465 | 0.009 | 50 | 15,933.5 |
-| **StateNewest** | native | 0.004 | 1.008 | 0.019 | 100 | 26,333.5 |
-| **State** | interpreted | 0.010 | 1.271 | 0.022 | 50 | 15,933.5 |
-| **StateNewest** | interpreted | 0.010 | 2.524 | 0.041 | 100 | 26,333.5 |
+| Scenario | Tool | Code | Fire | Flush | Decode | Calls/frame | Bytes/frame |
+|---|---|---|---|---|---|---|---|
+| **State** | BlinkBlox | native | 0.004 | 0.625 | 0.024 | 50 | 15,933.5 |
+| | Lync | native | 0.048 | 0.055 | 0.029 | 1 | 7,800 |
+| **StateNewest** | BlinkBlox | native | 0.004 | 1.278 | 0.047 | 100 | 26,333.5 |
+| | Lync | native | 0.049 | 0.061 | 0.043 | 2 | 8,350 |
+| **State** | BlinkBlox | interpreted | 0.010 | 1.499 | 0.024 | 50 | 15,933.5 |
+| | Lync | interpreted | 0.053 | 0.059 | 0.032 | 1 | 7,800 |
+| **StateNewest** | BlinkBlox | interpreted | 0.010 | 2.937 | 0.048 | 100 | 26,333.5 |
+| | Lync | interpreted | 0.054 | 0.067 | 0.048 | 2 | 8,350 |
 
-The calls and bytes are summed over the 50 players: reliable state is one `FireClient` a player, and
-`StateNewest` adds one unreliable `FireClient` a player. Each `Add`/`Update` validates the record before
-storing it, each flush diffs against what was last sent, and state sections ride the same reliable or
-unreliable batch as events. Full notes are in
+The calls and bytes are summed over the 50 players: BlinkBlox reliable state is one `FireClient` a
+player (50), and `StateNewest` adds one unreliable `FireClient` a player (100). Lync's unkeyed set
+broadcasts shared reliable and unreliable sections in one `FireAllClients` call each against the
+fifty recipients (`Bytes/frame` multiplies the packet by 50), so it makes one call for `State` and
+two for `StateNewest` with 7,800 and 8,350 bytes a frame. Lync flushes the set faster and with less
+than half BlinkBlox's bytes, since its records are shared and bit-packed; BlinkBlox fires the
+updates faster, and its `State` decode leads (0.024 against 0.029 ms) while `StateNewest` native
+decode is within a few thousandths (0.047 against 0.043). BlinkBlox's per-player
+`StateBytesPerSecond` budget defers per client when a set outgrows it, while Lync's budget is lifted
+for this run. Full notes are in
 [`benchmark/Benchmarks.md`](https://github.com/XopoIII/BlinkBlox/blob/main/benchmark/Benchmarks.md#state).
 
 ## The cost of a remote call, in Studio
@@ -605,8 +661,8 @@ up to 18%, and four by more than half, because the allocating decode contends fo
   NetRay with its validation, budgets and compression on.
 - `luneblox run Performance` times the compiler itself: lexing, parsing and generating the test schema.
 - `luneblox run build --download --run` fetches zap, BlinkBlox, ByteNet and Packet for the machine it
-  runs on, QuickNet, Warp and Satset from their GitHub source, and the source of Blink, the original
-  project, and of NetRay; builds the Studio place, runs it with `run-in-roblox`, and
+  runs on, QuickNet, Warp, Satset and Lync from their GitHub source, and the source of Blink, the
+  original project, and of NetRay; builds the Studio place, runs it with `run-in-roblox`, and
   writes `Benchmarks.md`. Press F5 when Studio's Output asks. Without `--download` it reuses the tools it has; without `--run` it
   only builds the place. `--local` compiles the schema with the checkout's own compiler rather than
   the latest release, which is how the numbers above were taken.

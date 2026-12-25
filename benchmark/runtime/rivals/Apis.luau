@@ -39,6 +39,8 @@ end
 export type Api = {
 	Listen: (Server: any, Client: any, Received: () -> ()) -> (),
 	Fire: (Server: any, Client: any, Universe: World.Universe, Frame: number) -> (),
+	--> Runs before Listen and outside the timed frames: initial state a scenario needs.
+	Setup: ((Server: any, Client: any, Universe: World.Universe) -> ())?,
 }
 
 export type Scenario = {
@@ -61,6 +63,43 @@ local function Units(Frame: number): { Unit }
 		List[Index] = MakeUnit(Index, Frame)
 	end
 	return List
+end
+
+--> Hands the server's initial state packets to the observed client, then forgets the setup traffic.
+local function DeliverInitial(Universe: World.Universe)
+	for _, Packet in Universe.Inbox do
+		(Packet :: any).Remote.OnClientEvent:Fire(Packet.Buffer, Packet.Instances, World.Rest(Packet))
+	end
+	table.clear(Universe.Outbox)
+	table.clear(Universe.Inbox)
+	World.Drain(Universe)
+	Universe.Calls = 0
+	Universe.Bytes = 0
+end
+
+--> A state scenario: add WORLD_UNITS records, deliver their first state, then update all of them
+--> every frame. `Step` flushes the server's replication once outside the timed loop.
+local function StateApi(Field: string, Step: (Server: any) -> (), Prepare: ((Universe: World.Universe) -> ())?): Api
+	return {
+		Setup = function(Server, _Client, Universe)
+			if Prepare then
+				Prepare(Universe)
+			end
+			for Index = 1, WORLD_UNITS do
+				Server[Field].Add(Index, MakeUnit(Index, 0))
+			end
+			Step(Server)
+			DeliverInitial(Universe)
+		end,
+		Listen = function(_Server, Client, Received)
+			Client[Field].OnChanged(Received)
+		end,
+		Fire = function(Server, _Client, _Universe, Frame)
+			for Index = 1, WORLD_UNITS do
+				Server[Field].Update(Index, MakeUnit(Index, Frame))
+			end
+		end,
+	}
 end
 
 --> BlinkBlox and upstream share an API, and the modes of QuickNet and Warp wrap theirs in it.
@@ -222,6 +261,64 @@ local BYTENET: { [string]: Api } = {
 	},
 }
 
+local LYNC: { [string]: Api } = {
+	Broadcast = {
+		Listen = function(_Server, Client, Received)
+			Client.Snapshot.On(Received)
+		end,
+		Fire = function(Server, _Client, _Universe, Frame)
+			for Index = 1, BROADCASTS do
+				Server.Snapshot.FireAll(MakeUnit(Index, Frame))
+			end
+		end,
+	},
+	UnreliableInput = {
+		Listen = function(Server, _Client, Received)
+			Server.Input.On(Received)
+		end,
+		Fire = function(_Server, Client, _Universe, Frame)
+			for Index = 1, INPUTS do
+				Client.Input.Fire(MakeInput(Index, Frame))
+			end
+		end,
+	},
+	Instances = {
+		Listen = function(Server, _Client, Received)
+			Server.Touch.On(Received)
+		end,
+		Fire = function(_Server, Client, Universe, Frame)
+			local Parts = (Universe :: any).Parts
+			for Index = 1, TOUCHES do
+				Client.Touch.Fire(Parts[(Index + Frame) % #Parts + 1], Index)
+			end
+		end,
+	},
+	WorldState = {
+		Listen = function(_Server, Client, Received)
+			Client.WorldState.On(Received)
+		end,
+		Fire = function(Server, _Client, _Universe, Frame)
+			Server.WorldState.FireAll(Units(Frame))
+		end,
+	},
+	SelfState = {
+		Listen = function(_Server, Client, Received)
+			Client.SelfState.On(Received)
+		end,
+		Fire = function(Server, _Client, Universe, Frame)
+			for Index, Player in Universe.Crowd do
+				Server.SelfState.Fire(Player, MakeUnit(Index, Frame))
+			end
+		end,
+	},
+	State = StateApi("Units", function(Server)
+		Server.StepReplication()
+	end),
+	StateNewest = StateApi("FastUnits", function(Server)
+		Server.StepReplication()
+	end),
+}
+
 local PACKET: { [string]: Api } = {
 	Broadcast = {
 		Listen = function(_Server, Client, Received)
@@ -262,6 +359,7 @@ Apis.APIS = {
 	quicknet = BlinkStyle(),
 	warp = BlinkStyle(),
 	satset = WithoutInstances(BlinkStyle()),
+	lync = LYNC,
 	--> NetRay's generated surface is BlinkBlox's own shape: Fire, FireAll and On, with DecodeStruct
 	--> = Table making each struct payload one argument. Its Touch payload carries the Instance as a
 	--> passthrough beside the buffer, where BlinkBlox's carries its own inside one.
@@ -272,12 +370,36 @@ Apis.APIS = {
 	["netray-fields"] = BlinkStyle(),
 }
 
+--> BlinkBlox alone has `state` too, so only its entry grows the two state scenarios. The bench
+--> mounts one client module for the whole crowd, so mark every player ready on the server's
+--> reliable remote as each player's client would at load.
+local function BlinkReady(Universe: World.Universe)
+	local Reliable = Universe.ReplicatedStorage:FindFirstChild("BLINK_RELIABLE_REMOTE")
+	if Reliable == nil then
+		return
+	end
+	local Ready = buffer.create(1)
+	buffer.writeu8(Ready, 0, 130)
+	for _, Player in Universe.Crowd do
+		Reliable.OnServerEvent:Fire(Player, Ready, {})
+	end
+end
+
+local function BlinkStep(Server: any)
+	Server.StepReplication()
+end
+
+Apis.APIS.blink.State = StateApi("Units", BlinkStep, BlinkReady)
+Apis.APIS.blink.StateNewest = StateApi("FastUnits", BlinkStep, BlinkReady)
+
 Apis.SCENARIOS = {
 	{ Name = "Broadcast", Players = Apis.CROWD, FromServer = true, Expected = BROADCASTS },
 	{ Name = "UnreliableInput", Players = 1, FromServer = false, Expected = INPUTS },
 	{ Name = "Instances", Players = 1, FromServer = false, Expected = TOUCHES },
 	{ Name = "WorldState", Players = Apis.CROWD, FromServer = true, Expected = 1 },
 	{ Name = "SelfState", Players = Apis.CROWD, FromServer = true, Expected = 1 },
+	{ Name = "State", Players = Apis.CROWD, FromServer = true, Expected = WORLD_UNITS },
+	{ Name = "StateNewest", Players = Apis.CROWD, FromServer = true, Expected = WORLD_UNITS * 2 },
 }
 
 return Apis

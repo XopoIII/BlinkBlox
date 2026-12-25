@@ -155,6 +155,37 @@ events, the bandwidth and the methodology are in
 [`benchmark/Benchmarks.md`](benchmark/Benchmarks.md). Release highlights are in
 [What's new](https://xopoiii.github.io/BlinkBlox/guides/whats-new/).
 
+### Against Lync
+
+Lync 4.0.3 is a runtime networking library rather than an IDL compiler: both sides require it and
+build the schema in memory at `Lync.start()`. On the same schemas and LuneBlox harness, three runs on
+2026-12-25 on an Intel Core i7-13700K with LuneBlox 0.16.0 (Luau 0.751), BlinkBlox 1.8.0 and Lync
+v4.0.3, every cell in its own process pinned to one performance core at high priority, medians of
+three runs:
+
+| Bench | BlinkBlox native fire / decode | Lync native fire / decode | BlinkBlox interpreted fire / decode | Lync interpreted fire / decode | Bytes/event, BlinkBlox / Lync |
+|---|---|---|---|---|---|
+| Booleans | **1.816** / **6.482** | 20.429 / 27.969 | **13.854** / **15.038** | 34.809 / 32.607 | 127.01 / 127.03 |
+| Entities | **1.290** / **3.000** | 22.432 / 27.340 | **11.958** / **12.583** | 118.486 / 111.142 | **601.01** / 603.00 |
+| BooleansRandom | **5.773** / **7.672** | 34.862 / 44.624 | **18.998** / **16.116** | 45.195 / 41.196 | 127.01 / 127.03 |
+| EntitiesRandom | **1.955** / **3.256** | 25.339 / 28.791 | **13.213** / **12.869** | 106.745 / 98.654 | **601.01** / 603.00 |
+| Tiny | **0.040** / **0.048** | 0.359 / 0.360 | **0.225** / **0.169** | 0.439 / 0.396 | **1.01** / 1.03 |
+
+Lync's runtime tables cost several times to an order of magnitude more to fire and decode than
+BlinkBlox's compiled structs, while its bit-packed wire is nearly the same size. On replicated state
+(16 records updated every frame for 50 players, `Rivals -- State`):
+
+| Scenario | BlinkBlox native fire / flush / decode, calls, bytes | Lync native fire / flush / decode, calls, bytes |
+|---|---|---|
+| State | **0.004** / 0.625 / **0.024** ms, 50 calls, 15,933.5 B | 0.048 / **0.055** / 0.029 ms, **1 call, 7,800 B** |
+| StateNewest | **0.004** / 1.278 / 0.047 ms, 100 calls, 26,333.5 B | 0.049 / **0.061** / **0.043** ms, **2 calls, 8,350 B** |
+
+Lync's unkeyed sets broadcast shared sections to all fifty clients in one remote call per channel;
+BlinkBlox sends per-player batches with a per-player `StateBytesPerSecond` budget and keyed
+`Audience`. Full tables, interpreted rows and caveats are in
+[Benchmarks](https://xopoiii.github.io/BlinkBlox/guides/benchmarks/#lync) and
+[`benchmark/Benchmarks.md`](benchmark/Benchmarks.md#lync).
+
 ## Where it comes from
 
 BlinkBlox is a maintained fork of [Blink](https://github.com/1Axen/blink). Upstream froze this line

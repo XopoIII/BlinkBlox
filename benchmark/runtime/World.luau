@@ -128,6 +128,10 @@ function Methods.Destroy(Self)
 	Self.Parent = nil
 end
 
+function Methods.GetServerTimeNow(_Self): number
+	return os.clock()
+end
+
 function Methods.IsDescendantOf(_Self, _Ancestor)
 	return true
 end

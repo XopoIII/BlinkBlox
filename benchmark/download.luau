@@ -102,6 +102,14 @@ local Packages: { [string]: Package } = {
 		Version = "v0.6.0",
 		Archive = "https://github.com/bookek/satset/archive/refs/tags/v0.6.0.zip",
 	},
+
+	--> Lync is a runtime library, not a compiler; its source archive is the whole runtime, and the
+	--> bench loads it the same way a game requires `ReplicatedStorage.Lync`. Its per-flush state
+	--> budget is lifted by the modes, as every other tool's limits are.
+	lync = {
+		Version = "v4.0.3",
+		Archive = "https://github.com/Axp3cter/Lync/archive/refs/tags/v4.0.3.zip",
+	},
 }
 
 --> Tools run from source rather than a release binary. Upstream Blink, which BlinkBlox forked from,

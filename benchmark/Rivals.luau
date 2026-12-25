@@ -48,6 +48,7 @@ local ORDER = {
 	"quicknet",
 	"warp",
 	"satset",
+	"lync",
 	"netray",
 	"netray-checked",
 	"netray-fields",
@@ -60,6 +61,7 @@ local REQUIRES: { [string]: { string } } = {
 	quicknet = { "packages/quicknet/init.luau" },
 	warp = { "packages/warp/init.luau" },
 	satset = { "packages/satset/init.luau" },
+	lync = { "packages/lync/init.luau" },
 	netray = { "runtime/rivals/netray/Server.luau", "runtime/rivals/netray/Types.luau" },
 	["netray-checked"] = { "runtime/rivals/netray-checked/Server.luau", "runtime/rivals/netray-checked/Types.luau" },
 	["netray-fields"] = { "runtime/rivals/netray-fields/Server.luau", "runtime/rivals/netray-fields/Types.luau" },
@@ -162,6 +164,10 @@ local function Run(Tool: string, Scenario: any, Api: Apis.Api, Native: boolean):
 	local ClientWorld = World.new(Universe, false)
 	local Client = ClientWorld.Require(Mode)
 	World.Settle(Universe)
+
+	if Api.Setup then
+		Api.Setup(Server, Client, Universe)
+	end
 
 	--> The harness mounts one client module for a crowd of fifty server players. NetRay's compressed
 	--> FireAll sends one packet only after every player has asked for its history, so prime the other

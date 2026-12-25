@@ -109,7 +109,13 @@ local function Vector(Kind: string)
 	return { new = new, zero = new(0, 0, 0), one = new(1, 1, 1), fromRGB = new }
 end
 
-Mocks.Vector3 = Vector("Vector3")
+Mocks.Vector3 = {
+	new = function(X: number, Y: number, Z: number): any
+		return vector.create(X, Y, Z)
+	end,
+	zero = vector.create(0, 0, 0),
+	one = vector.create(1, 1, 1),
+}
 Mocks.Vector2 = Vector("Vector2")
 Mocks.Color3 = Vector("Color3")
 

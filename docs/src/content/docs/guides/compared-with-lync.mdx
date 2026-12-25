@@ -81,9 +81,34 @@ happens to arrive.
 Both models send only what changed. In BlinkBlox, a `state` flush diffs each record against what
 that player was last sent, encodes field deltas into a section of the common reliable batch, and
 sends `Newest` fields as sequenced updates in the common unreliable batch; the per-player budget
-defers the rest in order. The [benchmarks](/BlinkBlox/guides/benchmarks/#state) include `State` and
-`StateNewest` scenarios that measure the fire, flush and decode costs for 16 records updated every
-frame to 50 players.
+defers the rest in order. Lync's replicated sets coalesce updates by recipient and send reliable and
+newest fields in shared blocks on its two channels.
+
+The [benchmarks](/BlinkBlox/guides/benchmarks/#state) now run Lync v4.0.3 beside BlinkBlox 1.8.0 on
+the same `Unit`, `Input` and state schemas, in the same LuneBlox harness (three runs on an Intel
+Core i7-13700K, 2026-12-25). On the event benches, Lync's runtime table encoding takes 20.4 ms
+natively (34.8 interpreted) to fire 1000 booleans to BlinkBlox's 1.8 (13.9) and 28.0 ms to decode
+them to BlinkBlox's 6.5 (32.6 to 15.0 interpreted); its bit-packed wire stays within two bytes of
+BlinkBlox's, 127.03 to 127.01 on booleans and 603.00 to 601.01 on 100 entities. `Lync.all` resolves
+to one `FireClient` per player, so its `Broadcast` and `WorldState` scenarios make 50 remote calls a
+frame where BlinkBlox makes one `FireAllClients`.
+
+On 16 records updated every frame for 50 players:
+
+| Scenario | Tool | Native fire / flush / decode | Interpreted fire / flush / decode | Calls/frame | Bytes/frame |
+|---|---|---|---|---|---|
+| `State` | BlinkBlox | 0.004 / 0.625 / 0.024 | 0.010 / 1.499 / 0.024 | 50 | 15,933.5 |
+| | Lync | 0.048 / 0.055 / 0.029 | 0.053 / 0.059 / 0.032 | 1 | 7,800 |
+| `StateNewest` | BlinkBlox | 0.004 / 1.278 / 0.047 | 0.010 / 2.937 / 0.048 | 100 | 26,333.5 |
+| | Lync | 0.049 / 0.061 / 0.043 | 0.054 / 0.067 / 0.048 | 2 | 8,350 |
+
+Lync's unkeyed set broadcasts shared reliable and unreliable sections in one `FireAllClients` call
+each against the fifty recipients, which is why its `State` costs less than half BlinkBlox's bytes
+and one call; BlinkBlox fires the updates faster and leads `State` decode (0.024 against 0.029 ms),
+while `StateNewest` native decode is within a few thousandths (0.047 against 0.043); its per-player
+`StateBytesPerSecond` budget and keyed `Audience` apply per client. Lync's state budget is raised to
+1e9 bytes in the benchmark, as every other tool's limits are lifted. Full tables and caveats are in
+[Benchmarks](/BlinkBlox/guides/benchmarks/#lync).
 
 ## Moving a Lync game
 

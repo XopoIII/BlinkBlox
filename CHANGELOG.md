@@ -46,7 +46,8 @@ did, with the same signature and bytes. A schema using `state` needs both sides 
 - **Per-call timeout.** `Invoke` accepts an optional trailing `Timeout` in seconds, overriding
   `InvocationTimeout` for that call only.
 - **Benchmarks and docs.** `State` and `StateNewest` scenarios measure state replication to 50
-  players; [Compared with Lync](/BlinkBlox/guides/compared-with-lync/) and
+  players, and `Runtime` and `Rivals` now run Lync v4.0.3 alongside BlinkBlox on the same schemas,
+  including state; [Compared with Lync](/BlinkBlox/guides/compared-with-lync/) and
   [Coming from Lync](/BlinkBlox/guides/coming-from-lync/) cover the parity and migration path.
 
 ### Changed
