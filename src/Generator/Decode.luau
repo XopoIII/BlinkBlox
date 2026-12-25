@@ -89,7 +89,7 @@ end
 local function Loops(Node: Parser.TypeNode?): boolean
 	if not Node then
 		return false
-	elseif Node.Type == "Array" or Node.Type == "Map" then
+	elseif Node.Type == "Array" or Node.Type == "Map" or Node.Type == "Alphabet" then
 		return true
 	elseif Node.Type == "Optional" then
 		return Loops(Node.Value.Of)

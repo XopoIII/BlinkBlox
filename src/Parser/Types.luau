@@ -29,6 +29,7 @@ type TagEnum = ParserClass.TagEnum
 type Struct = ParserClass.Struct
 type Primitive = ParserClass.Primitive
 type Tuple = ParserClass.Tuple
+type Alphabet = ParserClass.Alphabet
 
 local KEYWORDS = Grammar.KEYWORDS
 local PRIMITIVES = Settings.Primtives
@@ -60,6 +61,8 @@ local function KeywordBody(self: Parser, Value: string, Name: Token, AllowType: 
 		return self:Primitive(Name)
 	elseif Value == "struct" then
 		return self:Struct(Name)
+	elseif Value == "alphabet" then
+		return self:Alphabet(Name)
 	end
 
 	return nil
@@ -257,6 +260,62 @@ function Parser.Primitive(self: Parser, Name: Token): Primitive
 		},
 		Tokens = {
 			Primitive = Token,
+		},
+	}
+end
+
+function Parser.Alphabet(self: Parser, Name: Token): Alphabet
+	self:Consume("OpenParentheses")
+	local SymbolsToken = self:Consume("String")
+	local Text = SymbolsToken.Value
+	if #Text == 0 or #Text > 64 then
+		self:Diagnostic(Error.AnalyzeInvalidRangeType, "An alphabet must hold 1 to 64 symbols")
+			:Primary(SymbolsToken, "Write the allowed characters between quotes")
+			:Emit()
+	end
+
+	local Symbols: { string } = {}
+	local Seen: { [string]: boolean } = {}
+	for Index = 1, #Text do
+		local Symbol = string.sub(Text, Index, Index)
+		if Seen[Symbol] then
+			self:Diagnostic(Error.AnalyzeInvalidRangeType, "An alphabet cannot repeat a symbol")
+				:Primary(SymbolsToken, `Write each symbol once`)
+				:Emit()
+		end
+		Seen[Symbol] = true
+		table.insert(Symbols, Symbol)
+	end
+
+	self:Consume("Comma")
+	local MinToken = self:Consume("Number")
+	local Min = tonumber(MinToken.Value)
+	if not Min or Min < 0 or Min % 1 ~= 0 then
+		self:Diagnostic(Error.AnalyzeInvalidRange, "Expected a whole minimum length")
+			:Primary(MinToken, "Write a whole number from 0")
+			:Emit()
+	end
+	self:Consume("Comma")
+	local MaxToken = self:Consume("Number")
+	local Max = tonumber(MaxToken.Value)
+	local Lower = Min :: number
+	local Upper = Max :: number
+	if not Max or Upper < Lower or Upper > 65535 or Upper % 1 ~= 0 then
+		self:Diagnostic(Error.AnalyzeInvalidRange, "Expected a whole maximum length up to 65535")
+			:Primary(MaxToken, "Write a whole number at least the minimum")
+			:Emit()
+	end
+	self:Consume("CloseParentheses")
+
+	return {
+		Type = "Alphabet",
+		Name = Name.Value,
+		Value = {
+			Symbols = Symbols,
+			Range = Settings.NumberRange.new(Lower, Upper),
+		},
+		Tokens = {
+			Alphabet = SymbolsToken,
 		},
 	}
 end

@@ -25,6 +25,7 @@ unreliable event that cannot fit in
 | `f64` | 8 |
 | `vlq` | 1 to 8 bytes: seven bits a byte, whole numbers from 0 below 2^53 |
 | `vli` | 1 to 8 bytes: zigzag varint, whole numbers with magnitude below 2^52 |
+| `alphabet("0123", 1, 32)` | 2 bytes of length, then the symbols packed into the fewest bits; each character must come from the alphabet |
 | `boolean` | 1 **bit**, [shared](#booleans-and-optionals-share-a-bitfield) with neighbouring booleans |
 | `T?` | 1 bit, plus `T` when present. `Instance?` costs nothing extra |
 | `string(N)`, `buffer(N)` | `N` -- an exact length has no prefix |

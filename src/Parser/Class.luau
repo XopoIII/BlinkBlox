@@ -43,6 +43,7 @@ export type StampSettings = AST.StampSettings
 export type Function = AST.Function
 export type ScopeNode = AST.ScopeNode
 export type StateNode = AST.State
+export type Alphabet = AST.Alphabet
 
 type Bucket = Grammar.Bucket
 
@@ -132,6 +133,7 @@ export type Methods = {
 	TagEnum: (self: Parser, Tag: Token, Name: Token) -> TagEnum,
 	Tuple: (self: Parser, Name: Token) -> Tuple,
 	Struct: (self: Parser, Name: Token) -> Struct,
+	Alphabet: (self: Parser, Name: Token) -> Alphabet,
 }
 
 --- `Active`: files whose parse has STARTED and not yet finished, which is what makes a cycle.

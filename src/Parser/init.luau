@@ -56,6 +56,7 @@ export type StreamSettings = Class.StreamSettings
 export type StampSettings = Class.StampSettings
 export type Function = Class.Function
 export type StateNode = Class.StateNode
+export type Alphabet = Class.Alphabet
 export type ScopeNode = Class.ScopeNode
 
 export type Parser = Class.Parser

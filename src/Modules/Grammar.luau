@@ -25,6 +25,7 @@ export type Declarations =
 	| "State"
 	| "Scope"
 	| "Optional"
+	| "Alphabet"
 
 export type EventOption = {
 	Key: string,
@@ -237,6 +238,12 @@ Grammar.KEYWORDS = {
 		Class = "Scope",
 		Generics = false,
 		Exportable = false,
+	},
+	alphabet = {
+		Type = "Alphabet",
+		Class = "Type",
+		Generics = false,
+		Exportable = true,
 	},
 } :: { [string]: Keyword }
 

@@ -57,6 +57,8 @@ function Generators.UserType(Declaration: Type, Read: Blocks.Block, Write: Block
 		Declarations.Array(Declaration, Read, Write, Target)
 	elseif Declaration.Type == "Optional" then
 		Declarations.Optional(Declaration, Read, Write, Target)
+	elseif Declaration.Type == "Alphabet" then
+		Declarations.Alphabet(Declaration, Read, Write, Target)
 	end
 end
 
@@ -139,6 +141,8 @@ function Generators.LuauType(
 	elseif Declaration.Type == "Optional" then
 		local Value = Declaration.Value
 		Type = `{Generators.LuauType(Value.Of)}?`
+	elseif Declaration.Type == "Alphabet" then
+		Type = "string"
 	end
 
 	--> Generalized type generation, works for everything except tuples

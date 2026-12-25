@@ -464,6 +464,13 @@ function Measure(Node: Node): Measurement
 		return Result
 	elseif Kind == "TagEnum" then
 		return MeasureTagEnum(Node)
+	elseif Kind == "Alphabet" then
+		local Bits = IndexBits(#Node.Value.Symbols)
+		local Range: NumberRange = Node.Value.Range
+		local Result = Empty()
+		Result.Min = 2 + math.ceil((Range.Min * Bits) / 8)
+		Result.Max = 2 + math.ceil((Range.Max * Bits) / 8)
+		return Result
 	elseif Kind == "Struct" or Kind == "Tuple" then
 		return MeasureFields(Node)
 	end

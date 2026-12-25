@@ -454,6 +454,7 @@ return {
 		event = true,
 		["function"] = true,
 		state = true,
+		alphabet = true,
 
 		scope = true,
 		option = true,
