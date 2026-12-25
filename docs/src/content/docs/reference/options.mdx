@@ -33,11 +33,14 @@ page explains each one in full.
 | [`InboundBurst`](/BlinkBlox/language/options/#inboundbytespersecond-inboundburst) | whole number, at least `MaxPacketSize` and 128 | the larger of `InboundBytesPerSecond` and `MaxPacketSize` (65536) | The most inbound budget a player may bank. |
 | [`OutboundBytesPerSecond`](/BlinkBlox/language/options/#outboundbytespersecond-outboundburst) | whole number | none | Bytes a second the server sends each player before it leaves out a `Priority: Low` send. |
 | [`OutboundBurst`](/BlinkBlox/language/options/#outboundbytespersecond-outboundburst) | whole number | `OutboundBytesPerSecond` | The most outbound budget a player may bank. |
+| [`StateBytesPerSecond`](/BlinkBlox/language/options/#statebytespersecond) | bytes | `32768` | The per-player budget for server `state` replication; at least 1024 bytes per flush, the rest deferred in order. |
 | [`MaxUnreliableSize`](/BlinkBlox/language/options/#maxunreliablesize) | whole number | `980` | Largest unreliable payload, 6 bytes per Instance included, checked at compile time and on send. |
 | [`DefaultRate`](/BlinkBlox/language/options/#defaultrate-requirerates) | whole number | none | Events per second per player for every inbound event and function without its own `Rate`. |
 | [`RequireRates`](/BlinkBlox/language/options/#defaultrate-requirerates) | boolean | `false` | Make an inbound event or function with no effective rate a compile error (`E3020`). |
 | [`Predict`](/BlinkBlox/language/options/#predict) | boolean | `false` | Add `Predict` to every event this side listens to (not polled ones): it delivers to local listeners without a remote. |
 | [`InvocationTimeout`](/BlinkBlox/language/options/#invocationtimeout) | whole number | `10` | Seconds before an unanswered `Invoke` fails. |
+| [`Validators`](/BlinkBlox/language/options/#validators) | Luau path string | none | The module whose functions `Validate:` hooks on events and functions call before listeners. |
+| [`Codecs`](/BlinkBlox/language/options/#codecs) | Luau path string | none | The module that supplies `Lift`/`Lower` for `converter` declarations. |
 | [`ClientConnectTimeout`](/BlinkBlox/language/options/#clientconnecttimeout) | number above zero | none; wait for ever | Seconds the client waits for the remotes before it returns a module with `Connected` false and every entry point stubbed. |
 | [`AutoStart`](/BlinkBlox/language/options/#autostart) | boolean | `true` | `false`: the server module creates and connects nothing until the game calls `Start()`. |
 | [`TrafficStats`](/BlinkBlox/language/options/#trafficstats) | boolean | `false` | Count bytes, events and packets sent and received, per event and per channel, behind `GetTrafficStats()` and `ResetTrafficStats()`. Emits nothing when off. |

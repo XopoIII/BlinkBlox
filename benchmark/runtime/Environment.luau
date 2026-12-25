@@ -14,6 +14,14 @@
 local luau = require("@lune/luau")
 local task = require("@lune/task")
 
+--> Roblox's `Vector3.new` returns the value `buffer.writevectorf32x3` takes, which in LuneBlox is
+--> its Luau vector primitive. `@lune/roblox`'s userdata is not accepted by that buffer function.
+local Vector3 = {
+	new = function(X: number, Y: number, Z: number): any
+		return vector.create(X, Y, Z)
+	end,
+}
+
 local Environment = {}
 
 export type Remote = {
@@ -139,7 +147,8 @@ end
 
 --> The globals Roblox provides and Lune does not, as locals ahead of the module's own code. They go
 --> after the directives: `--!native` and `--!optimize` count only above the first line of code.
-local PRELUDE = "local game, task, warn, _G, Instance = ...\n"
+--> Vector3 is passed as well: Luau 0.751 packs three f32 fields through buffer.writevectorf32x3.
+local PRELUDE = "local game, task, warn, _G, Instance, Vector3 = ...\n"
 
 local function Prepare(Source: string, Native: boolean, Prelude: string?): string
 	local Lines = string.split(Source, "\n")
@@ -177,7 +186,7 @@ local function Load(Name: string, Source: string, Native: boolean, IsServer: boo
 		end,
 	}
 
-	return Chunk(Game(IsServer, Remotes), task, function() end, {}, Instance)
+	return Chunk(Game(IsServer, Remotes), task, function() end, {}, Instance, Vector3)
 end
 
 export type Pair = {

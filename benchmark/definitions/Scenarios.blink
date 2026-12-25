@@ -29,12 +29,39 @@ event Snapshot {
 	Data: Unit
 }
 
--- A client's input, a few a frame, unreliable.
+-- Small client inputs, unreliable.
 event Input {
 	From: Client,
 	Type: Unreliable,
 	Call: SingleSync,
 	Data: struct { move: u8, turn: i16, jump: boolean, sprint: boolean }
+}
+
+-- Server-owned record sets, replicated with field deltas rather than hand-written events.
+-- `FastUnits` sends its moving `x` through `Newest` and the remaining fields reliably.
+state Units {
+	Record: struct {
+		id: u16,
+		x: f32,
+		y: f32,
+		z: f32,
+		health: u8,
+		moving: boolean,
+		crouched: boolean
+	}
+}
+
+state FastUnits {
+	Newest: { x: 1000000 },
+	Record: struct {
+		id: u16,
+		x: f32,
+		y: f32,
+		z: f32,
+		health: u8,
+		moving: boolean,
+		crouched: boolean
+	}
 }
 
 -- A client naming a part, reliable.

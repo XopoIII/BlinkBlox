@@ -7,6 +7,62 @@ A line marked **Recompile both modules** means a client and a server must be gen
 release to talk to each other; the schema signature added in 0.23.0 makes a mismatch refuse at
 startup instead of misreading packets.
 
+## 1.8.0 - 2026-12-25
+
+The state release: server-owned replicated record sets, validation hooks, new wire types, per-call
+timeouts and Lync parity. Schemas that use none of the new declarations compile exactly as 1.7.0
+did, with the same signature and bytes. A schema using `state` needs both sides built with 1.8.0.
+
+### Added
+
+- **`state` declarations.** Server-owned sets of records replicated to the clients that may see them:
+  - `Record` is an inline `struct` of 1 to 32 fields, records have whole-number ids from `0` to
+    `4294967295`, and worst-case records must be bounded to at most 1,000,000 bytes; at most 254
+    states fit a schema (`E3038`).
+  - Server API: `Add(Id, Value)`, `Update(Id, Value)`, `Remove(Id)`, `Clear()`, `Get(Id)`, and for
+    keyed states `Audience(Key, To)` accepting a `Player`, a player list, a `Group`, `"all"` or `nil`.
+  - Client API: `Get(Id)`, `OnAdded`, `OnChanged` and `OnRemoved`; only changed fields travel, as
+    `Add` (whole record), `Update` (32-bit field mask and delta) or `Remove`, with exact field
+    comparison and no per-state `Epsilon`.
+  - `Newest: { Field: Hz }` moves a non-key field onto the unreliable channel with a 16-bit
+    sequence number and per-field rate; its worst case including the 13-byte header must fit
+    `MaxUnreliableSize`.
+  - `option StateBytesPerSecond` (default 32768) budgets state bytes per player per flush, with at
+    least 1024 bytes a flush and the remainder deferred in order rather than dropped.
+  - State sections share the common reliable batch under one reserved event index, and `Newest`
+    updates share the common unreliable batch under another; no separate state remotes are created.
+    The reserved indices count against the 255 declarations a channel can number (`E3030`), and
+    `TrafficStats` counts state bytes in the common channels.
+  - `Net.Group()` returns a player list with `Add`, `Remove`, `Has` and `Clear`, accepted by
+    `FireList` and state audiences.
+- **Validate hooks.** `Validate: FunctionName` on an event or `function`, with
+  `option Validators = "path.to.module"`, calls `Validators.FunctionName(...)` with the listener's
+  arguments before it runs (`Player` first on the server). Returning `nil` or `true` accepts the
+  value; anything else drops the event or fails the call. Missing the option is `E3040`.
+- **New types and converters.** `alphabet("symbols", min, max)` stores 1 to 64 unique symbols with
+  a 16-bit length bound and bit-packed characters; `vlq` (0 below `2^53`) and `vli` (magnitude below
+  `2^52`) add varints; `converter Name { Wire: <Type> }` with `option Codecs` calls
+  `Codecs.<Name>.Lift`/`Lower` for a custom Luau type (`E3039` without the option).
+- **Per-call timeout.** `Invoke` accepts an optional trailing `Timeout` in seconds, overriding
+  `InvocationTimeout` for that call only.
+- **Benchmarks and docs.** `State` and `StateNewest` scenarios measure state replication to 50
+  players; [Compared with Lync](/BlinkBlox/guides/compared-with-lync/) and
+  [Coming from Lync](/BlinkBlox/guides/coming-from-lync/) cover the parity and migration path.
+
+### Changed
+
+- `TrafficStats` now counts state traffic on the reliable and unreliable channels.
+- The schema signature includes state declarations (`S2` line), including `Newest` scheduling.
+- The benchmark harness passes `Vector3` as the Luau vector primitive so vector packing works on
+  LuneBlox 0.16.0.
+
+### Validation
+
+- `luneblox run Test --yes` passes, including new state, validate, codec, type and load tests; the
+  state goldens are regenerated and other goldens are unchanged.
+- `stylua`, `selene`, `luau-lsp` (old solver), strict directives, file-size and version gates pass;
+  the docs site builds with internal links valid.
+
 ## 1.7.0 - 2026-12-24
 
 A source-only release: the generated wire format is unchanged, and modules from 1.6.6 and 1.7.0

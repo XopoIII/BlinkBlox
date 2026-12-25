@@ -57,6 +57,7 @@ const sidebar = [
 			'guides/securing-the-server',
 			'guides/server-authoritative-movement',
 			'guides/hand-written-buffers',
+			'guides/compared-with-lync',
 			'guides/common-pitfalls',
 			'guides/places-without-a-server',
 			'guides/bandwidth',

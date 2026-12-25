@@ -625,6 +625,28 @@ With `--batch`:
 |StreamWorld|interpreted|0.001|0.013|0.003|1.0|13050.0|
 |StreamPerPlayer|interpreted|0.008|0.087|0.001|50.0|1000.0|
 
+## State
+
+`luneblox run Scenarios -- State` times server-owned `state` sets rather than hand-written events. Each scenario holds
+16 records of the `Unit` struct and updates every record once a frame for 50 players; the observed client decodes the
+updates. `State` sends each record's changed fields as a reliable `state` delta. `StateNewest` moves `x` to a `Newest`
+field, so `x` travels in the unreliable batch and the other changed fields stay reliable; each record changes twice a
+frame. Each `Add`/`Update` validates the record on the server before storing it, each flush diffs against the last
+record sent to that player, and each state section rides the player's common reliable or unreliable batch. Every
+figure is the median of five runs on 2026-12-25 on the same Intel Core i7-13700K with LuneBlox 0.16.0 (Luau 0.751),
+each cell in its own process:
+
+|Scenario|Code|Fire median|Flush median|Decode median|Remote calls/frame|Bytes/frame|
+|---|---|---|---|---|---|---|
+|State|native|0.003|0.465|0.009|50.0|15933.5|
+|StateNewest|native|0.004|1.008|0.019|100.0|26333.5|
+|State|interpreted|0.010|1.271|0.022|50.0|15933.5|
+|StateNewest|interpreted|0.010|2.524|0.041|100.0|26333.5|
+
+`Remote calls/frame` and `Bytes/frame` are summed over all 50 players: reliable state is one `FireClient` a player
+(50), and `StateNewest` adds one unreliable `FireClient` a player (100). `Bytes/frame` is the sum of the packets'
+lengths over all recipients.
+
 ## Many events
 
 `luneblox run Scenarios -- ManyEvents` sends 100 reliable events a frame spread over the 128 `Many` declarations of

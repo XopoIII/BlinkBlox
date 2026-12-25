@@ -325,6 +325,26 @@ Streams have no counterpart in the other tools. `luneblox run Scenarios` times t
 stream of 16 units to 50 players takes one `FireAllClients` a frame and 0.006 ms to flush natively,
 and a stream held per player 0.039 ms for all fifty (0.012 and 0.076 interpreted).
 
+## State
+
+`state` is BlinkBlox-only too. `State` updates 16 records a frame for 50 players, sending each record's
+changed fields as a reliable delta to each player; `StateNewest` moves `x` into a `Newest` field, so it
+travels in the unreliable batch while the other fields stay reliable. On the i7-13700K with LuneBlox
+0.16.0 (Luau 0.751), medians of five runs in ms a frame on 2026-12-25:
+
+| Scenario | Code | Fire | Flush | Decode | Calls/frame | Bytes/frame |
+|---|---|---|---|---|---|---|
+| **State** | native | 0.003 | 0.465 | 0.009 | 50 | 15,933.5 |
+| **StateNewest** | native | 0.004 | 1.008 | 0.019 | 100 | 26,333.5 |
+| **State** | interpreted | 0.010 | 1.271 | 0.022 | 50 | 15,933.5 |
+| **StateNewest** | interpreted | 0.010 | 2.524 | 0.041 | 100 | 26,333.5 |
+
+The calls and bytes are summed over the 50 players: reliable state is one `FireClient` a player, and
+`StateNewest` adds one unreliable `FireClient` a player. Each `Add`/`Update` validates the record before
+storing it, each flush diffs against what was last sent, and state sections ride the same reliable or
+unreliable batch as events. Full notes are in
+[`benchmark/Benchmarks.md`](https://github.com/XopoIII/BlinkBlox/blob/main/benchmark/Benchmarks.md#state).
+
 ## The cost of a remote call, in Studio
 
 Measured in Studio on the Apple M1: a client firing a 40-byte buffer 240 times a second, or a

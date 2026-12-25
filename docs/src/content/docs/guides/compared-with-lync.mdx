@@ -1,0 +1,92 @@
+---
+title: Compared with Lync
+description: How BlinkBlox's compiled schema compares with Lync's runtime networking -- the same traffic, and the guarantees, validation and tooling each side adds.
+---
+
+[Lync](https://github.com/Axp3cter/Lync) is a runtime networking library: both sides require it,
+describe their schema in Luau or roblox-ts, and build it when `Lync.start()` runs. BlinkBlox is an
+IDL compiler: you write a `.blink` file once, and it generates plain Luau modules for both sides with
+no runtime library beside them. This page compares the two ways of saying the same networking.
+
+## At a glance
+
+| | Lync | BlinkBlox |
+|---|---|---|
+| Where the schema lives | Luau or roblox-ts code | `.blink` source, checked by the compiler, the CLI and the Studio plugin |
+| When the schema is checked | when `Lync.start()` runs | before the game starts: compile-time diagnostics, `--check --json`, `--verify` against committed output |
+| What ships | the runtime library plus the schema | standalone server, client and optional types modules |
+| Mismatched builds | refused by a startup handshake | refused at require time by the schema signature on the reliable remote |
+| Network limits | your own `:validate` checks | `Rate`/`Burst`, `DefaultRate`/`RequireRates`, inbound and outbound byte budgets, `Concurrency` and call timeouts |
+| State sets | `replicate`, `keyBy`, groups, `newest` | `state`, `KeyBy`, audiences, `Newest`, field deltas, per-client budget deferral |
+
+## Declarations and traffic
+
+The mapping table is in [Coming from Lync](/BlinkBlox/guides/coming-from-lync/). In summary, the
+schema features line up:
+
+| Feature | Lync | BlinkBlox |
+|---|---|---|
+| Packets and events | `packet(codec)`, `:unreliable()`, `:newest(hz)`, `:timestamped()` | `event` with `Type: Reliable` / `Unreliable` / `OrderedUnreliable`, [`Stream`](/BlinkBlox/language/streams/) for `newest`, [`Stamp`](/BlinkBlox/language/stamps/) for timestamps |
+| Requests and replies | `query(request, reply)` | `function` with `Yield`, `Data`, `Return`, optional `Timeout` on `Invoke` and server-side `Concurrency` |
+| Replicated sets | `replicate(struct):keyBy("field")`, `group()`, `all`, `:newest` | [`state`](/BlinkBlox/language/state/) with inline `Record`, `KeyBy`, `Audience`, `Newest`, `Get`/`OnAdded`/`OnChanged`/`OnRemoved` |
+| Custom checks | `:validate(fn)` | `Validate: FunctionName` and [`option Validators`](/BlinkBlox/language/options/#validators), for events and functions, alongside schema ranges and lengths checked by the compiler |
+| Custom codecs | codecs by shape and name | `converter Name { Wire: ... }` and [`option Codecs`](/BlinkBlox/language/options/#codecs), plus built-in [`alphabet`](/BlinkBlox/language/types/#strings), [`vlq`/`vli`](/BlinkBlox/language/types/#numbers), fixed-point and quantized numbers |
+| Roblox types | instances, vectors, CFrames, colours and the rest | the same primitives and Roblox datatypes, including `CFrame<quat>`, `Vector2`, `UDim`, `ColorSequence`, `PhysicalProperties`, `Ray` and `Region3` |
+| Schema organisation | modules and shared codecs | scopes, imports, generics and profiles, with per-profile compilation |
+
+A `:validate` equivalent in BlinkBlox returns `nil` or `true` to accept; any other return drops the
+event or fails the call before its listener runs. Schema ranges, lengths and enum values are
+checked by the generated receiver before a listener is reached, not only at runtime when a value
+happens to arrive.
+
+## What BlinkBlox adds
+
+- **Compile-time guarantees.** The compiler reports schema errors with stable codes before anything
+  runs (`E3030` channel capacity, `E3038` state limits, `E3039` converters without `option Codecs`,
+  `E3040` hooks without `option Validators`, and the rest of the
+  [diagnostics reference](/BlinkBlox/reference/diagnostics/)). `--check --json` hands the same
+  diagnostics to editors and CI, and `--verify` fails a build whose committed generated modules no
+  longer match the schema.
+- **Signature and wire checks.** The client and server exchange a schema signature on the reliable
+  remote and refuse to run against a different schema instead of misreading packets. A wire
+  version sits in the same signature, and byte-level wire goldens in the test suite catch format
+  changes.
+- **Generated modules are ordinary Luau.** There is no runtime schema builder to require: the
+  generated server, client and optional shared types module are readable Luau with `--!strict`
+  types, exported `Read`/`Write` functions, `Limits`/`Rates` tables and optional TypeScript
+  declarations. They can be committed, reviewed, typechecked and shipped on their own.
+- **Budgets and limits built in.** Inbound packet size, event count and Instance count limits, the
+  inbound byte budget, `Rate`/`Burst` clipping (with `RateLimitHandler`), `Priority: Low` outbound
+  shedding, state deferral (`StateBytesPerSecond`), invocation timeouts and per-call `Timeout` all
+  come from options and declarations rather than hand-written checks.
+- **Observability and tooling.** [`option TrafficStats`](/BlinkBlox/language/options/#trafficstats)
+  counts bytes and packets per event and per channel; `SetDecodeErrorHandler`,
+  `SetPacketDropHandler` and `SetListenerErrorHandler` separate game reports from library warnings;
+  the CLI, Studio plugin, TypeScript output and [benchmarks](/BlinkBlox/guides/benchmarks/) round
+  out the workflow.
+
+## Where Lync keeps an advantage
+
+- **Record size.** Lync's state sets allow up to 64 record fields; BlinkBlox `state` records hold up
+  to 32 fields so the changed-field delta fits one 32-bit mask.
+- **Runtime schema construction.** Lync schemas are Luau or roblox-ts values built when `start()`
+  runs; BlinkBlox compiles a `.blink` file at build time. A schema generated dynamically at runtime
+  by game code is not something BlinkBlox's compiler can see.
+- **Table-shaped state.** Lync's records are Luau tables assembled at runtime; BlinkBlox's `state`
+  records are inline structs with declared field types, compared exactly field by field (there is no
+  per-state `Epsilon`).
+
+## State and performance
+
+Both models send only what changed. In BlinkBlox, a `state` flush diffs each record against what
+that player was last sent, encodes field deltas into a section of the common reliable batch, and
+sends `Newest` fields as sequenced updates in the common unreliable batch; the per-player budget
+defers the rest in order. The [benchmarks](/BlinkBlox/guides/benchmarks/#state) include `State` and
+`StateNewest` scenarios that measure the fire, flush and decode costs for 16 records updated every
+frame to 50 players.
+
+## Moving a Lync game
+
+Follow [Coming from Lync](/BlinkBlox/guides/coming-from-lync/) for the declaration-by-declaration
+mapping and codec table. The generated API keeps the same shape for listeners and requests, so most
+call sites change only the way the schema is declared.

@@ -12,6 +12,13 @@ local task = require("@lune/task")
 
 local Environment = require("./Environment")
 
+--> The `Vector3` the generated packing helpers expect; see Environment.luau.
+local Vector3 = {
+	new = function(X: number, Y: number, Z: number): any
+		return vector.create(X, Y, Z)
+	end,
+}
+
 local Crowd = {}
 
 export type Packet = { Buffer: buffer, Instances: { any } }
@@ -156,8 +163,8 @@ function Crowd.Part(Name: string): any
 	return Part
 end
 
-local PRELUDE = "local game, task, warn, _G, Instance = ...\n"
-local PRELUDE_TYPEOF = "local game, task, warn, _G, Instance, typeof = ...\n"
+local PRELUDE = "local game, task, warn, _G, Instance, Vector3 = ...\n"
+local PRELUDE_TYPEOF = "local game, task, warn, _G, Instance, Vector3, typeof = ...\n"
 
 --- A server with `Count` players and one client, the first player's. `Instances` replaces `typeof`
 --- so that the mock Instances pass the modules' checks.
@@ -226,7 +233,7 @@ function Crowd.Load(
 	local Prelude = if Instances then PRELUDE_TYPEOF else PRELUDE
 	local function Load(Name: string, Source: string, IsServer: boolean)
 		local Chunk = Environment.Chunk(Name, Source, Native, Prelude)
-		return Chunk(Game(IsServer, Services), task, function() end, {}, Instance, MockTypeof)
+		return Chunk(Game(IsServer, Services), task, function() end, {}, Instance, Vector3, MockTypeof)
 	end
 
 	local Server = Load("Server", ServerSource, true)

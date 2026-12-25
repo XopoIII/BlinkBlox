@@ -8,7 +8,9 @@ describe their schema in Luau or roblox-ts, and compile it when `Lync.start()` r
 compiler: you describe the same traffic in a `.blink` file, and it generates plain Luau modules for
 both sides with no runtime library beside them.
 
-This page maps the common declarations first, then the features that work differently.
+This page maps the common declarations first, then the features that work differently. For a
+side-by-side view of the two models, the guarantees each gives and where BlinkBlox adds checks and
+tooling, see [Compared with Lync](/BlinkBlox/guides/compared-with-lync/).
 
 ## Declarations
 
@@ -37,6 +39,8 @@ Codecs map by shape as well as name:
 | `vec2()`, `vec3()`, `cframe()`, `color3()` | `Vector2`, `vector`, `CFrame`, `Color3` |
 | `inst("Class")` | `Instance(Class)` |
 | `rotation.quat(deg)` | `CFrame<quat>` with quaternion rotation |
+| custom codecs | `converter Name { Wire: ... }` with [`option Codecs`](/BlinkBlox/language/options/#codecs) |
+| alphabet strings, varints | `alphabet("symbols", min, max)`, `vlq`, `vli` |
 
 ## Behaviour that differs
 
@@ -47,14 +51,18 @@ Codecs map by shape as well as name:
   Lync through its handshake, BlinkBlox through the schema signature on the remote.
 - **Rate limits.** Lync has no built-in limiter: a `:validate` check reads `context.last` and drops
   fast callers. BlinkBlox has `Rate` and `Burst` on every inbound event and function, per player,
-  with `DefaultRate` / `RequireRates` for whole-schema defaults.
+  with `DefaultRate` / `RequireRates` for whole-schema defaults. See
+  [Compared with Lync](/BlinkBlox/guides/compared-with-lync/) for the full side-by-side.
 - **Custom checks.** A Lync `:validate(fn)` runs before a listener. BlinkBlox checks ranges and
-  lengths in the schema; any rule of the game's own belongs in the listener or in a range wide
-  enough to carry it.
+  lengths in the schema at compile time and on receive, and a `Validate: FunctionName` hook with
+  [`option Validators`](/BlinkBlox/language/options/#validators) runs the named game function before
+  a listener or function handler; returning `nil` or `true` accepts, anything else drops the event
+  or fails the call.
 - **State.** Lync's sets support up to 64 record fields and an optional unreliable `:newest` field;
-  BlinkBlox `state` records hold up to 32 fields and are sent reliably with per-client budget
-  deferral (`option StateBytesPerSecond`). `Get`, `OnAdded`, `OnChanged` and `OnRemoved` match the
-  set callbacks closely.
+  BlinkBlox `state` records hold up to 32 fields, support field deltas, audiences (`Player`, a list,
+  a [`Group`](/BlinkBlox/language/state/#server), or `"all"`), per-client budget deferral
+  (`option StateBytesPerSecond`), and `Newest` fields sent unreliably with a sequence number.
+  `Get`, `OnAdded`, `OnChanged` and `OnRemoved` match the set callbacks closely.
 - **Queries.** Lync allows 64 running responders per client. BlinkBlox gives each function an
   optional `Concurrency` limit and 32 calls in flight per sender.
 - **Flushing.** Lync calls `flush()` every frame. BlinkBlox batches reliable traffic automatically

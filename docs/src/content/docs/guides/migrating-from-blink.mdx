@@ -6,7 +6,7 @@ description: Moving a game from upstream Blink 0.18.x to the current BlinkBlox -
 import { Aside, Steps } from '@astrojs/starlight/components';
 
 BlinkBlox forked from upstream Blink at `v0.18.8`, and was called Blink until 0.28.0. The current
-release is 1.7.0. A schema written for Blink 0.18.x is a BlinkBlox schema: the language only grew.
+release is 1.8.0. A schema written for Blink 0.18.x is a BlinkBlox schema: the language only grew.
 What changes is the compiler's name, the bytes on the wire, a handful of schemas it now refuses, and
 some runtime behaviour on the server.
 
@@ -176,7 +176,7 @@ but more than a version bump.
   A game that sends more than that from one client must raise it. Refusals reach the rate-limit
   handler with `Event` nil, which is why the handler's `Event` is `string?` since 0.27.0.
 - **The binary and release assets are renamed** from `blink` to `blinkblox` (0.28.0). Replace the
-  tool's line in `rokit.toml` with `blinkblox = "XopoIII/BlinkBlox@1.7.0"`, or run
+  tool's line in `rokit.toml` with `blinkblox = "XopoIII/BlinkBlox@1.8.0"`, or run
   `rokit add XopoIII/BlinkBlox blinkblox`, and update scripts that call `blink`. Rokit may ask you to
   trust the tool again under its new name (`rokit trust XopoIII/BlinkBlox`). The remotes,
   `_G._BLINK` and the `.blink` extension keep their names.

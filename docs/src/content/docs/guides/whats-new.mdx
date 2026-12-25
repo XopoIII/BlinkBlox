@@ -5,10 +5,30 @@ description: Highlights of each BlinkBlox release -- 1.6's inlined writes and ba
 
 import { Aside } from '@astrojs/starlight/components';
 
-The current release is 1.7.0. This page keeps highlights from recent releases and an archive of
+The current release is 1.8.0. This page keeps highlights from recent releases and an archive of
 older ones for reference. Entries before 1.0 describe earlier versions of the fork; for what the
 compiler does now, read the language and reference pages. Every release is in the
 [Changelog](/BlinkBlox/changelog/).
+
+## 1.8.0
+
+The state release: server-owned replicated record sets, validation hooks, new wire types, per-call
+timeouts and Lync parity.
+
+- **`state` declarations** replicate sets of records with field deltas, keyed audiences (`Player`,
+  lists, `Group` or `"all"`), per-player `StateBytesPerSecond` budgets, and `Newest` fields sent
+  unreliably with a sequence number. State sections ride the common reliable batch and `Newest`
+  updates the common unreliable batch; `Net.Group()` returns a player list for `FireList` and state
+  audiences. See [State](/BlinkBlox/language/state/).
+- **`Validate:` hooks** on events and functions run `option Validators` functions before listeners;
+  `nil` or `true` accepts, any other return drops the event or fails the call. Schema ranges and
+  lengths remain checked by the compiler and receiver.
+- **New types and codecs:** `alphabet(...)` strings, `vlq`/`vli` varints, and `converter`
+  declarations with `option Codecs` (`Lift`/`Lower`). Per-call `Timeout` on `Invoke` overrides
+  `InvocationTimeout` for one call.
+- **Lync comparison and migration:** [Compared with Lync](/BlinkBlox/guides/compared-with-lync/) and
+  [Coming from Lync](/BlinkBlox/guides/coming-from-lync/) map the two models, and the benchmark page
+  adds `State` and `StateNewest` scenarios.
 
 ## 1.7.0
 

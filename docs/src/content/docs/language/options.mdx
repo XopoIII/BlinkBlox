@@ -60,9 +60,12 @@ A few rules hold for all of them:
 | `InboundBurst` | bytes | the larger of the above and `MaxPacketSize` | [Inbound limits](#inboundbytespersecond-inboundburst) |
 | `OutboundBytesPerSecond` | bytes | none | [Outbound budget](#outboundbytespersecond-outboundburst) |
 | `OutboundBurst` | bytes | one second of the above | [Outbound budget](#outboundbytespersecond-outboundburst) |
+| `StateBytesPerSecond` | bytes | `32768` | [Outbound budget](#statebytespersecond) |
 | `DefaultRate` | events a second | none | [Rate limits](#defaultrate-requirerates) |
 | `RequireRates` | boolean | `false` | [Rate limits](#defaultrate-requirerates) |
 | `InvocationTimeout` | seconds | `10` | [Invocations](#invocationtimeout) |
+| `Validators` | Luau path | none | [Validation](#validators) |
+| `Codecs` | Luau path | none | [Validation](#codecs) |
 | `TrafficStats` | boolean | `false` | [Diagnostics](#trafficstats) |
 | `UseColon` | boolean | -- | [Deprecated](#usecolon) |
 
@@ -582,6 +585,36 @@ a number outside an **unranged** integer type wraps silently: `300` sent as a `u
 Give integers a range if their limits matter.
 </Aside>
 
+### `Validators`
+Default: none
+
+The Luau module a `Validate:` hook on an [event](/BlinkBlox/language/events/#validate) or
+[function](/BlinkBlox/language/functions/) names. The generated listening code calls
+`Validators.<FunctionName>(...)` with the listener's arguments (on the server `Player` comes first)
+before the listener runs; returning `nil` or `true` accepts the value, and anything else refuses the
+event or fails the call. The module is required only by a side with a `Validate` hook, and a schema
+using one without this option fails to compile with `E3040`.
+
+```blink
+option Validators = "ReplicatedStorage.NetworkValidators"
+
+event Hit { From: Client, Type: Reliable, Call: SingleSync, Validate: CheckHit, Data: u8 }
+```
+
+### `Codecs`
+Default: none
+
+The Luau module that supplies `Lift(wire)` and `Lower(value)` for every
+[`converter`](/BlinkBlox/language/types/#custom-converters) declaration in the schema. Decoding calls
+`Codecs.<Name>.Lift(wire)` after reading the wire type, and encoding calls `Codecs.<Name>.Lower(value)`
+before writing it. A schema with a converter but without this option fails to compile with `E3039`.
+
+```blink
+option Codecs = "ReplicatedStorage.Codecs"
+
+converter UdimLike { Wire: (u8, u8) }
+```
+
 ### `SyncValidation`
 Default: `true`
 
@@ -759,6 +792,19 @@ player cannot keep up with, and their ping climbs with it; the budget gives the 
 that matter first. A server that stays under what its players can take never notices it.
 
 Without the option the module carries no budget at all, and a send costs what it always did.
+
+### `StateBytesPerSecond`
+Default: `32768` bytes
+
+The per-player budget for server-owned [`state`](/BlinkBlox/language/state/) replication. Each state
+flush charges the bytes it sends a player against that player's bucket; the flush always sends at
+least `1024` bytes, and anything over the budget waits for the next flush in order instead of being
+dropped. A keyed state sends only the records visible to that player's audiences, and reliable
+sections ride the player's common reliable batch while `Newest` fields ride the unreliable one.
+
+```blink
+option StateBytesPerSecond = 16384
+```
 
 ## Rate limits
 

@@ -30,7 +30,7 @@ A `state` block has two fields:
 | `KeyBy` | no | The name of a field whose value picks the audience. Without it every record is visible to every connected client. |
 
 `KeyBy` must name a top-level field of `Record` and that field must be a boolean, a whole number
-type, a string or an enum. A key with no [audience](#audience) reaches nobody.
+type, a string or an enum. A key with no [audience](#server) reaches nobody.
 
 Ids are whole numbers from `0` to `4294967295` and are supplied by the game. The server validates
 every record against the schema before storing it, so a value outside its range throws at `Add` or

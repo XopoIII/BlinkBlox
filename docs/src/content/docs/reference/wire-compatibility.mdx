@@ -43,6 +43,7 @@ order, including those inside scopes and imports:
 |---|---|
 | Event | channel (reliable or unreliable), index, `From`, `Type`, name, and the full `Data` type |
 | Function | index, `From`, name, `Data` and `Return` types |
+| State | name, `KeyBy`, `Newest` fields and rates, and the full inline `Record` type |
 
 A type is included as a whole: every primitive with its range, components, scale and Instance class, struct
 field names, enum values, set flags, tagged-enum tags and variants, and type-pack element names. A
@@ -123,6 +124,7 @@ hashes `WIRE_VERSION`, a number the compiler bumps by hand whenever a type's byt
 | 1.4.1 | No change to the format. `VectorPacking` packs three consecutive plain `f32` fields into one buffer call; both paths write the same twelve bytes. | 1.4.0 onward. |
 | 1.5.0 | No change to the format. `FireAll` writes into the broadcast batch directly. | 1.4.0 onward. |
 | 1.6.0 to 1.7.0 | No change to the format. 1.6.0 inlines the event's write into the Fires that carry it and turns `BatchUnreliable` on by default; 1.6.3 warns on a reliable send to a player who has already left; 1.6.1, 1.6.2, 1.6.4, 1.6.5 and 1.6.6 are toolchain and documentation releases; 1.7.0 adds `OmitComments`, which only strips comments from the generated source. | 1.4.0 onward. |
+| 1.8.0 | `state` declarations added. Existing payloads are unchanged and schemas without state compile to the same signature and bytes as 1.7.0, but a state schema reserves one reliable event index for its sections and, when it has `Newest` fields, one unreliable index, then uses the common reliable and unreliable batches. State schemas need both sides built from 1.8.0; their signature includes the state declarations (`S2`). | 1.4.0 onward for schemas without state; 1.8.0 for schemas with state. |
 
 Modules from different releases with the same `WIRE_VERSION` interoperate, but a fix to how a value is
 read or handled applies only on the side built by the release that has it. Ship both sides from one
@@ -134,5 +136,7 @@ Each channel numbers its declarations with a single byte: reliable events and fu
 channel, `Unreliable` and `OrderedUnreliable` events the other. Since 1.4.0 a channel holds at most
 255 declarations, counting what the schema imports and not counting what its profile leaves out:
 byte 255 is the run marker of [run framing](#releases-that-changed-the-wire), so the compiler refuses a
-256th (`E3030`). Between 0.31.0 and 1.3.9 the limit was 256; before 0.31.0 a 257th compiled and was
+256th (`E3030`). Since 1.8.0 a schema with a `state` reserves one reliable index for state sections
+and a state with `Newest` fields reserves one unreliable index; those reserved indices count against
+the same 255. Between 0.31.0 and 1.3.9 the limit was 256; before 0.31.0 a 257th compiled and was
 sent with the first one's index.

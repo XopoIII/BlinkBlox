@@ -20,6 +20,7 @@
 
 local Lexer = require("../Lexer")
 local Settings = require("../Settings")
+local SizeBits = require("./SizeBits")
 
 type Token = Lexer.Token
 
@@ -86,27 +87,6 @@ local function LengthPrefix(Span: number, Written: boolean): (boolean, number, n
 	end
 
 	return false, 4, 4
-end
-
---- Bytes a set partition costs, mirroring `Prefabs.GetTypeToUseByBits`.
-local function PartitionBytes(Flags: number): number
-	if Flags <= 8 then
-		return 1
-	elseif Flags <= 16 then
-		return 2
-	end
-
-	return 4
-end
-
---- Bits an enum's index or a tag takes: as few as tell `Count` values apart, and at least one.
---- Mirrors `Bits.Width` in the generator.
-local function IndexBits(Count: number): number
-	local Width = 1
-	while 2 ^ Width < Count do
-		Width += 1
-	end
-	return Width
 end
 
 local function ComponentBytes(Component: string?): number
@@ -345,7 +325,7 @@ local function MeasureSet(Node: Node): Measurement
 	local Remaining = Flags
 	while Remaining > 0 do
 		local Partition = math.min(Remaining, 32)
-		Bytes += PartitionBytes(Partition)
+		Bytes += SizeBits.PartitionBytes(Partition)
 		Remaining -= Partition
 	end
 
@@ -409,7 +389,7 @@ local function MeasureTagEnum(Node: Node): Measurement
 
 	--> The tag is bits in the enclosing bitfield, like an enum's index.
 	local Result = Empty()
-	Result.Bits = IndexBits(#Variants)
+	Result.Bits = SizeBits.IndexBits(#Variants)
 	Result.Min = Smallest or 0
 	Result.Max = Largest
 	Result.Refs = Refs
@@ -460,12 +440,12 @@ function Measure(Node: Node): Measurement
 		--> Its index is bits in the enclosing bitfield, as few as tell its values apart and at least
 		--> one; mirrors `Bits.Width` in the generator.
 		local Result = Empty()
-		Result.Bits = IndexBits(#Node.Value.Values)
+		Result.Bits = SizeBits.IndexBits(#Node.Value.Values)
 		return Result
 	elseif Kind == "TagEnum" then
 		return MeasureTagEnum(Node)
 	elseif Kind == "Alphabet" then
-		local Bits = IndexBits(#Node.Value.Symbols)
+		local Bits = SizeBits.IndexBits(#Node.Value.Symbols)
 		local Range: NumberRange = Node.Value.Range
 		local Result = Empty()
 		Result.Min = 2 + math.ceil((Range.Min * Bits) / 8)

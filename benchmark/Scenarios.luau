@@ -10,9 +10,9 @@
 ---
 --- Runtime.luau times a client firing a thousand reliable events a frame at the server, which is one
 --- path of several, and the one the tools compare on. A game also has the server sending to a crowd,
---- small unreliable events every frame, streams, and events carrying Instances; this times those,
---- from definitions/Scenarios.blink, for BlinkBlox alone -- and a game with many events, where the
---- client has to find each one it receives among a hundred and twenty-eight.
+--- small unreliable events every frame, streams, state sets and events carrying Instances; this times
+--- those, from definitions/Scenarios.blink, for BlinkBlox alone -- and a game with many events, where
+--- the client has to find each one it receives among a hundred and twenty-eight.
 ---
 --- Each scenario times three things a frame: the game's calls (Fire, FireAll, Set), the flush that
 --- turns them into remote calls, and the observed receiver decoding what it was sent. It also counts
@@ -147,6 +147,7 @@ local BROADCASTS = 100
 local INPUTS = 8
 local TOUCHES = 100
 local WORLD_UNITS = 16
+local STATE_UNITS = 16
 local MANY = 128
 local MANY_SENDS = 100
 
@@ -283,6 +284,68 @@ local SCENARIOS: { Scenario } = {
 			for Index, Player in Pair.Players do
 				Self.Set(Player, MakeUnit(Index, Frame))
 				Self.Urgent(Player)
+			end
+		end,
+		Flush = function(Pair)
+			Pair.Server.StepReplication()
+		end,
+		Deliver = ToClient,
+	},
+	{
+		Name = "State",
+		Players = CROWD,
+		Expected = STATE_UNITS,
+		Setup = function(Pair, Received)
+			local Ready = assert(Pair.Reliable.Outbox[1], "the client did not send a state ready packet")
+			local Handler = assert(Pair.Reliable.ServerHandler, "the server never connected")
+			for _, Player in Pair.Players do
+				Handler(Player, Ready.Buffer, Ready.Instances)
+			end
+			table.clear(Pair.Reliable.Outbox)
+			for Index = 1, STATE_UNITS do
+				Pair.Server.Units.Add(Index, MakeUnit(Index, 0))
+			end
+			Pair.Server.StepReplication()
+			ToClient(Pair)
+			Pair.Client.Units.OnChanged(function()
+				Received()
+			end)
+			Pair.Reset()
+		end,
+		Fire = function(Pair, Frame)
+			for Index = 1, STATE_UNITS do
+				Pair.Server.Units.Update(Index, MakeUnit(Index, Frame))
+			end
+		end,
+		Flush = function(Pair)
+			Pair.Server.StepReplication()
+		end,
+		Deliver = ToClient,
+	},
+	{
+		Name = "StateNewest",
+		Players = CROWD,
+		Expected = STATE_UNITS * 2,
+		Setup = function(Pair, Received)
+			local Ready = assert(Pair.Reliable.Outbox[1], "the client did not send a state ready packet")
+			local Handler = assert(Pair.Reliable.ServerHandler, "the server never connected")
+			for _, Player in Pair.Players do
+				Handler(Player, Ready.Buffer, Ready.Instances)
+			end
+			table.clear(Pair.Reliable.Outbox)
+			for Index = 1, STATE_UNITS do
+				Pair.Server.FastUnits.Add(Index, MakeUnit(Index, 0))
+			end
+			Pair.Server.StepReplication()
+			ToClient(Pair)
+			Pair.Client.FastUnits.OnChanged(function()
+				Received()
+			end)
+			Pair.Reset()
+		end,
+		Fire = function(Pair, Frame)
+			for Index = 1, STATE_UNITS do
+				Pair.Server.FastUnits.Update(Index, MakeUnit(Index, Frame))
 			end
 		end,
 		Flush = function(Pair)
