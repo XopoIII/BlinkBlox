@@ -17,7 +17,7 @@ local RunService = game:GetService("RunService")
 
 local SerdesFunctions = {}
 local BASE_EVENT_NAME = "StateTest_BLINK"
-local SCHEMA_SIGNATURE = "61523dc52b7cf3c3"
+local SCHEMA_SIGNATURE = "d494fd4d0b200783"
 local REMOTE_NAMES = table.freeze({ Reliable = BASE_EVENT_NAME .. "_RELIABLE_REMOTE", Unreliable = BASE_EVENT_NAME .. "_UNRELIABLE_REMOTE" })
 local SendSize = 64
 local SendOffset = 0
@@ -517,11 +517,29 @@ local EventNames: any = {
     Unreliable = {}
 }
 
+
+--> Roblox drops an unreliable payload past this size and tells nobody. The compiler
+--> refuses schemas that can never fit; this catches the ones that merely overflow at
+--> runtime, and says which event did it. Each Instance sent beside the buffer costs the
+--> payload bytes of its own, measured in Studio, so it counts against the same limit.
+local MAX_UNRELIABLE_SIZE = 980
+local UNRELIABLE_INSTANCE_BYTES = 6
+local function CheckUnreliableSize(Name: string): boolean
+	local Size = SendCursor + #SendInstances * UNRELIABLE_INSTANCE_BYTES
+	if Size <= MAX_UNRELIABLE_SIZE then
+		return true
+	end
+
+	warn(`[BlinkBlox]: Dropped unreliable event "{Name}", {Size} bytes exceeds the {MAX_UNRELIABLE_SIZE} byte limit.`)
+	return false
+end
 local MAX_PACKET_SIZE = 8192
 local MAX_EVENTS_PER_PACKET = 64
 local MAX_INSTANCES_PER_PACKET = 256
 local SerdesEvent = "?"
 local SerdesThread: thread?
+EventNames.Reliable[0] = "State"
+EventNames.Unreliable[0] = "StateNewest"
 if not RunService:IsRunning() then
 	local NOOP = function() end
 	local NOOP_RETURNING = function() return NOOP end
@@ -828,179 +846,111 @@ local function StateClientFire(Set: any, Kind: string, A: any, B: any, C: any)
     end
 end
 
-local function StateClientDecode(Packet: buffer, Refs: any)
-    local PreviousBuffer = RecieveBuffer
-    local PreviousCursor = RecieveCursor
-    local PreviousInstances = RecieveInstances
-    local PreviousInstanceCursor = RecieveInstanceCursor
-
-    RecieveBuffer = Packet
-    RecieveCursor = 0
-    RecieveInstances = if type(Refs) == "table" then Refs else {}
-    RecieveInstanceCursor = 0
-
+local function StateClientDecode()
     local Pending = {}
-    local Length = buffer.len(Packet)
-    local Decoded = true
 
-    local function ReadByte(): number
-        local Value = buffer.readu8(Packet, RecieveCursor)
+    local Sections = buffer.readu8(RecieveBuffer, RecieveCursor)
+    RecieveCursor += 1
+    for _ = 1, Sections do
+        local Set = StateClientSets[buffer.readu8(RecieveBuffer, RecieveCursor)]
         RecieveCursor += 1
-        return Value
-    end
-
-    local function ReadId(): number
-        local Value = buffer.readu32(Packet, RecieveCursor)
-        RecieveCursor += 4
-        return Value
-    end
-
-    local Ok, Failure = pcall(function()
-        while RecieveCursor < Length do
-            local Set = StateClientSets[ReadByte()]
-            if Set == nil then
-                error("state section named an unknown set")
-            end
-            while true do
-                local Op = ReadByte()
-                if Op == 0 then
-                    break
-                elseif Op == 1 then
-                    local Id = ReadId()
-                    local Record = Set.ReadFull()
-                    do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
-                    local Old = Set.Records[Id]
-                    Set.Records[Id] = Record
-                    Set.Seqs[Id] = nil
-                    if Old == nil then
-                        table.insert(Pending, { Set, "Added", Id, Record, nil })
-                    else
-                        table.insert(Pending, { Set, "Changed", Id, Record, Old })
-                    end
-                elseif Op == 2 then
-                    local Id = ReadId()
-                    local Mask = buffer.readu32(Packet, RecieveCursor)
-                    RecieveCursor += 4
-                    local Record = Set.Records[Id]
-                    if Record == nil then
-                        error("state update named a record this client does not hold")
-                    end
-                    local Old = StateCopy(Record)
-                    Set.ReadDelta(Record, Mask)
-                    do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
-                    table.insert(Pending, { Set, "Changed", Id, Record, Old })
-                elseif Op == 3 then
-                    local Id = ReadId()
-                    local Old = Set.Records[Id]
-                    Set.Records[Id] = nil
-                    Set.Seqs[Id] = nil
-                    if Old ~= nil then
-                        table.insert(Pending, { Set, "Removed", Id, "removed", nil })
-                    end
+        if Set == nil then
+            error("state section named an unknown set")
+        end
+        while true do
+            local Op = buffer.readu8(RecieveBuffer, RecieveCursor)
+            RecieveCursor += 1
+            if Op == 0 then
+                break
+            elseif Op == 1 then
+                local Id = buffer.readu32(RecieveBuffer, RecieveCursor)
+                RecieveCursor += 4
+                local Record = Set.ReadFull()
+                do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
+                local Old = Set.Records[Id]
+                Set.Records[Id] = Record
+                Set.Seqs[Id] = nil
+                if Old == nil then
+                    table.insert(Pending, { Set, "Added", Id, Record, nil })
                 else
-                    error(`state op {Op} is not known`)
+                    table.insert(Pending, { Set, "Changed", Id, Record, Old })
                 end
+            elseif Op == 2 then
+                local Id = buffer.readu32(RecieveBuffer, RecieveCursor)
+                RecieveCursor += 4
+                local Mask = buffer.readu32(RecieveBuffer, RecieveCursor)
+                RecieveCursor += 4
+                local Record = Set.Records[Id]
+                if Record == nil then
+                    error("state update named a record this client does not hold")
+                end
+                local Old = StateCopy(Record)
+                Set.ReadDelta(Record, Mask)
+                do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
+                table.insert(Pending, { Set, "Changed", Id, Record, Old })
+            elseif Op == 3 then
+                local Id = buffer.readu32(RecieveBuffer, RecieveCursor)
+                RecieveCursor += 4
+                local Old = Set.Records[Id]
+                Set.Records[Id] = nil
+                Set.Seqs[Id] = nil
+                if Old ~= nil then
+                    table.insert(Pending, { Set, "Removed", Id, "removed", nil })
+                end
+            else
+                error(`state op {Op} is not known`)
             end
         end
-    end)
-
-    RecieveBuffer = PreviousBuffer
-    RecieveCursor = PreviousCursor
-    RecieveInstances = PreviousInstances
-    RecieveInstanceCursor = PreviousInstanceCursor
-    do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
-
-    if not Ok then
-        Decoded = false
-        warn(`[BlinkBlox]: A state packet could not be read: {Failure}`)
     end
-    if Decoded then
-        for _, Entry in Pending do
-            StateClientFire(Entry[1], Entry[2], Entry[3], Entry[4], Entry[5])
-        end
+
+    for _, Entry in Pending do
+        StateClientFire(Entry[1], Entry[2], Entry[3], Entry[4], Entry[5])
     end
 end
 
-local function StateClientDecodeNewest(Packet: buffer, Refs: any)
-    local PreviousBuffer = RecieveBuffer
-    local PreviousCursor = RecieveCursor
-    local PreviousInstances = RecieveInstances
-    local PreviousInstanceCursor = RecieveInstanceCursor
-
-    RecieveBuffer = Packet
-    RecieveCursor = 0
-    RecieveInstances = if type(Refs) == "table" then Refs else {}
-    RecieveInstanceCursor = 0
-
-    local Pending = {}
-    local Length = buffer.len(Packet)
-
-    local Ok, Failure = pcall(function()
-        while RecieveCursor < Length do
-            local Set = StateClientSets[buffer.readu8(Packet, RecieveCursor)]
-            RecieveCursor += 1
-            if Set == nil then
-                error("state lossy section named an unknown set")
-            end
-            local Op = buffer.readu8(Packet, RecieveCursor)
-            RecieveCursor += 1
-            if Op ~= 4 then
-                error(`state lossy op {Op} is not known`)
-            end
-            local Id = buffer.readu32(Packet, RecieveCursor)
-            local Mask = buffer.readu32(Packet, RecieveCursor + 4)
-            local Seq = buffer.readu16(Packet, RecieveCursor + 8)
-            RecieveCursor += 10
-            local Record = Set.Records[Id]
-            if Record ~= nil then
-                local Seqs = Set.Seqs[Id]
-                if Seqs == nil then
-                    Seqs = {}
-                    Set.Seqs[Id] = Seqs
-                end
-                local Last = Seqs[Mask]
-                if Last == nil or ((Seq - Last) % 65536) < 32768 then
-                    Seqs[Mask] = Seq
-                    local Old = StateCopy(Record)
-                    Set.ReadDelta(Record, Mask)
-                    do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
-                    table.insert(Pending, { Set, Id, Record, Old })
-                end
-            end
+local function StateClientDecodeNewest()
+    local Set = StateClientSets[buffer.readu8(RecieveBuffer, RecieveCursor)]
+    RecieveCursor += 1
+    if Set == nil then
+        error("state lossy section named an unknown set")
+    end
+    local Op = buffer.readu8(RecieveBuffer, RecieveCursor)
+    RecieveCursor += 1
+    if Op ~= 4 then
+        error(`state lossy op {Op} is not known`)
+    end
+    local Id = buffer.readu32(RecieveBuffer, RecieveCursor)
+    local Mask = buffer.readu32(RecieveBuffer, RecieveCursor + 4)
+    local Seq = buffer.readu16(RecieveBuffer, RecieveCursor + 8)
+    RecieveCursor += 10
+    local Record = Set.Records[Id]
+    local Apply = false
+    if Record ~= nil then
+        local Seqs = Set.Seqs[Id]
+        if Seqs == nil then
+            Seqs = {}
+            Set.Seqs[Id] = Seqs
         end
-    end)
-
-    RecieveBuffer = PreviousBuffer
-    RecieveCursor = PreviousCursor
-    RecieveInstances = PreviousInstances
-    RecieveInstanceCursor = PreviousInstanceCursor
-    do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
-
-    if not Ok then
-        warn(`[BlinkBlox]: A state lossy packet could not be read: {Failure}`)
-    else
-        for _, Entry in Pending do
-            StateClientFire(Entry[1], "Changed", Entry[2], Entry[3], Entry[4])
+        local Last = Seqs[Mask]
+        if Last == nil or ((Seq - Last) % 65536) < 32768 then
+            Seqs[Mask] = Seq
+            local Old = StateCopy(Record)
+            Set.ReadDelta(Record, Mask)
+            do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
+            StateClientFire(Set, "Changed", Id, Record, Old)
+            Apply = true
         end
+    end
+    if not Apply then
+        Set.ReadDelta({}, Mask)
+        do local ResetMissing: any = StateHooks.ResetMissing; if ResetMissing ~= nil then (ResetMissing :: () -> ())() end end
     end
 end
 
 local function StateStart()
-    local Remote = ReplicatedStorage:WaitForChild(BASE_EVENT_NAME .. "_STATE_REMOTE") :: RemoteEvent
-    local Lossy = ReplicatedStorage:WaitForChild(BASE_EVENT_NAME .. "_STATE_LOSSY_REMOTE") :: UnreliableRemoteEvent
-    Remote.OnClientEvent:Connect(function(Packet: any, Refs: any)
-        if typeof(Packet) == "buffer" then
-            
-            StateClientDecode(Packet, Refs)
-        end
-    end)
-    Lossy.OnClientEvent:Connect(function(Packet: any, Refs: any)
-        if typeof(Packet) == "buffer" then
-            
-            StateClientDecodeNewest(Packet, Refs)
-        end
-    end)
-    Remote:FireServer("ready")
+    local Ready = buffer.create(1)
+    buffer.writeu8(Ready, 0, 0)
+    Reliable:FireServer(Ready, {})
 end
 local function STATE_1_ReadFull(): ({ Name: string, Team: ("red" | "blue"), Hp: number })
 	-- Read BLOCK: 3 bytes
@@ -1157,7 +1107,11 @@ local function DecodeReliable(Size: number): ()
 			end
 		end
 		Decoding = Index
-		error("[BlinkBlox]: This channel receives no events.")
+		if Index == 0 then
+			StateClientDecode()
+		else
+			error("[BlinkBlox]: Unknown event index.")
+		end
 	end
 end
 local function DecodeUnreliable(Size: number): ()
@@ -1178,7 +1132,11 @@ local function DecodeUnreliable(Size: number): ()
 			end
 		end
 		Decoding = Index
-		error("[BlinkBlox]: This channel receives no events.")
+		if Index == 0 then
+			StateClientDecodeNewest()
+		else
+			error("[BlinkBlox]: Unknown event index.")
+		end
 	end
 end
 Reliable.OnClientEvent:Connect(function(Buffer: buffer, Instances: {Instance})

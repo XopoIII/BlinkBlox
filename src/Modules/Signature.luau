@@ -38,6 +38,8 @@
 --- 4: run framing. Four or more consecutive events of one index in a batch travel under a 3-byte
 ---    header -- 255, the index, the count less one -- instead of a byte of index each, and 255 stops
 ---    being an event index, so a channel declares at most 255 events and functions.
+--- State sections travel under a reserved event index on the same channels (their `S2` line marks
+--- that format), so schemas without state keep the wire version they had.
 local WIRE_VERSION = 4
 
 --- Structural stand-ins for the parser's nodes. Requiring the parser here would close a cycle.
@@ -198,9 +200,22 @@ local function Collect(Declarations: { Node }, Channels: { Reliable: number, Unr
 				`F|{Index}|{Value.From}|{Declaration.Name}|{Serialise(Value.Data)}|{Serialise(Value.Return)}`
 			)
 		elseif Kind == "State" then
-			--> State declarations do not take a channel index; each carries its own set id in the
-			--> state remote's header. Their records still define the wire, so they are signed.
-			table.insert(Parts, `S|{Declaration.Name}|{Value.KeyBy or ""}|{Serialise(Value.Record)}`)
+			--> State declarations share the channels through reserved service indices after every
+			--> declaration. Their records and Newest scheduling define the wire, so they are signed.
+			local Newest = Value.Newest
+			local NewestParts: { string } = {}
+			if Newest then
+				for _, Field in Value.Record.Value.Values :: { Node } do
+					local Hz = Newest[Field.Name]
+					if Hz ~= nil then
+						table.insert(NewestParts, `{Field.Name}={Hz}`)
+					end
+				end
+			end
+			table.insert(
+				Parts,
+				`S2|{Declaration.Name}|{Value.KeyBy or ""}|{table.concat(NewestParts, ",")}|{Serialise(Value.Record)}`
+			)
 		end
 	end
 end

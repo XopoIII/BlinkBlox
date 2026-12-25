@@ -29,6 +29,13 @@ state Scores {
 		Tag: string(1..8)
 	}
 }
+
+event Ping {
+	From: Server,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: u8
+}
 ]]
 
 local Built = 0
@@ -206,6 +213,60 @@ RunClosure("Groups hold players and serve as state audiences", function()
 	Expect(Added, "a group works as an audience")
 	Group:Remove(Shared.Player)
 	Expect(not Group:Has(Shared.Player) and #Group == 0, "Remove takes a player out")
+end)
+
+RunClosure("State shares the reliable packet with events and creates no state remote", function()
+	local Server, Client, World = NewPair()
+	local Added = 0
+	Client.Scores.OnAdded(function()
+		Added += 1
+	end)
+	local Reliable = World.Children[`STATE{Built}_BLINK_RELIABLE_REMOTE`]
+	local Before = #Reliable.Sent
+	Server.Ping.Fire(Shared.Player, 7)
+	Server.Scores.Add(1, { Points = 10, Tag = "a" })
+	Step(Server)
+	Expect(Added == 1, "the state record reached the client")
+	Expect(#Reliable.Sent == Before + 1, "the event and the state section travelled in one reliable packet")
+	Expect(#World.Created == 2, "only the two common remotes were created")
+	Expect(World.Children[`STATE{Built}_BLINK_STATE_REMOTE`] == nil, "no state remote exists")
+end)
+
+RunClosure("State Newest fields update over the shared unreliable batch", function()
+	local Server, Client = NewPair()
+	Server.Scores.Add(1, { Points = 10, Tag = "a" })
+	Step(Server)
+	Expect(Client.Scores.Get(1).Points == 10, "the initial record arrives")
+	Server.Scores.Update(1, { Points = 25, Tag = "a" })
+	Step(Server)
+	Expect(Client.Scores.Get(1).Points == 25, "a newest-only change arrives over the unreliable channel")
+end)
+
+RunClosure("State service indices count against channel capacity", function()
+	local Reliable = {}
+	for Index = 1, 255 do
+		table.insert(Reliable, "event R" .. Index .. " { From: Server, Type: Reliable, Call: SingleSync, Data: u8 }")
+	end
+	table.insert(Reliable, "state S { Record: struct { A: u8 } }")
+	local Ok, Thrown = pcall(Isolated.Parse, table.concat(Reliable, "\n"))
+	Expect(
+		not Ok and string.find(tostring(Thrown), "[E3030]", 1, true) ~= nil,
+		"a full reliable channel refuses the state slot"
+	)
+
+	local Unreliable = {}
+	for Index = 1, 255 do
+		table.insert(
+			Unreliable,
+			"event U" .. Index .. " { From: Server, Type: Unreliable, Call: SingleSync, Data: u8 }"
+		)
+	end
+	table.insert(Unreliable, "state S { Newest: { A: 10 }, Record: struct { A: u8 } }")
+	Ok, Thrown = pcall(Isolated.Parse, table.concat(Unreliable, "\n"))
+	Expect(
+		not Ok and string.find(tostring(Thrown), "[E3030]", 1, true) ~= nil,
+		"a full unreliable channel refuses the newest slot"
+	)
 end)
 
 RunClosure("State handles thousands of records under a small budget", function()

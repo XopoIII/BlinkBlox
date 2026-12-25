@@ -6,8 +6,9 @@
 --- at the per-client state budget, leaving the rest for the next flush.
 return [[
 --> STATES. Server-owned record sets replicated to the clients that may see them.
-local StateRemote: RemoteEvent? = nil
-local StateLossy: UnreliableRemoteEvent? = nil
+--> State sections ride a reserved event index in the reliable batch; newest fields ride one in the
+--> unreliable batch. See Generator/States.luau and Generator/Batches.luau.
+local StateStarted = false
 local StateReady: {[Player]: boolean} = {}
 local StateSets: {any} = {}
 local StateNeedsFlush = false
@@ -169,9 +170,21 @@ local function StateSee(Set: any, Player: Player, Record: any): boolean
     return Audience ~= nil and Audience[Player] == true
 end
 
+local function StateReadyPlayer(Player: Player)
+    if StateReady[Player] == nil then
+        StateReady[Player] = true
+        StateNeedsFlush = true
+    end
+end
+
 local function StateFlushPlayer(Player: Player, Budget: number): boolean
     local Saved = Save()
     LoadScratch()
+    local IndexAt = Allocate(1)
+    buffer.writeu8(SendBuffer, IndexAt, %STATE_RELIABLE_INDEX%)
+    local CountAt = Allocate(1)
+    buffer.writeu8(SendBuffer, CountAt, 0)
+    local Sections = 0
     local Total = 0
     local More = false
 
@@ -282,26 +295,33 @@ local function StateFlushPlayer(Player: Player, Budget: number): boolean
         else
             local EndAt = Allocate(1)
             buffer.writeu8(SendBuffer, EndAt, 0)
+            Sections += 1
         end
         if More then
             break
         end
     end
 
-    local Length = SendCursor
-    if Length > 0 and StateRemote ~= nil then
-        local Packet = buffer.create(Length)
-        buffer.copy(Packet, 0, SendBuffer, 0, Length)
-        %STATE_TRAFFIC_SEND_RELIABLE%
-        StateRemote:FireClient(Player, Packet, SendInstances)
+    if Sections > 0 then
+        buffer.writeu8(SendBuffer, CountAt, Sections)
     end
+    local Buffer, List, Count, Size = SendBuffer, SendInstances, #SendInstances, SendCursor
     KeepScratch()
+    if Sections > 0 then
+        LoadPlayer(Player)
+        local Position = Allocate(Size)
+        buffer.copy(SendBuffer, Position, Buffer, 0, Size)
+        if Count > 0 then
+            table.move(List, 1, Count, #SendInstances + 1, SendInstances)
+        end
+        SavePlayerBuffer(Player, false)
+    end
     Load(Saved)
     return More
 end
 
 local function StateFlush()
-    if not StateNeedsFlush or StateRemote == nil then
+    if not StateNeedsFlush or not StateStarted then
         return
     end
     StateNeedsFlush = false
@@ -312,6 +332,9 @@ local function StateFlush()
 
     local More = false
     for Player in StateReady do
+        if not Player:IsDescendantOf(Players) then
+            continue
+        end
         if StateFlushPlayer(Player, Budget) then
             More = true
         end
@@ -321,12 +344,17 @@ local function StateFlush()
     end
 end
 
+local StateAppendUnreliable = %STATE_APPEND_UNRELIABLE%
+
 local function StateFlushNewest()
-    if StateLossy == nil then
+    if not StateStarted then
         return
     end
     local Now = os.clock()
     for Player in StateReady do
+        if not Player:IsDescendantOf(Players) then
+            continue
+        end
         for _, Set in StateSets do
             if #Set.Newest > 0 then
                 local PlayerSent = Set.NewestSent[Player]
@@ -355,6 +383,8 @@ local function StateFlushNewest()
                                 local Saved = Save()
                                 LoadScratch()
                                 local At = Allocate(1)
+                                buffer.writeu8(SendBuffer, At, %STATE_UNRELIABLE_INDEX%)
+                                At = Allocate(1)
                                 buffer.writeu8(SendBuffer, At, Set.Index)
                                 At = Allocate(1)
                                 buffer.writeu8(SendBuffer, At, 4)
@@ -366,10 +396,8 @@ local function StateFlushNewest()
                                 buffer.writeu16(SendBuffer, At, Seq)
                                 Set.WriteDelta(Record, FieldMask)
                                 local Length = SendCursor
-                                local Packet = buffer.create(Length)
-                                buffer.copy(Packet, 0, SendBuffer, 0, Length)
                                 %STATE_TRAFFIC_SEND_LOSSY%
-                                StateLossy:FireClient(Player, Packet, SendInstances)
+                                StateAppendUnreliable(Player)
                                 KeepScratch()
                                 Load(Saved)
 
@@ -384,25 +412,10 @@ local function StateFlushNewest()
 end
 
 local function StateStart()
-    if StateRemote ~= nil then
+    if StateStarted then
         return
     end
-    local Remote = Instance.new("RemoteEvent")
-    Remote.Name = BASE_EVENT_NAME .. "_STATE_REMOTE"
-    Remote.Archivable = false
-    Remote.OnServerEvent:Connect(function(Player: Player, Payload: any)
-        if Payload == "ready" and StateReady[Player] == nil then
-            StateReady[Player] = true
-            StateNeedsFlush = true
-        end
-    end)
-    local Lossy = Instance.new("UnreliableRemoteEvent")
-    Lossy.Name = BASE_EVENT_NAME .. "_STATE_LOSSY_REMOTE"
-    Lossy.Archivable = false
-    Remote.Parent = ReplicatedStorage
-    Lossy.Parent = ReplicatedStorage
-    StateRemote = Remote
-    StateLossy = Lossy
+    StateStarted = true
     StateBudgetAt = os.clock()
 end
 
@@ -422,7 +435,7 @@ end)
 local StateStepBefore = StepReplication
 StepReplication = function()
     StateFlush()
-    StateStepBefore()
     StateFlushNewest()
+    StateStepBefore()
 end
 ]]

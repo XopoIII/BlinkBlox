@@ -41,6 +41,12 @@ export type State = {
 	StateCount: number,
 	--- Set when the schema declares at least one `state`, so its runtime is spliced in.
 	UsesStates: boolean,
+	--- The reserved reliable channel index state payloads travel under, and the unreliable one
+	--- newest fields travel under; nil until States.Reserve.
+	StateReliableIndex: number?,
+	StateUnreliableIndex: number?,
+	--- Set when a state declares Newest fields, so the unreliable slot and its decoder exist.
+	HasNewest: boolean,
 	--- Set when a `converter` was generated, so the module requires option Codecs once.
 	UsesCodecs: boolean,
 	CodecsPath: string?,
@@ -110,6 +116,9 @@ local State: State = {
 	States = Builder.new(),
 	StateCount = 0,
 	UsesStates = false,
+	StateReliableIndex = nil,
+	StateUnreliableIndex = nil,
+	HasNewest = false,
 	UsesCodecs = false,
 	CodecsPath = nil,
 	UsesValidators = false,
@@ -146,6 +155,9 @@ function State.Reset()
 	State.States = Builder.new()
 	State.StateCount = 0
 	State.UsesStates = false
+	State.StateReliableIndex = nil
+	State.StateUnreliableIndex = nil
+	State.HasNewest = false
 	State.UsesCodecs = false
 	State.CodecsPath = nil
 	State.UsesValidators = false

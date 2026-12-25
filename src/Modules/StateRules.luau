@@ -9,7 +9,8 @@ local StateRules = {}
 
 local MAX_FIELDS = 32
 local MAX_RECORD_BYTES = 1_000_000
-local NEWEST_HEADER = 12
+--> Set id, op, id, mask, sequence and the reserved event index the update rides after.
+local NEWEST_HEADER = 13
 
 local KEY_PRIMITIVES: { [string]: boolean } = {
 	boolean = true,

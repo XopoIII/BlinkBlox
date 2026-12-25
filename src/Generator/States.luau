@@ -93,6 +93,18 @@ local function ClientHelpers(Pad: string, Record: Parser.Struct, Fields: { Type 
 	State.States.PushLines(ReadDelta:End().Content, 0)
 end
 
+local function MarkNewest(Fields: { Type }, Newest: { [string]: number }?)
+	if not Newest then
+		return
+	end
+	for _, Field in Fields do
+		if Newest[Field.Name] ~= nil then
+			State.HasNewest = true
+			return
+		end
+	end
+end
+
 local function PushMember(Body: Builder.Builder, Stubs: Builder.Builder, Indent: number, Line: string, Stub: string)
 	Body.Push(Line, 0, Indent)
 	Stubs.Push(Stub, 0, Indent)
@@ -107,6 +119,7 @@ function Declarations.State(Declaration: Parser.StateNode)
 	local Index = State.StateCount + 1
 	State.StateCount = Index
 	State.UsesStates = true
+	MarkNewest(Fields :: any, Value.Newest)
 
 	local Pad = `STATE_{Index}`
 	local RecordType = select(1, Generators.LuauType(Record :: any, true))

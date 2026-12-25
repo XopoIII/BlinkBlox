@@ -349,6 +349,25 @@ local CHANNEL_CAPACITY = 255
 --- file that overflows on its own is refused by its own parse first.
 local function Channels(Source: string, File: string?, Declarations: { Declaration })
 	local Counts = { Reliable = 0, Unreliable = 0 }
+	local FirstState: Declaration? = nil
+	local NewestState: Declaration? = nil
+
+	local function NoteState(Declaration: Declaration)
+		if FirstState == nil then
+			FirstState = Declaration
+		end
+		local Value = Declaration.Value
+		local Newest = Value.Newest
+		if NewestState ~= nil or Newest == nil then
+			return
+		end
+		for _, Field in Value.Record.Value.Values do
+			if Newest[Field.Name] ~= nil then
+				NewestState = Declaration
+				return
+			end
+		end
+	end
 
 	local function Visit(List: { Declaration }, Import: Token?)
 		for _, Declaration in List do
@@ -357,13 +376,16 @@ local function Channels(Source: string, File: string?, Declarations: { Declarati
 			if Declaration.Type == "Scope" then
 				Visit(Value.Values, Import or (if Value.Imported then Declaration.Tokens.Path else nil))
 				continue
+			elseif Declaration.Type == "State" then
+				NoteState(Declaration)
+				continue
 			elseif Declaration.Type ~= "Event" and Declaration.Type ~= "Function" then
 				continue
 			end
 
 			local Unreliable = Declaration.Type == "Event"
 				and (Value.Type == "Unreliable" or Value.Type == "OrderedUnreliable")
-			local Channel = if Unreliable then "Unreliable" else "Reliable"
+			local Channel: "Reliable" | "Unreliable" = if Unreliable then "Unreliable" else "Reliable"
 			Counts[Channel] += 1
 
 			if Counts[Channel] <= CHANNEL_CAPACITY then
@@ -392,6 +414,31 @@ local function Channels(Source: string, File: string?, Declarations: { Declarati
 	end
 
 	Visit(Declarations, nil)
+
+	--> State sections reserve one reliable index when any state exists, and newest fields one
+	--> unreliable index too. They sit after every declaration, so only a full channel notices.
+	local function ReserveFull(Channel: "Reliable" | "Unreliable", State: Declaration?, Service: string)
+		if State == nil or Counts[Channel] > CHANNEL_CAPACITY then
+			return
+		end
+		if Counts[Channel] + 1 <= CHANNEL_CAPACITY then
+			return
+		end
+
+		local Noun = if Channel == "Unreliable" then "unreliable events" else "reliable events and functions"
+		Error.new(Error.AnalyzeChannelSize, Source, `Too many {Noun}`, File)
+			:Primary(State.Tokens.Identifier, `A state reserves one channel index for {Service}; the channel is full`)
+			:Note(
+				`Each channel numbers its declarations with one byte, and the highest value is the run `
+					.. `marker, so it holds at most {CHANNEL_CAPACITY}.`
+			)
+			:Emit()
+	end
+
+	ReserveFull("Reliable", FirstState, "state sections")
+	if NewestState then
+		ReserveFull("Unreliable", NewestState, "newest fields")
+	end
 end
 
 --- Every check, in the order the parser has always run them.

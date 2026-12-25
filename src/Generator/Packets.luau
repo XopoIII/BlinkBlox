@@ -139,7 +139,8 @@ function Packets.OpenDecode(Name: string): Blocks.Block
 	--> `RunRemaining` is the module's because a packet decodes one event at a time, through this
 	--> function or a loop holding it, and a member of a run is an event like any other to
 	--> everything but the index read. Index 255 belongs to the marker alone, which is why a channel
-	--> declares at most 255 events and functions.
+	--> declares at most 255 events and functions. State sections ride one more reserved index; see
+	--> Generator/States.luau.
 	Decoder:Line("local Index: number")
 	Decoder:Line("if RunRemaining > 0 then")
 	Decoder:Line("\tIndex = RunIndex")

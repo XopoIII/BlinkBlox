@@ -22,6 +22,7 @@ local Prefabs = require("@self/Prefabs")
 local Rates = require("@self/Rates")
 local Returns = require("@self/Returns")
 local Serde = require("@self/Serde")
+local StateChannels = require("@self/StateChannels")
 --> `option TrafficStats`; every call below emits nothing when it is off.
 local State = require("@self/State")
 local Traffic = require("@self/Traffic")
@@ -57,26 +58,18 @@ local function StateTemplateFor(Context: string): string
 	local On = State.Options.TrafficStats == true
 	Source = string.gsub(
 		Source,
-		"%%STATE_TRAFFIC_SEND_RELIABLE%%",
-		if On then "TrafficCounters[1] += Length; TrafficCounters[2] += 1" else ""
-	)
-	Source = string.gsub(
-		Source,
 		"%%STATE_TRAFFIC_SEND_LOSSY%%",
 		if On then "TrafficCounters[5] += Length; TrafficCounters[6] += 1" else ""
 	)
-	Source = string.gsub(
-		Source,
-		"%%STATE_TRAFFIC_RECV_RELIABLE%%",
-		if On then "TrafficCounters[3] += buffer.len(Packet); TrafficCounters[4] += 1" else ""
-	)
-	Source = string.gsub(
-		Source,
-		"%%STATE_TRAFFIC_RECV_LOSSY%%",
-		if On then "TrafficCounters[7] += buffer.len(Packet); TrafficCounters[8] += 1" else ""
-	)
+	Source = string.gsub(Source, "%%STATE_RELIABLE_INDEX%%", tostring(State.StateReliableIndex or 0))
+	Source = string.gsub(Source, "%%STATE_UNRELIABLE_INDEX%%", tostring(State.StateUnreliableIndex or 0))
 	if Context == "Server" then
 		Source = string.gsub(Source, "%%STATE_RATE%%", tostring(State.Options.StateBytesPerSecond or 32768))
+		Source = string.gsub(
+			Source,
+			"%%STATE_APPEND_UNRELIABLE%%",
+			if State.HasNewest then "AppendUnreliable" else "function(_Player: Player) end"
+		)
 	end
 	return Source
 end
@@ -227,6 +220,7 @@ function Generator.Generate(FileContext: Context, AbstractSyntaxTree: Parser.Bod
 
 	--> Parse declarations
 	Generators.AbstractSyntaxTree(AbstractSyntaxTree.Value.Declarations)
+	StateChannels.Reserve()
 
 	--> Import async libraries, once the declarations have said whether this side calls into them.
 	--> Function.luau refuses a Future or Promise function when the path is missing or empty, so a

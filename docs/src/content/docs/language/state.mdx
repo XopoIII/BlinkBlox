@@ -102,17 +102,22 @@ state Fighters {
 }
 ```
 
-A newest field cannot be the `KeyBy` field, and its worst-case update including the 12-byte header
-must fit `MaxUnreliableSize` (980 bytes by default). Each update carries a 16-bit sequence number;
-a client discards a value older than the last one it applied. Reliable adds still carry the whole
-record.
+A newest field cannot be the `KeyBy` field, and its worst-case update, including the 13-byte header
+with the reserved event index, must fit `MaxUnreliableSize` (980 bytes by default). Each update
+carries a 16-bit sequence number; a client discards a value older than the last one it applied.
+Reliable adds still carry the whole record.
 
 ## What goes on the wire
 
-Each flush sends one state packet per player that has something to receive. A packet holds a
-section per state with changes: an `Add` carries the whole record, an `Update` carries a 32-bit mask
-of changed fields followed by only those fields, and a `Remove` carries the id. Within one flush
-several changes to the same record are combined.
+State does not use remotes of its own. Each state declaration reserves one event index on the
+reliable channel, after every declared event and function, and newest fields reserve one on the
+unreliable channel. Reliable sections then travel in the same per-player reliable batch as the
+frame's events, and newest updates travel in the same unreliable batches.
+
+A reliable state event holds a count of sections followed by one section per state with changes:
+an `Add` carries the whole record, an `Update` carries a 32-bit mask of changed fields followed by
+only those fields, and a `Remove` carries the id. Within one flush several changes to the same
+record are combined.
 
 Missing `Instance` values inside a record arrive as `nil`, the same as for events. A client never
 sends state to the server.
@@ -122,6 +127,9 @@ sends state to the server.
 - Records hold 1 to 32 fields, and each record's worst-case size must be bounded and at most
   1,000,000 bytes.
 - At most 254 `state` declarations fit a schema.
+- A schema with a state reserves one reliable channel index for state sections; a state with
+  `Newest` fields reserves one unreliable index too. Both count against the 255 indices a channel
+  can hold.
 - The state table has no `Epsilon`: records are compared field by field with exact equality.
 - Validation is compile-time for keys and sizes; a bad value throws at `Add` or `Update` on the
   server.
