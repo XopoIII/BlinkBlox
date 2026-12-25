@@ -990,11 +990,13 @@ local function StateStart()
     local Lossy = ReplicatedStorage:WaitForChild(BASE_EVENT_NAME .. "_STATE_LOSSY_REMOTE") :: UnreliableRemoteEvent
     Remote.OnClientEvent:Connect(function(Packet: any, Refs: any)
         if typeof(Packet) == "buffer" then
+            
             StateClientDecode(Packet, Refs)
         end
     end)
     Lossy.OnClientEvent:Connect(function(Packet: any, Refs: any)
         if typeof(Packet) == "buffer" then
+            
             StateClientDecodeNewest(Packet, Refs)
         end
     end)

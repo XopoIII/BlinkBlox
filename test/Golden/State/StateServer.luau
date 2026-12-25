@@ -1610,6 +1610,7 @@ local function StateFlushPlayer(Player: Player, Budget: number): boolean
     if Length > 0 and StateRemote ~= nil then
         local Packet = buffer.create(Length)
         buffer.copy(Packet, 0, SendBuffer, 0, Length)
+        
         StateRemote:FireClient(Player, Packet, SendInstances)
     end
     KeepScratch()
@@ -1685,6 +1686,7 @@ local function StateFlushNewest()
                                 local Length = SendCursor
                                 local Packet = buffer.create(Length)
                                 buffer.copy(Packet, 0, SendBuffer, 0, Length)
+                                
                                 StateLossy:FireClient(Player, Packet, SendInstances)
                                 KeepScratch()
                                 Load(Saved)

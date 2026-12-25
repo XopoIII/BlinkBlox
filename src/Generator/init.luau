@@ -52,6 +52,35 @@ local Sources = {
 
 type Context = State.Context
 
+local function StateTemplateFor(Context: string): string
+	local Source = if Context == "Server" then StateServerTemplate else StateClientTemplate
+	local On = State.Options.TrafficStats == true
+	Source = string.gsub(
+		Source,
+		"%%STATE_TRAFFIC_SEND_RELIABLE%%",
+		if On then "TrafficCounters[1] += Length; TrafficCounters[2] += 1" else ""
+	)
+	Source = string.gsub(
+		Source,
+		"%%STATE_TRAFFIC_SEND_LOSSY%%",
+		if On then "TrafficCounters[5] += Length; TrafficCounters[6] += 1" else ""
+	)
+	Source = string.gsub(
+		Source,
+		"%%STATE_TRAFFIC_RECV_RELIABLE%%",
+		if On then "TrafficCounters[3] += buffer.len(Packet); TrafficCounters[4] += 1" else ""
+	)
+	Source = string.gsub(
+		Source,
+		"%%STATE_TRAFFIC_RECV_LOSSY%%",
+		if On then "TrafficCounters[7] += buffer.len(Packet); TrafficCounters[8] += 1" else ""
+	)
+	if Context == "Server" then
+		Source = string.gsub(Source, "%%STATE_RATE%%", tostring(State.Options.StateBytesPerSecond or 32768))
+	end
+	return Source
+end
+
 local Generators = require("@self/Generators")
 
 --> Each adds its declaration generator to the Serde table as it loads, which is where the walk in
@@ -266,19 +295,7 @@ function Generator.Generate(FileContext: Context, AbstractSyntaxTree: Parser.Bod
 				else {}
 		),
 		State.Streams.DumpLines(),
-		(
-			if State.UsesStates
-				then {
-					if State.Context == "Server"
-						then string.gsub(
-							StateServerTemplate,
-							"%%STATE_RATE%%",
-							tostring(State.Options.StateBytesPerSecond or 32768)
-						)
-						else StateClientTemplate,
-				}
-				else {}
-		),
+		(if State.UsesStates then { StateTemplateFor(State.Context) } else {}),
 		State.States.DumpLines(),
 		(if State.Context == "Server" then { GroupTemplate } else {}),
 		Lifecycle.Connections(
