@@ -5,10 +5,16 @@ description: Highlights of each BlinkBlox release -- 1.6's inlined writes and ba
 
 import { Aside } from '@astrojs/starlight/components';
 
-The current release is 1.10.0. This page keeps highlights from recent releases and an archive of
+The current release is 1.10.1. This page keeps highlights from recent releases and an archive of
 older ones for reference. Entries before 1.0 describe earlier versions of the fork; for what the
 compiler does now, read the language and reference pages. Every release is in the
 [Changelog](/BlinkBlox/changelog/).
+
+## 1.10.1
+
+A fix for large state schemas. Each state's generated serialisers, diff and key helpers now live
+inside a function of their own, so a schema with several large states stays under Luau's 200-local
+limit in the generated module. The wire format and schema signature are unchanged.
 
 ## 1.10.0
 

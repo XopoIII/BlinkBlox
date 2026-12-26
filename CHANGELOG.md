@@ -7,6 +7,21 @@ A line marked **Recompile both modules** means a client and a server must be gen
 release to talk to each other; the schema signature added in 0.23.0 makes a mismatch refuse at
 startup instead of misreading packets.
 
+## 1.10.1 - 2026-12-26
+
+A fix for large state schemas. Each state's generated serialisers, diff and key helpers now live
+inside a function of their own, so a schema with several large states stays under Luau's 200-local
+limit in the generated server and client modules. The wire format and schema signature are
+unchanged; a 32-field state or a schema with several states compiles to the same bytes as 1.10.0.
+
+### Fixed
+
+- **A large `state` schema no longer exceeds Luau's 200-local limit at load.** The helpers of each
+  state (its full and column writers and readers, diff, key and newest-field functions) are
+  emitted inside an immediately called function that returns the state set, instead of as top-level
+  locals shared with every other declaration. Two 32-field wallet states beside a 32-field terrarium
+  state, as cn now carries, loaded as a single module again.
+
 ## 1.10.0 - 2026-12-26
 
 A queue-lifecycle and hardening release. A player who leaves no longer has pending rows delivered to

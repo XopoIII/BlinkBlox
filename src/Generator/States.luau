@@ -216,6 +216,9 @@ function Declarations.State(Declaration: Parser.StateNode)
 	local Casing = State.Casing
 
 	if State.Context == "Server" then
+		-- Every helper of one state lives in a function of its own: a large schema with several
+		-- states otherwise reaches Luau's 200-local limit in the generated module.
+		State.States.Push(`local {Pad} = (function()`)
 		local PreviousValidations = State.Options.WriteValidations
 		State.Options.WriteValidations = true
 		ServerHelpers(Pad, Record, Fields :: any, KeyBy)
@@ -248,8 +251,9 @@ function Declarations.State(Declaration: Parser.StateNode)
 		local NewestTable = if #NewestEntries > 0 then `\{ {table.concat(NewestEntries, ", ")} \}` else "nil"
 		local KeyOf = if KeyBy then `{Pad}_KeyOf` else "nil"
 		State.States.Push(
-			`local {Pad} = StateCreateSet({Index}, {Literal(Declaration.Name)}, {KeyOf}, {Pad}_Diff, {Pad}_WriteFull, {Pad}_WriteColumns, {NewestTable}, {NewestMask}, {SameFieldName})`
+			`return StateCreateSet({Index}, {Literal(Declaration.Name)}, {KeyOf}, {Pad}_Diff, {Pad}_WriteFull, {Pad}_WriteColumns, {NewestTable}, {NewestMask}, {SameFieldName})`
 		)
+		State.States.Push("end)()")
 
 		PushMember(
 			Body,
@@ -304,14 +308,16 @@ function Declarations.State(Declaration: Parser.StateNode)
 			`{Casing.Get} = function(): nil return nil end,`
 		)
 	elseif State.Context == "Client" then
+		State.States.Push(`local {Pad} = (function()`)
 		local MissingBefore = Prefabs.Missing.Count
 		ClientHelpers(Pad, Record, Fields :: any, RecordType)
 		if Prefabs.Missing.Count > MissingBefore then
 			PushCode("StateHooks.ResetMissing = function()\n\tMissingInstance = false\nend")
 		end
 		State.States.Push(
-			`local {Pad} = StateClientCreate({Index}, {Literal(Declaration.Name)}, {Pad}_ReadFull, {Pad}_ReadColumns)`
+			`return StateClientCreate({Index}, {Literal(Declaration.Name)}, {Pad}_ReadFull, {Pad}_ReadColumns)`
 		)
+		State.States.Push("end)()")
 
 		PushMember(
 			Body,
