@@ -2419,6 +2419,7 @@ StepReplication = function()
     StateFlushNewest()
     StateStepBefore()
 end
+local STATE_1 = (function()
 local function STATE_1_WriteFull(Value: any): ()
 	-- Allocate BLOCK: 3 bytes
 	local BLOCK_START = Allocate(3)
@@ -2518,7 +2519,9 @@ end
 local function STATE_1_KeyOf(Value: any): any
 	return Value.Team
 end
-local STATE_1 = StateCreateSet(1, "Fighters", STATE_1_KeyOf, STATE_1_Diff, STATE_1_WriteFull, STATE_1_WriteColumns, nil, 0, nil)
+return StateCreateSet(1, "Fighters", STATE_1_KeyOf, STATE_1_Diff, STATE_1_WriteFull, STATE_1_WriteColumns, nil, 0, nil)
+end)()
+local STATE_2 = (function()
 local function STATE_2_WriteFull(Value: any): ()
 	-- Allocate BLOCK: 3 bytes
 	local BLOCK_START = Allocate(3)
@@ -2588,7 +2591,8 @@ local function STATE_2_SameField(Mask: number, A: any, B: any): boolean
 	if Mask == 1 then return StateEqual(A.Points, B.Points) end
 	return true
 end
-local STATE_2 = StateCreateSet(2, "Scores", nil, STATE_2_Diff, STATE_2_WriteFull, STATE_2_WriteColumns, { { Mask = 1, Hz = 20 } }, 1, STATE_2_SameField)
+return StateCreateSet(2, "Scores", nil, STATE_2_Diff, STATE_2_WriteFull, STATE_2_WriteColumns, { { Mask = 1, Hz = 20 } }, 1, STATE_2_SameField)
+end)()
 --> GROUPS. A mutable list of players with Add, Remove, Has and Clear on string keys.
 local function CreateGroup(): any
     local Group = {}

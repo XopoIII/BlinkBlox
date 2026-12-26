@@ -1034,6 +1034,7 @@ local function StateStart()
     buffer.writeu8(Ready, 0, 0)
     Reliable:FireServer(Ready, {})
 end
+local STATE_1 = (function()
 local function STATE_1_ReadFull(): ({ Name: string, Team: ("red" | "blue"), Hp: number })
 	-- Read BLOCK: 3 bytes
 	local BLOCK_START = Read(3)
@@ -1135,7 +1136,9 @@ local function STATE_1_ReadColumns(Records: any, Ids: any, Count: number, Mask: 
 	if bit32.btest(Mask, 0x2) then STATE_1_CR_2(Records, Ids, Count, Apply) end
 	if bit32.btest(Mask, 0x4) then STATE_1_CR_3(Records, Ids, Count, Apply) end
 end
-local STATE_1 = StateClientCreate(1, "Fighters", STATE_1_ReadFull, STATE_1_ReadColumns)
+return StateClientCreate(1, "Fighters", STATE_1_ReadFull, STATE_1_ReadColumns)
+end)()
+local STATE_2 = (function()
 local function STATE_2_ReadFull(): ({ Points: number, Tag: string })
 	-- Read BLOCK: 3 bytes
 	local BLOCK_START = Read(3)
@@ -1197,7 +1200,8 @@ local function STATE_2_ReadColumns(Records: any, Ids: any, Count: number, Mask: 
 	if bit32.btest(Mask, 0x1) then STATE_2_CR_1(Records, Ids, Count, Apply) end
 	if bit32.btest(Mask, 0x2) then STATE_2_CR_2(Records, Ids, Count, Apply) end
 end
-local STATE_2 = StateClientCreate(2, "Scores", STATE_2_ReadFull, STATE_2_ReadColumns)
+return StateClientCreate(2, "Scores", STATE_2_ReadFull, STATE_2_ReadColumns)
+end)()
 local Decoding = -1
 local RunIndex = 0
 local RunRemaining = 0
