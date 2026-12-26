@@ -7,6 +7,47 @@ A line marked **Recompile both modules** means a client and a server must be gen
 release to talk to each other; the schema signature added in 0.23.0 makes a mismatch refuse at
 startup instead of misreading packets.
 
+## 1.10.0 - 2026-12-26
+
+A queue-lifecycle and hardening release. A player who leaves no longer has pending rows delivered to
+game handlers, Async events can bound their in-flight callbacks, clients can cap polled queues, and
+bare output names are resolved beside the schema. The wire format is unchanged, and a schema using
+none of the new fields compiles to the same bytes and signature as 1.9.2.
+
+### Added
+
+- **`Concurrency` on Async events.** `SingleAsync` and `ManyAsync` events with `From: Client` may
+  declare how many of one player's deliveries the server handles at once. A delivery over the limit
+  is dropped before any listener and reported through `SetRateLimitHandler` or as a warning, at most
+  once per player per event per second. A `ManyAsync` delivery holds one slot until every listener
+  of that dispatch has finished; a disconnected listener gives its share back. `Concurrency` on a
+  Sync or polled event, or under `UsePolling`, is refused with `E3041`, and `ExportRates` exports an
+  Async event's `Concurrency`.
+- **`option ClientPollingLimit`.** Caps each client polled event's queue at a chosen number of rows.
+  Events past the limit are dropped and one warning names the event when the queue first fills.
+  Absent, client polling queues stay unbounded as before; the server's existing cap is unchanged.
+
+### Fixed
+
+- **Queued rows from a player who left are no longer delivered.** `PlayerRemoving` clears that
+  player's rows from listener, function-call and polled queues immediately, and replay, `Iter` and
+  function queue flush also skip a row whose player is gone. This covers the window where a listener
+  connects late or a player detaches before the sweep, so no callback or reply runs for an ended
+  session.
+- **Bare output names stay beside the schema.** `ClientOutput = "Client.luau"` and
+  `ServerOutput = "Server.luau"` no longer turn into `/Client.luau` and `/Server.luau`; they are
+  written beside the schema like any other relative path, and `--verify` compares the same location.
+  Paths with `./`, nested directories and explicit absolute paths keep working.
+
+### Validation
+
+- `luneblox run Test --yes`, `stylua`, `selene`, strict, file-size and version gates, both type
+  solvers, the docs site build with link validation, OCALE conformance and the release bundle all
+  pass. New specs cover queue cleanup with two players, queued function calls, Async event
+  concurrency, client polling caps and bare, nested and absolute output paths.
+- A 30-frame `benchmark/Runtime` smoke run for BlinkBlox passed; live encode, broadcast and decode
+  paths are unchanged and the benchmark tables are not revised.
+
 ## 1.9.2 - 2026-12-25
 
 A documentation release: the generated modules, wire format and compiler behaviour are those of

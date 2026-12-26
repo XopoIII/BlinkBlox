@@ -1,0 +1,29 @@
+-- Exercises the generated paths for Async event Concurrency and a client polling limit. The specs
+-- that drive them are EventConcurrency.luau and ClientQueues.luau; this fixture keeps their output
+-- in the goldens so strict type-checking sees every emitted branch.
+option ClientOutput = "../../Network/EventConcurrencyClient.luau"
+option ServerOutput = "../../Network/EventConcurrencyServer.luau"
+option ClientPollingLimit = 4
+
+event Work {
+    From: Client,
+    Type: Reliable,
+    Call: SingleAsync,
+    Concurrency: 2,
+    Data: u8
+}
+
+event Fanout {
+    From: Client,
+    Type: Unreliable,
+    Call: ManyAsync,
+    Concurrency: 1,
+    Data: u8
+}
+
+event Feed {
+    From: Server,
+    Type: Reliable,
+    Call: Polling,
+    Data: u8
+}

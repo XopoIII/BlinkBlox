@@ -19,6 +19,10 @@ export type Event = {
 	Connection: string,
 	IsSync: boolean,
 	Validating: boolean,
+	--> Server-only Async event limits: the maximum in-flight deliveries per player and the generated
+	--> slot that holds the count. Nil when the event declares no Concurrency.
+	Concurrency: number?,
+	ConcurrencySlot: number?,
 }
 
 --- One call of `Path` with `Arguments`, emitted at indent 1 for the caller to place. `Sender` is the
@@ -53,6 +57,19 @@ local function Call(
 
 	if not Event.IsSync then
 		if OnServer then
+			if Event.Concurrency and Event.ConcurrencySlot then
+				--> The slot is claimed when the callback is actually dispatched, and returned when it
+				--> returns or throws; a refusal is dropped and reported like a function's Concurrency.
+				return Target
+					:Line(
+						`if ConcurrencyAccept({Sender}, {Event.ConcurrencySlot}, {Event.Concurrency}, "{Event.Name}") then`
+					)
+					:Line(
+						`\tSpawn(RunLimitedListener, "{Event.Name}", {Path}, {Event.ConcurrencySlot}, nil, {Arguments})`
+					)
+					:Line("end")
+			end
+
 			return Target:Line(`Spawn(RunListener, "{Event.Name}", {Path}, {Arguments})`)
 		end
 
@@ -86,6 +103,29 @@ end
 --- cost a fifth to a half of each call in measurement; this one stayed inside the noise.
 local function Each(Target: Block, Event: Event, Arguments: string): Block
 	local Connection = Event.Connection
+	if not Event.IsSync and Event.Context == "Server" and Event.Concurrency and Event.ConcurrencySlot then
+		--> One accepted event delivery holds one slot for all its listeners. Every callback gives its
+		--> share back when it finishes, and a listener disconnected before its turn gives it back
+		--> in the loop, so the slot is returned only after the last callback.
+		local Guard = Target:Compare(`#{Connection}`, "0", "Greater")
+		Guard:Line("local Epoch = ListenerEpoch")
+		local Accepted = Guard:Compare(
+			`ConcurrencyAccept(Player, {Event.ConcurrencySlot}, {Event.Concurrency}, "{Event.Name}")`,
+			"true",
+			"Equals"
+		)
+		Accepted:Line(`local Group = \{ Count = #{Connection}, Player = Player, Slot = {Event.ConcurrencySlot} \}`)
+		local Loop = Accepted:Iterator("_", "Listener", Connection)
+		Loop:Line(`if ListenerEpoch ~= Epoch and table.find({Connection}, Listener) == nil then`)
+		Loop:Line("\tReleaseConcurrencyGroup(Group)")
+		Loop:Line("\tcontinue")
+		Loop:Line("end")
+		Loop:Line(`Spawn(RunLimitedListener, "{Event.Name}", Listener, {Event.ConcurrencySlot}, Group, {Arguments})`)
+		Loop:End()
+		Accepted:End()
+		return Guard:End()
+	end
+
 	Target:Line("local Epoch = ListenerEpoch")
 
 	local Loop = Target:Iterator("_", "Listener", Connection)
@@ -109,6 +149,12 @@ local function Replay(Target: Block, Event: Event, Queue: string): Block
 
 	local Row = "table.unpack(Arguments, 1, Arguments.n)"
 	local Loop = Target:Iterator("_", "Arguments", "Pending")
+	if Event.Context == "Server" then
+		--> A row queued before the player left stays in the queue until cleared, and a listener can
+		--> connect inside the PlayerRemoving window or after a row slipped past the sweep. The live
+		--> receive path checks the player too; a replay must not hand a gone session to game code.
+		Loop:Line("if PlayerGone(Arguments[1]) then continue end")
+	end
 	Loop:Lines(Call(Event, "Listener", Row, "Arguments[1]", false).Content, Loop.Indent - 1)
 
 	return Loop:End()

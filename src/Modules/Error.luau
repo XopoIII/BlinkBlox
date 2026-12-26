@@ -123,6 +123,7 @@ local Error = {
 	AnalyzeInvalidState = 3038,
 	AnalyzeMissingCodecs = 3039,
 	AnalyzeMissingValidators = 3040,
+	AnalyzeInvalidConcurrency = 3041,
 }
 
 Error.__index = Error

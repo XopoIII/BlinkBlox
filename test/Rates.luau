@@ -25,6 +25,7 @@ event Gust { From: Client, Type: Reliable, Call: SingleSync, Rate: 2.5, Data: u8
 event Plain { From: Client, Type: Reliable, Call: SingleSync, Data: u8 }
 event State { From: Server, Type: Reliable, Call: SingleSync, Data: u8 }
 event Ticks { From: Server, Type: OrderedUnreliable, Call: SingleSync, Stream: { Rate: 10 }, Data: u8 }
+event Hold { From: Client, Type: Reliable, Call: SingleAsync, Concurrency: 4, Data: u8 }
 function Ask { Yield: Coroutine, Rate: 2, Concurrency: 3, Data: u8, Return: u8 }
 function Tell { From: Server, Yield: Coroutine, Data: u8, Return: u8 }
 
@@ -78,6 +79,10 @@ local function Check(Label: string, Rates: any, Casing: "Pascal" | "Snake")
 		--> No rate written: `option DefaultRate`, and the burst that follows from it.
 		{ Path = { "Plain", Rate }, Value = 7 },
 		{ Path = { "Plain", Burst }, Value = 7 },
+		--> An Async event can declare Concurrency; DefaultRate supplies the rate it did not name.
+		{ Path = { "Hold", Concurrency }, Value = 4 },
+		{ Path = { "Hold", Rate }, Value = 7 },
+		{ Path = { "Hold", Burst }, Value = 7 },
 		{ Path = { "Ask", Rate }, Value = 2 },
 		{ Path = { "Ask", Burst }, Value = 2 },
 		{ Path = { "Ask", Concurrency }, Value = 3 },
@@ -101,9 +106,11 @@ local function Check(Label: string, Rates: any, Casing: "Pascal" | "Snake")
 	assert(table.isfrozen(At(Rates, "Inner", "Deep")), `{Label}: Rates.Inner.Deep is not frozen`)
 
 	local Listed = Keys(Rates)
-	assert(Listed == "Ask,Gust,Inner,Plain,Report,Tap", `{Label}: Rates holds {Listed}`)
+	assert(Listed == "Ask,Gust,Hold,Inner,Plain,Report,Tap", `{Label}: Rates holds {Listed}`)
 	local Fields = Keys(Rates.Report)
 	assert(Fields == `{Burst},{Rate}`, `{Label}: Rates.Report holds {Fields}`)
+	local HoldFields = Keys(Rates.Hold)
+	assert(HoldFields == `{Burst},{Concurrency},{Rate}`, `{Label}: Rates.Hold holds {HoldFields}`)
 end
 
 RunClosure("ExportRates puts the enforced rates in the server, client and types modules", function()
@@ -129,6 +136,7 @@ RunClosure("ExportRates states what the server's guards enforce", function()
 		{ Name = "Tap", Rate = "0.5", Burst = "1" },
 		{ Name = "Gust", Rate = "2.5", Burst = "3" },
 		{ Name = "Plain", Rate = "7", Burst = "7" },
+		{ Name = "Hold", Rate = "7", Burst = "7" },
 		{ Name = "Ask", Rate = "2", Burst = "2" },
 		{ Name = "Deep", Rate = "3", Burst = "6" },
 	}
@@ -146,6 +154,10 @@ RunClosure("ExportRates states what the server's guards enforce", function()
 	assert(
 		string.find(Source, 'ConcurrencyAccept%(Player, %d+, 3, "Ask"%)'),
 		"the server module does not hold Ask to 3 at once"
+	)
+	assert(
+		string.find(Source, 'ConcurrencyAccept%(Player, %d+, 4, "Hold"%)'),
+		"the server module does not hold Hold to 4 at once"
 	)
 end)
 

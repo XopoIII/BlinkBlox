@@ -382,4 +382,39 @@ local function ConcurrencyRelease(Player: Player, Index: number)
         Counts[Index] -= 1
     end
 end
+
+--> An Async event delivered to several listeners holds one concurrency slot until every callback of
+--> that delivery has finished. A listener disconnected before its turn gives its place back through
+--> the same group, so the slot cannot leak on a skipped listener.
+local function ReleaseConcurrencyGroup(Group: { Count: number, Player: Player, Slot: number })
+    Group.Count -= 1
+    if Group.Count <= 0 then
+        ConcurrencyRelease(Group.Player, Group.Slot)
+    end
+end
+
+--> Runs one limited Async event callback and releases the slot it was accepted for. The arguments
+--> are packed so a trailing nil survives, and Player is always the first one.
+local function RunLimitedListener(
+    Event: string,
+    Listener: any,
+    Slot: number,
+    Group: { Count: number, Player: Player, Slot: number }?,
+    ...: any
+)
+    local Arguments = table.pack(...)
+    local Player: Player = Arguments[1]
+    local Ran: boolean, Failure: any = pcall(Listener, table.unpack(Arguments, 1, Arguments.n))
+    if not Ran then
+        if not ListenerFailed(Player, Event, Failure) then
+            task.spawn(error, Failure, 0)
+        end
+    end
+
+    if Group then
+        ReleaseConcurrencyGroup(Group)
+    else
+        ConcurrencyRelease(Player, Slot)
+    end
+end
 ]]

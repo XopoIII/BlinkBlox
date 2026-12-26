@@ -109,18 +109,22 @@ None of this needs an option. The limits it uses have defaults you can change, b
    traffic is limited. A `Burst` with no `Rate` behind it is an error (`E3020`).
 
    The rate check runs after the event is decoded and before it is dispatched, so it protects your
-   listener and the game logic behind it. It cannot run sooner: an event carries no length of its
-   own, so the only way to find where the next event in a packet starts is to read this one. The
-   decoding itself is bounded by the packet limits and `InboundBytesPerSecond` (step 3). A refused
-   function call is still answered, with a failure, so the caller raises at once instead of waiting
-   out the timeout. See [`Rate`, `Burst`](/BlinkBlox/language/events/#rate-burst) and
+   listener and the game logic behind it. It bounds how many events start, not how many Async listener
+   callbacks are still running: a listener that yields can pile up suspended callbacks under a
+   steady accepted rate. It cannot run sooner: an event carries no length of its own, so the only way
+   to find where the next event in a packet starts is to read this one. The decoding itself is
+   bounded by the packet limits and `InboundBytesPerSecond` (step 3). A refused function call is still
+   answered, with a failure, so the caller raises at once instead of waiting out the timeout. See
+   [`Rate`, `Burst`](/BlinkBlox/language/events/#rate-burst) and
    [`DefaultRate`, `RequireRates`](/BlinkBlox/language/options/#defaultrate-requirerates).
 
    A function whose listener waits -- a DataStore save, a purchase, anything that yields -- also
    wants a [`Concurrency`](/BlinkBlox/language/functions/#concurrency): how many of one player's calls
-   may be running at once. `Rate` bounds how many start; `Concurrency` bounds how many are still
-   waiting, which is what a stream of calls turns into when each one takes seconds to answer. It is
-   checked after the rate, so a call the rate refused does not count as running.
+   may be running at once. An Async event whose listener waits wants the event
+   [`Concurrency`](/BlinkBlox/language/events/#concurrency) for the same reason. `Rate` bounds how
+   many start; `Concurrency` bounds how many are still waiting, which is what a stream of calls or
+   async events turns into when each one takes seconds to answer. It is checked after the rate, so a
+   call the rate refused does not count as running.
 
 2. **Bound every variable-length field and every number the game relies on.**
 
@@ -287,7 +291,9 @@ client cannot grow server memory by sending an event the game never handles.
 
 Unreliable events are never queued: one that arrives with no listener is dropped. On the client the
 listener queue warns past 256 instead of dropping, because there it usually means a listener
-somebody forgot.
+somebody forgot. A client's polled queue is unbounded by default because the server is trusted; set
+[`option ClientPollingLimit`](/BlinkBlox/language/options/#clientpollinglimit) to cap it with an
+overflow warning when a client might forget to call `Iter`.
 
 ## What BlinkBlox does not protect you from
 

@@ -80,6 +80,7 @@ Grammar.OPTIONS = {
 	MaxEventsPerPacket = "Number",
 	MaxInstancesPerPacket = "Number",
 	MaxUnreliableSize = "Number",
+	ClientPollingLimit = "Number",
 	InboundBytesPerSecond = "Number",
 	InboundBurst = "Number",
 	OutboundBytesPerSecond = "Number",
@@ -142,6 +143,10 @@ Grammar.EVENT = {
 	{ Key = "Poll", Type = "Boolean", Values = { true, false }, Optional = true },
 	{ Key = "Rate", Type = "Number", Values = {}, Optional = true, Numeric = true },
 	{ Key = "Burst", Type = "Number", Values = {}, Optional = true, Numeric = true },
+	--> How many of one player's Async listener callbacks the server runs at once. Rate bounds how many
+	--> START; this bounds how many are still running, which is what a listener that waits turns a
+	--> steady stream of events into.
+	{ Key = "Concurrency", Type = "Number", Values = {}, Optional = true, Numeric = true },
 	{ Key = "Stream", Type = "OpenBraces", Values = {}, Optional = true, Fields = Grammar.STREAM },
 	--- Milliseconds a client's send time may reach back: the server hands the listener the time the
 	--- client sent the event, no earlier than this before the server received it.
@@ -448,6 +453,10 @@ export type Options = {
 	--> instances table, and the bytes that describe each. Roblox does not document what the rest
 	--> costs, so it was measured; see DEFAULTS. Configurable because a platform's ceiling can move.
 	MaxUnreliableSize: number?,
+
+	--> The most events one polled event's queue holds on a client before later ones are dropped.
+	--> Absent leaves client polling queues unbounded, as before; the server always has its own cap.
+	ClientPollingLimit: number?,
 
 	--> Rate limiting. `DefaultRate` applies to every inbound event and function that does not set its
 	--> own `Rate`; `RequireRates` turns a missing rate into a compile error, which is how a project

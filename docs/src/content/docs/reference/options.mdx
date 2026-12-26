@@ -22,6 +22,7 @@ page explains each one in full.
 | [`WriteValidations`](/BlinkBlox/language/options/#writevalidations) | boolean | `false` | Check types, ranges and Instance classes on send. Length bounds are checked on send regardless; a fixed-length array or exact-length string that is too long is refused with it and cut short without it. |
 | [`ManualReplication`](/BlinkBlox/language/options/#manualreplication) | boolean | `false` | Do not flush reliable traffic on `Heartbeat`; call `StepReplication` yourself. |
 | [`ClientFlushRate`](/BlinkBlox/language/options/#clientflushrate) | whole number | `60` | The most times a second a client's Heartbeat sends what it has gathered. |
+| [`ClientPollingLimit`](/BlinkBlox/language/options/#clientpollinglimit) | whole number | none | The most rows a client polled event's queue holds before later events are dropped with a warning. |
 | [`RemoteScope`](/BlinkBlox/language/options/#remotescope) | string | `""` | Prefix for the remotes' names: `"PKG"` gives `PKG_BLINK_RELIABLE_REMOTE`. |
 | [`RemotesFolder`](/BlinkBlox/language/options/#remotesfolder) | string | none | A folder in ReplicatedStorage to hold the remotes. |
 | [`ExportLimits`](/BlinkBlox/language/options/#exportlimits) | boolean | `false` | Add a frozen `Limits` table of the schema's ranges and length caps to every module. |

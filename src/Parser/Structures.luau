@@ -186,6 +186,7 @@ function Parser.Event(self: Parser, Name: Token): Event
 			Data = Data,
 			Rate = Structure.Rate,
 			Burst = Structure.Burst,
+			Concurrency = Structure.Concurrency,
 			Stream = Stream,
 			Stamp = Stamp,
 			Priority = Structure.Priority,

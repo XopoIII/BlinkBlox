@@ -51,7 +51,7 @@ RunClosure("Completion offers keywords, primitives and declared names where each
 		--> An event or a function opens its lines with its fields, each once, and no keywords.
 		{ Text = "event X {\n  R", Cursor = 14, Expect = "Rate" },
 		{ Text = "function X {\n  C", Cursor = 17, Expect = "Concurrency" },
-		{ Text = "event X {\n  C", Cursor = 14, Expect = "Call" },
+		{ Text = "event X {\n  C", Cursor = 14, Expect = "Call,Concurrency" },
 		{ Text = "event X {\n  From: Client,\n  F", Cursor = 30, Expect = "" },
 		{ Text = "event X {\n  Data: struct { Type: u8 },\n  T", Cursor = 43, Expect = "Type" },
 		{ Text = '@profile("dev") event X {\n  Po', Cursor = 31, Expect = "Poll" },

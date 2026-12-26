@@ -5,10 +5,26 @@ description: Highlights of each BlinkBlox release -- 1.6's inlined writes and ba
 
 import { Aside } from '@astrojs/starlight/components';
 
-The current release is 1.9.2. This page keeps highlights from recent releases and an archive of
+The current release is 1.10.0. This page keeps highlights from recent releases and an archive of
 older ones for reference. Entries before 1.0 describe earlier versions of the fork; for what the
 compiler does now, read the language and reference pages. Every release is in the
 [Changelog](/BlinkBlox/changelog/).
+
+## 1.10.0
+
+A queue-lifecycle and hardening release with no wire-format change.
+
+- **Async event `Concurrency`.** `SingleAsync` and `ManyAsync` events can cap how many deliveries one
+  player has in flight, reported through the rate-limit handler or a warning; Sync and polled events
+  refuse the field with `E3041`, and `ExportRates` includes it. A `ManyAsync` event holds its slot
+  until every listener of that dispatch has finished.
+- **Queue lifecycle.** `PlayerRemoving` sweeps listener, function and polling queues for that
+  player's rows, and replay, `Iter` and function flush also skip a session that has ended before it
+  reaches game code.
+- **Output paths.** Bare `ClientOutput` and `ServerOutput` names resolve beside the schema instead
+  of at the filesystem root, and `--verify` checks the same path.
+- **Client polling cap.** `option ClientPollingLimit` opts a client into a per-event queue cap with
+  one overflow warning; without it client polled queues remain unbounded.
 
 ## 1.9.2
 

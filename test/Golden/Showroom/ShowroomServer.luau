@@ -791,6 +791,62 @@ end
 --> frame never comes near this, however full the server is.
 local MAX_POLLED = 256 * math.max(Players.MaxPlayers, 1)
 
+--> Whether a queued row belongs to a player who is no longer in the game. Rows wait for a listener
+--> and for a poll, and a session that ended while they waited must not reach a game handler.
+local function PlayerGone(Player: Player): boolean
+    return not Player:IsDescendantOf(Players)
+end
+
+--> Drops one player's rows from one pending queue: the arrays listener events and function calls
+--> wait in, or the linked list a polled event waits in.
+local function ClearPendingQueue(Pending: any, Player: Player)
+    if Pending.count ~= nil then
+        local Entry: any = Pending.head
+        local Previous: any = nil
+        while Entry ~= nil do
+            local Next: any = Entry.next
+            if Entry.value[1] == Player then
+                Pending.count -= 1
+                Entry.next = nil
+                if Previous == nil then
+                    Pending.head = Next
+                else
+                    Previous.next = Next
+                end
+                if Next == nil then
+                    Pending.tail = Previous
+                end
+            else
+                Previous = Entry
+            end
+            Entry = Next
+        end
+    else
+        local Count = #Pending
+        local Keep = 0
+        for Read = 1, Count do
+            local Row: any = Pending[Read]
+            if Row[1] ~= Player then
+                Keep += 1
+                Pending[Keep] = Row
+            end
+        end
+        for Index = Keep + 1, Count do
+            Pending[Index] = nil
+        end
+    end
+end
+
+--> Clears every pending queue on PlayerRemoving, so a gone player's rows are freed without waiting
+--> for a listener or a poll that may never come.
+local function ClearPlayerQueues(Player: Player)
+    for _, Channel: any in { Queue.Reliable, Queue.Unreliable } do
+        for _, Pending: any in pairs(Channel) do
+            ClearPendingQueue(Pending, Player)
+        end
+    end
+end
+
 --> RATE LIMITING. One table per player, four numbers per limited event: tokens left, the clock
 --> reading those tokens were last refilled at, the clock reading the last report was made at, and
 --> the refusals made since that report, which the next one carries.
@@ -1170,6 +1226,41 @@ local function ConcurrencyRelease(Player: Player, Index: number)
     end
 end
 
+--> An Async event delivered to several listeners holds one concurrency slot until every callback of
+--> that delivery has finished. A listener disconnected before its turn gives its place back through
+--> the same group, so the slot cannot leak on a skipped listener.
+local function ReleaseConcurrencyGroup(Group: { Count: number, Player: Player, Slot: number })
+    Group.Count -= 1
+    if Group.Count <= 0 then
+        ConcurrencyRelease(Group.Player, Group.Slot)
+    end
+end
+
+--> Runs one limited Async event callback and releases the slot it was accepted for. The arguments
+--> are packed so a trailing nil survives, and Player is always the first one.
+local function RunLimitedListener(
+    Event: string,
+    Listener: any,
+    Slot: number,
+    Group: { Count: number, Player: Player, Slot: number }?,
+    ...: any
+)
+    local Arguments = table.pack(...)
+    local Player: Player = Arguments[1]
+    local Ran: boolean, Failure: any = pcall(Listener, table.unpack(Arguments, 1, Arguments.n))
+    if not Ran then
+        if not ListenerFailed(Player, Event, Failure) then
+            task.spawn(error, Failure, 0)
+        end
+    end
+
+    if Group then
+        ReleaseConcurrencyGroup(Group)
+    else
+        ConcurrencyRelease(Player, Slot)
+    end
+end
+
 
 --> INVOCATION STATE FOR FUNCTIONS THE SERVER CALLS, one set per player rather than the single set
 --> Base.luau gives a client. Three separate reasons, and the second is the one that matters.
@@ -1235,6 +1326,7 @@ Players.PlayerRemoving:Connect(function(Player)
     ListenerErrors[Player] = nil
     InFlight[Player] = nil
     InFlightRefused[Player] = nil
+    ClearPlayerQueues(Player)
 
     --> Every call outstanding to this player is now unanswerable. Failing them here rather than
     --> leaving them to time out matters because the thread on the other end is game code holding a
@@ -2081,6 +2173,7 @@ Returns.Ready = {
 		local Pending = Queue.Reliable[1]
 		Queue.Reliable[1] = {}
 		for _, Arguments in Pending do
+			if PlayerGone(Arguments[1]) then continue end
 			local ListenerRan: boolean, ListenerFailure: any = pcall(Listener, table.unpack(Arguments, 1, Arguments.n))
 			if not ListenerRan and not ListenerFailed(Arguments[1], "Ready", ListenerFailure) then task.spawn(error, ListenerFailure, 0) end
 		end
@@ -2122,7 +2215,10 @@ Returns.Price = {
 			local EventQueue = Queue.Reliable[2] or {}
 			Queue.Reliable[2] = nil
 			for Index, Arguments in EventQueue do
-				Events.Reliable[2](table.unpack(Arguments, 1, Arguments.n))
+				if PlayerGone(Arguments[1]) == true then
+				else
+					Events.Reliable[2](table.unpack(Arguments, 1, Arguments.n))
+				end
 			end
 		end)
 	end

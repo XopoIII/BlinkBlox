@@ -192,6 +192,8 @@ export type Event = Node<
 		--> burst through. Absent means unlimited -- see the generator's rate limiting.
 		Rate: number?,
 		Burst: number?,
+		--> Async listener callbacks from one player the server runs at once; see Grammar.EVENT.
+		Concurrency: number?,
 		--> Set on a stream: the server sends the latest state on a schedule rather than on Fire.
 		Stream: StreamSettings?,
 		--> Set on a stamped event: the listener also receives when the client sent it.

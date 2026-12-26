@@ -245,12 +245,16 @@ function Receive.Listening(Shape: Shape)
 	local Listener: Blocks.Block
 	local ContextArguments = `Listener: ({State.Context == "Server" and "Player: Player, " or ""}{Shape.Values}) -> ()`
 
+	local Concurrency = if State.Context == "Server" and not IsSync then Value.Concurrency else nil
+	local ConcurrencySlot = if Concurrency then Decode.ConcurrencySlot() else nil
 	local Event: Listeners.Event = {
 		Name = Declaration.Name,
 		Context = State.Context,
 		Connection = Connection,
 		IsSync = IsSync,
 		Validating = State.Options.SyncValidation == true,
+		Concurrency = Concurrency,
+		ConcurrencySlot = ConcurrencySlot,
 	}
 
 	local StreamStamp = Decoded(Shape, Block)
@@ -309,6 +313,8 @@ function Receive.Polling(Shape: Shape)
 
 	--> On the server the queue is filled by clients, so it stops at a cap; see MAX_POLLED in the
 	--> server template. Every check gates the same enqueue, so they combine into one condition.
+	--> On the client an opt-in ClientPollingLimit adds the same kind of cap, with one warning per
+	--> event when it first overflows.
 	local Checks = {}
 	if State.Context == "Server" then
 		table.insert(Checks, `{Queue}.count < MAX_POLLED`)
@@ -323,9 +329,33 @@ function Receive.Polling(Shape: Shape)
 	end
 
 	PollRateGuard = if #Checks > 0 then table.concat(Checks, " and ") else nil
+	local ClientLimit = if State.Context == "Client" then State.Options.ClientPollingLimit else nil
 
 	Traffic.Start(Block, Shape.Counters, Shape.IsSequenced)
-	if PollRateGuard then
+	if ClientLimit then
+		Block:Line(`local Arguments = {PollArguments}`)
+		if PollRateGuard then
+			Block:Line(`if {PollRateGuard} then`)
+			Block:Line(`\tif {Queue}.count < {ClientLimit} then`)
+			Block:Line(`\t\tPush({Queue}, Arguments)`)
+			Block:Line(`\telseif not {Queue}.Overflowed then`)
+			Block:Line(`\t\t{Queue}.Overflowed = true`)
+			Block:Line(
+				`\t\twarn("[BlinkBlox]: \\"{Declaration.Name}\\" has reached its polling queue limit of {ClientLimit} events, and later ones are dropped until Iter drains the queue.")`
+			)
+			Block:Line("\tend")
+			Block:Line("end")
+		else
+			Block:Line(`if {Queue}.count < {ClientLimit} then`)
+			Block:Line(`\tPush({Queue}, Arguments)`)
+			Block:Line(`elseif not {Queue}.Overflowed then`)
+			Block:Line(`\t{Queue}.Overflowed = true`)
+			Block:Line(
+				`\twarn("[BlinkBlox]: \\"{Declaration.Name}\\" has reached its polling queue limit of {ClientLimit} events, and later ones are dropped until Iter drains the queue.")`
+			)
+			Block:Line("end")
+		end
+	elseif PollRateGuard then
 		--> Split because the one-liner decodes and enqueues at once, and only the enqueue may be
 		--> skipped.
 		Block:Line(`local Arguments = {PollArguments}`)
@@ -340,14 +370,32 @@ function Receive.Polling(Shape: Shape)
 	local IterTypes = `number, {State.Context == "Server" and "Player, " or ""}{Shape.DataTypes}`
 
 	local Next = Blocks.Function("", "", `({IterTypes})`)
-		:Line("index += 1")
-		:Line("local arguments = Pop(queue)")
-		:Compare("arguments", "nil", "Not")
-		:Return("index, unpack(arguments :: any, 1, arguments.n)")
-		:End()
-		:Return(Util.ExhaustedValues(Value.Data :: any, State.Context))
-		:End()
-		:Wrap("return ", "")
+	if State.Context == "Server" then
+		--> A row whose player left is dropped before it is yielded, and the next live one keeps the
+		--> position it would have had. The sweep on PlayerRemoving clears ordinary rows; this catches
+		--> one queued for a player whose removal has not been processed yet.
+		Next:Line("while true do")
+			:Line("\tlocal arguments = Pop(queue)")
+			:Line("\tif arguments == nil then")
+			:Line(`\t\treturn {Util.ExhaustedValues(Value.Data :: any, State.Context)}`)
+			:Line("\tend")
+			:Line("\tif not PlayerGone(arguments[1]) then")
+			:Line("\t\tindex += 1")
+			:Line("\t\treturn index, unpack(arguments :: any, 1, arguments.n)")
+			:Line("\tend")
+			:Line("end")
+			:End()
+			:Wrap("return ", "")
+	else
+		Next:Line("index += 1")
+			:Line("local arguments = Pop(queue)")
+			:Compare("arguments", "nil", "Not")
+			:Return("index, unpack(arguments :: any, 1, arguments.n)")
+			:End()
+			:Return(Util.ExhaustedValues(Value.Data :: any, State.Context))
+			:End()
+			:Wrap("return ", "")
+	end
 
 	--> `Next` is the deprecated name of `Iter`, and the two are the same function.
 	local function Iterator(Name: string): Blocks.Block

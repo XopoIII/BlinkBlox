@@ -9,7 +9,7 @@
 --- Its shape mirrors the schema. A declaration is keyed by its name and a scope nests its own. What
 --- sits at the bottom is what the server enforces on that declaration, not what the schema spells
 --- out: `Rate` is the declaration's own or `option DefaultRate`, `Burst` its own or the default the
---- generator gives it, and a function adds `Concurrency` when it declares one.
+--- generator gives it, and a function or Async event adds `Concurrency` when it declares one.
 ---
 --- Only what is limited is there. Limits apply to what a client sends, so a `From: Server`
 --- declaration has no entry, and neither has an inbound one with nothing to limit it. A stream's
@@ -65,7 +65,7 @@ local function Of(Declaration: Parser.Declaration, Options: { DefaultRate: numbe
 	end
 
 	local Rate, Burst = Rates.Effective(Value, Options)
-	local Concurrency: number? = if Declaration.Type == "Function" then Value.Concurrency else nil
+	local Concurrency: number? = Value.Concurrency
 	if not Rate and not Concurrency then
 		return nil
 	end

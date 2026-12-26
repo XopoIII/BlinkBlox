@@ -105,6 +105,62 @@ end
 --> frame never comes near this, however full the server is.
 local MAX_POLLED = 256 * math.max(Players.MaxPlayers, 1)
 
+--> Whether a queued row belongs to a player who is no longer in the game. Rows wait for a listener
+--> and for a poll, and a session that ended while they waited must not reach a game handler.
+local function PlayerGone(Player: Player): boolean
+    return not Player:IsDescendantOf(Players)
+end
+
+--> Drops one player's rows from one pending queue: the arrays listener events and function calls
+--> wait in, or the linked list a polled event waits in.
+local function ClearPendingQueue(Pending: any, Player: Player)
+    if Pending.count ~= nil then
+        local Entry: any = Pending.head
+        local Previous: any = nil
+        while Entry ~= nil do
+            local Next: any = Entry.next
+            if Entry.value[1] == Player then
+                Pending.count -= 1
+                Entry.next = nil
+                if Previous == nil then
+                    Pending.head = Next
+                else
+                    Previous.next = Next
+                end
+                if Next == nil then
+                    Pending.tail = Previous
+                end
+            else
+                Previous = Entry
+            end
+            Entry = Next
+        end
+    else
+        local Count = #Pending
+        local Keep = 0
+        for Read = 1, Count do
+            local Row: any = Pending[Read]
+            if Row[1] ~= Player then
+                Keep += 1
+                Pending[Keep] = Row
+            end
+        end
+        for Index = Keep + 1, Count do
+            Pending[Index] = nil
+        end
+    end
+end
+
+--> Clears every pending queue on PlayerRemoving, so a gone player's rows are freed without waiting
+--> for a listener or a poll that may never come.
+local function ClearPlayerQueues(Player: Player)
+    for _, Channel: any in { Queue.Reliable, Queue.Unreliable } do
+        for _, Pending: any in pairs(Channel) do
+            ClearPendingQueue(Pending, Player)
+        end
+    end
+end
+
 -- SPLIT --
 
 --> INVOCATION STATE FOR FUNCTIONS THE SERVER CALLS, one set per player rather than the single set
@@ -168,6 +224,7 @@ Players.PlayerRemoving:Connect(function(Player)
     ListenerErrors[Player] = nil
     InFlight[Player] = nil
     InFlightRefused[Player] = nil
+    ClearPlayerQueues(Player)
 
     --> Every call outstanding to this player is now unanswerable. Failing them here rather than
     --> leaving them to time out matters because the thread on the other end is game code holding a

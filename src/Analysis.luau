@@ -39,6 +39,29 @@ local INSTANCE_BYTES = Grammar.DEFAULTS.UnreliableInstanceBytes
 --- What an event with no `Data` measures as.
 local NO_DATA = { Min = 0, Max = 0, Refs = 0, Unbounded = false } :: any
 
+--- Refuses Concurrency on an event whose listener is not Async: a Sync listener runs on the decode
+--- thread and cannot overlap itself, and a polled event's waiting rows are bounded by its queue.
+local function EventConcurrency(Source: string, File: string?, Declaration: Declaration, Options: Options)
+	local Value = Declaration.Value
+	if Declaration.Type ~= "Event" or not Value.Concurrency then
+		return
+	end
+
+	local Async = Value.Call == "SingleAsync" or Value.Call == "ManyAsync"
+	if not Options.UsePolling and Async then
+		return
+	end
+
+	Error.new(Error.AnalyzeInvalidConcurrency, Source, `Event "{Declaration.Name}" cannot take a Concurrency`, File)
+		:Primary(Declaration.Tokens.Identifier, "Concurrency bounds Async listener callbacks")
+		:Note(
+			if Options.UsePolling
+				then "option UsePolling turns every event into a polling one; remove Concurrency or UsePolling."
+				else "Declare Call: SingleAsync or ManyAsync, or remove Concurrency."
+		)
+		:Emit()
+end
+
 --- Checks the rate limiting fields. Same file-scoping rule as AnalyzeUnreliableSizes: imported
 --- declarations are diagnosed by the parse of the file they came from.
 local function RateLimits(Source: string, File: string?, Declarations: { Declaration }, Options: Options)
@@ -76,6 +99,7 @@ local function RateLimits(Source: string, File: string?, Declarations: { Declara
 			return
 		end
 
+		EventConcurrency(Source, File, Declaration, Options)
 		local Effective = Value.Rate or Options.DefaultRate
 
 		--> A burst without a sustained rate has nothing to refill it: the bucket would empty once and

@@ -289,4 +289,109 @@ RunClosure("CLI refuses --verify with --watch", function()
 	AssertUntouched(Before, "--verify --watch")
 end)
 
+--> A bare output name is relative to the schema, not to the root of the filesystem. Joining it as
+--> `{Directory}/{Filename}` with an empty Directory used to produce `/Server.luau`, which `--verify`
+--> looked for at the filesystem root and a compile tried to write there.
+RunClosure("CLI resolves bare, relative and nested output paths beside the schema", function()
+	local Directory = "Network/CliPaths"
+	pcall(fs.removeDir, Directory)
+	fs.writeDir(Directory)
+
+	local SchemaPath = `{Directory}/Probe.blink`
+	fs.writeFile(
+		SchemaPath,
+		[[
+option ServerOutput = "Server.luau"
+option ClientOutput = "Client.luau"
+
+event Ping {
+    From: Client,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: u8
+}
+]]
+	)
+
+	local Schema = "../../test/Network/CliPaths/Probe"
+	local function RunProbe(...: string): process.ExecResult
+		return process.exec(runtime.command, { "run", Compiler, Schema, "--", ... }, { cwd = "../src/CLI" })
+	end
+
+	local Verify = RunProbe("--verify", "--json")
+	local Document = serde.decode("json", Verify.stdout)
+	assert(not Verify.ok and #Document.verify == 2, Verify.stdout)
+	assert(
+		Document.verify[1].file == "../../test/Network/CliPaths/Server.luau"
+			and Document.verify[2].file == "../../test/Network/CliPaths/Client.luau",
+		Verify.stdout
+	)
+
+	local Compiled = RunProbe("--yes", "--json")
+	assert(Compiled.ok, Compiled.stdout .. Compiled.stderr)
+	assert(
+		fs.isFile(`{Directory}/Server.luau`) and fs.isFile(`{Directory}/Client.luau`),
+		"bare outputs landed elsewhere"
+	)
+	local Verified = RunProbe("--verify", "--json")
+	assert(Verified.ok, Verified.stdout .. Verified.stderr)
+
+	--> `./name` and a nested path both stay under the schema's directory, and the nested directory is
+	--> created for them.
+	fs.writeFile(
+		`{Directory}/Nested.blink`,
+		[[
+option ServerOutput = "./NestedServer.luau"
+option ClientOutput = "sub/NestedClient.luau"
+
+event Ping {
+    From: Client,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: u8
+}
+]]
+	)
+	local NestedSchema = "../../test/Network/CliPaths/Nested"
+	local Nested = process.exec(
+		runtime.command,
+		{ "run", Compiler, NestedSchema, "--", "--yes", "--json" },
+		{ cwd = "../src/CLI" }
+	)
+	assert(Nested.ok, Nested.stdout .. Nested.stderr)
+	assert(fs.isFile(`{Directory}/NestedServer.luau`), "a ./ output did not stay beside the schema")
+	assert(fs.isFile(`{Directory}/sub/NestedClient.luau`), "a nested output was not created under the schema")
+
+	--> An explicitly absolute output is still written where it names.
+	local Absolute = string.gsub(process.cwd, "\\", "/") .. `/{Directory}/AbsoluteServer.luau`
+	fs.writeFile(
+		`{Directory}/Absolute.blink`,
+		`option ServerOutput = "{Absolute}"\noption ClientOutput = "AbsoluteClient.luau"\n\n`
+			.. [[
+event Ping {
+    From: Client,
+    Type: Reliable,
+    Call: SingleSync,
+    Data: u8
+}
+]]
+	)
+	local AbsoluteSchema = "../../test/Network/CliPaths/Absolute"
+	local BuiltAbsolute = process.exec(
+		runtime.command,
+		{ "run", Compiler, AbsoluteSchema, "--", "--yes", "--json" },
+		{ cwd = "../src/CLI" }
+	)
+	assert(BuiltAbsolute.ok, BuiltAbsolute.stdout .. BuiltAbsolute.stderr)
+	assert(fs.isFile(Absolute), "an absolute output did not land where it named")
+	local VerifiedAbsolute = process.exec(
+		runtime.command,
+		{ "run", Compiler, AbsoluteSchema, "--", "--verify", "--json" },
+		{ cwd = "../src/CLI" }
+	)
+	assert(VerifiedAbsolute.ok, VerifiedAbsolute.stdout .. VerifiedAbsolute.stderr)
+
+	fs.removeDir(Directory)
+end)
+
 return {}

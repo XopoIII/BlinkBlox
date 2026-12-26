@@ -10739,6 +10739,62 @@ end
 --> frame never comes near this, however full the server is.
 local MAX_POLLED = 256 * math.max(Players.MaxPlayers, 1)
 
+--> Whether a queued row belongs to a player who is no longer in the game. Rows wait for a listener
+--> and for a poll, and a session that ended while they waited must not reach a game handler.
+local function PlayerGone(Player: Player): boolean
+    return not Player:IsDescendantOf(Players)
+end
+
+--> Drops one player's rows from one pending queue: the arrays listener events and function calls
+--> wait in, or the linked list a polled event waits in.
+local function ClearPendingQueue(Pending: any, Player: Player)
+    if Pending.count ~= nil then
+        local Entry: any = Pending.head
+        local Previous: any = nil
+        while Entry ~= nil do
+            local Next: any = Entry.next
+            if Entry.value[1] == Player then
+                Pending.count -= 1
+                Entry.next = nil
+                if Previous == nil then
+                    Pending.head = Next
+                else
+                    Previous.next = Next
+                end
+                if Next == nil then
+                    Pending.tail = Previous
+                end
+            else
+                Previous = Entry
+            end
+            Entry = Next
+        end
+    else
+        local Count = #Pending
+        local Keep = 0
+        for Read = 1, Count do
+            local Row: any = Pending[Read]
+            if Row[1] ~= Player then
+                Keep += 1
+                Pending[Keep] = Row
+            end
+        end
+        for Index = Keep + 1, Count do
+            Pending[Index] = nil
+        end
+    end
+end
+
+--> Clears every pending queue on PlayerRemoving, so a gone player's rows are freed without waiting
+--> for a listener or a poll that may never come.
+local function ClearPlayerQueues(Player: Player)
+    for _, Channel: any in { Queue.Reliable, Queue.Unreliable } do
+        for _, Pending: any in pairs(Channel) do
+            ClearPendingQueue(Pending, Player)
+        end
+    end
+end
+
 --> RATE LIMITING. One table per player, four numbers per limited event: tokens left, the clock
 --> reading those tokens were last refilled at, the clock reading the last report was made at, and
 --> the refusals made since that report, which the next one carries.
@@ -11118,6 +11174,41 @@ local function ConcurrencyRelease(Player: Player, Index: number)
     end
 end
 
+--> An Async event delivered to several listeners holds one concurrency slot until every callback of
+--> that delivery has finished. A listener disconnected before its turn gives its place back through
+--> the same group, so the slot cannot leak on a skipped listener.
+local function ReleaseConcurrencyGroup(Group: { Count: number, Player: Player, Slot: number })
+    Group.Count -= 1
+    if Group.Count <= 0 then
+        ConcurrencyRelease(Group.Player, Group.Slot)
+    end
+end
+
+--> Runs one limited Async event callback and releases the slot it was accepted for. The arguments
+--> are packed so a trailing nil survives, and Player is always the first one.
+local function RunLimitedListener(
+    Event: string,
+    Listener: any,
+    Slot: number,
+    Group: { Count: number, Player: Player, Slot: number }?,
+    ...: any
+)
+    local Arguments = table.pack(...)
+    local Player: Player = Arguments[1]
+    local Ran: boolean, Failure: any = pcall(Listener, table.unpack(Arguments, 1, Arguments.n))
+    if not Ran then
+        if not ListenerFailed(Player, Event, Failure) then
+            task.spawn(error, Failure, 0)
+        end
+    end
+
+    if Group then
+        ReleaseConcurrencyGroup(Group)
+    else
+        ConcurrencyRelease(Player, Slot)
+    end
+end
+
 
 --> INVOCATION STATE FOR FUNCTIONS THE SERVER CALLS, one set per player rather than the single set
 --> Base.luau gives a client. Three separate reasons, and the second is the one that matters.
@@ -11179,6 +11270,7 @@ Players.PlayerRemoving:Connect(function(Player)
     ListenerErrors[Player] = nil
     InFlight[Player] = nil
     InFlightRefused[Player] = nil
+    ClearPlayerQueues(Player)
 
     --> Every call outstanding to this player is now unanswerable. Failing them here rather than
     --> leaving them to time out matters because the thread on the other end is game code holding a
@@ -11753,7 +11845,7 @@ local function DecodeReliable(Player: Player): ()
 				local BLOCK_START = Read(1)
 				local InvocationIdentifier = buffer.readu8(RecieveBuffer, BLOCK_START + 0)
 				local Value: number = SerdesFunctions.ReadFUNCTION_DATA_ConcurrentCall()
-				if not ConcurrencyAccept(Player, 3, 2, "ConcurrentCall") then
+				if not ConcurrencyAccept(Player, 1, 2, "ConcurrentCall") then
 					LoadPlayer(Player)
 					local Position = Allocate(3)
 					buffer.writeu8(SendBuffer, Position, 3)
@@ -11766,7 +11858,7 @@ local function DecodeReliable(Player: Player): ()
 					Spawn(Events.Reliable[3], Player, Value, InvocationIdentifier)
 				else
 					if #Queue.Reliable[3] >= 256 then
-						ConcurrencyRelease(Player, 3)
+						ConcurrencyRelease(Player, 1)
 						LoadPlayer(Player)
 						local Position = Allocate(3)
 						buffer.writeu8(SendBuffer, Position, 3)
@@ -16829,6 +16921,7 @@ Returns.RateLimited = {
 		local Pending = Queue.Reliable[0]
 		Queue.Reliable[0] = {}
 		for _, Arguments in Pending do
+			if PlayerGone(Arguments[1]) then continue end
 			local ListenerRan: boolean, ListenerFailure: any = pcall(Listener, table.unpack(Arguments, 1, Arguments.n))
 			if not ListenerRan and not ListenerFailed(Arguments[1], "RateLimited", ListenerFailure) then task.spawn(error, ListenerFailure, 0) end
 		end
@@ -16856,12 +16949,16 @@ Returns.RateLimitedPoll = {
 		local index = 0
 		local queue = Queue.Reliable[1]
 		return function (): (number, Player, number)
-			index += 1
-			local arguments = Pop(queue)
-			if arguments ~= nil then
-				return index, unpack(arguments :: any, 1, arguments.n)
+			while true do
+				local arguments = Pop(queue)
+				if arguments == nil then
+					return nil :: any, nil :: any, nil :: any
+				end
+				if not PlayerGone(arguments[1]) then
+					index += 1
+					return index, unpack(arguments :: any, 1, arguments.n)
+				end
 			end
-			return nil :: any, nil :: any, nil :: any
 		end
 	end,
 	--- @deprecated v0.14.1 -- Use `Iter` instead.
@@ -16869,12 +16966,16 @@ Returns.RateLimitedPoll = {
 		local index = 0
 		local queue = Queue.Reliable[1]
 		return function (): (number, Player, number)
-			index += 1
-			local arguments = Pop(queue)
-			if arguments ~= nil then
-				return index, unpack(arguments :: any, 1, arguments.n)
+			while true do
+				local arguments = Pop(queue)
+				if arguments == nil then
+					return nil :: any, nil :: any, nil :: any
+				end
+				if not PlayerGone(arguments[1]) then
+					index += 1
+					return index, unpack(arguments :: any, 1, arguments.n)
+				end
 			end
-			return nil :: any, nil :: any, nil :: any
 		end
 	end
 }
@@ -16951,7 +17052,10 @@ Returns.RateLimitedCall = {
 			local EventQueue = Queue.Reliable[2] or {}
 			Queue.Reliable[2] = nil
 			for Index, Arguments in EventQueue do
-				Events.Reliable[2](table.unpack(Arguments, 1, Arguments.n))
+				if PlayerGone(Arguments[1]) == true then
+				else
+					Events.Reliable[2](table.unpack(Arguments, 1, Arguments.n))
+				end
 			end
 		end)
 	end
@@ -16981,14 +17085,18 @@ Returns.ConcurrentCall = {
 				buffer.writeu8(SendBuffer, Position + 2, 0)
 				if not ListenerFailed(Player, "ConcurrentCall", Error) then warn(`"ConcurrentCall" encountered an error, {Error}`) end
 			end
-			ConcurrencyRelease(Player, 3)
+			ConcurrencyRelease(Player, 1)
 			SavePlayerBuffer(Player)
 		end
 		Spawn(function (): ()
 			local EventQueue = Queue.Reliable[3] or {}
 			Queue.Reliable[3] = nil
 			for Index, Arguments in EventQueue do
-				Events.Reliable[3](table.unpack(Arguments, 1, Arguments.n))
+				if PlayerGone(Arguments[1]) == true then
+					ConcurrencyRelease(Arguments[1], 1)
+				else
+					Events.Reliable[3](table.unpack(Arguments, 1, Arguments.n))
+				end
 			end
 		end)
 	end
@@ -17376,12 +17484,16 @@ Returns.ClientPollEvent = {
 		local index = 0
 		local queue = Queue.Reliable[5]
 		return function (): (number, Player, { Field: number?, Float16Field: number?, Enum: ("A" | "B" | "C" | "D"), Nested: { Guh: number, Array: { number }, OptionalArray: { number }? }, Map: {[string]: number}, Data: number, Struct: { Data: number, Array: { number }, Optional: { string }?, Nested: { Value: string } }, AnotherNested: { Value: number } })
-			index += 1
-			local arguments = Pop(queue)
-			if arguments ~= nil then
-				return index, unpack(arguments :: any, 1, arguments.n)
+			while true do
+				local arguments = Pop(queue)
+				if arguments == nil then
+					return nil :: any, nil :: any, nil :: any
+				end
+				if not PlayerGone(arguments[1]) then
+					index += 1
+					return index, unpack(arguments :: any, 1, arguments.n)
+				end
 			end
-			return nil :: any, nil :: any, nil :: any
 		end
 	end,
 	--- @deprecated v0.14.1 -- Use `Iter` instead.
@@ -17389,12 +17501,16 @@ Returns.ClientPollEvent = {
 		local index = 0
 		local queue = Queue.Reliable[5]
 		return function (): (number, Player, { Field: number?, Float16Field: number?, Enum: ("A" | "B" | "C" | "D"), Nested: { Guh: number, Array: { number }, OptionalArray: { number }? }, Map: {[string]: number}, Data: number, Struct: { Data: number, Array: { number }, Optional: { string }?, Nested: { Value: string } }, AnotherNested: { Value: number } })
-			index += 1
-			local arguments = Pop(queue)
-			if arguments ~= nil then
-				return index, unpack(arguments :: any, 1, arguments.n)
+			while true do
+				local arguments = Pop(queue)
+				if arguments == nil then
+					return nil :: any, nil :: any, nil :: any
+				end
+				if not PlayerGone(arguments[1]) then
+					index += 1
+					return index, unpack(arguments :: any, 1, arguments.n)
+				end
 			end
-			return nil :: any, nil :: any, nil :: any
 		end
 	end
 }
@@ -17403,12 +17519,16 @@ Returns.ClientUnreliablePollEvent = {
 		local index = 0
 		local queue = Queue.Unreliable[4]
 		return function (): (number, Player, { Field: number?, Float16Field: number?, Enum: ("A" | "B" | "C" | "D"), Nested: { Guh: number, Array: { number }, OptionalArray: { number }? }, Map: {[string]: number}, Data: number, Struct: { Data: number, Array: { number }, Optional: { string }?, Nested: { Value: string } }, AnotherNested: { Value: number } })
-			index += 1
-			local arguments = Pop(queue)
-			if arguments ~= nil then
-				return index, unpack(arguments :: any, 1, arguments.n)
+			while true do
+				local arguments = Pop(queue)
+				if arguments == nil then
+					return nil :: any, nil :: any, nil :: any
+				end
+				if not PlayerGone(arguments[1]) then
+					index += 1
+					return index, unpack(arguments :: any, 1, arguments.n)
+				end
 			end
-			return nil :: any, nil :: any, nil :: any
 		end
 	end,
 	--- @deprecated v0.14.1 -- Use `Iter` instead.
@@ -17416,12 +17536,16 @@ Returns.ClientUnreliablePollEvent = {
 		local index = 0
 		local queue = Queue.Unreliable[4]
 		return function (): (number, Player, { Field: number?, Float16Field: number?, Enum: ("A" | "B" | "C" | "D"), Nested: { Guh: number, Array: { number }, OptionalArray: { number }? }, Map: {[string]: number}, Data: number, Struct: { Data: number, Array: { number }, Optional: { string }?, Nested: { Value: string } }, AnotherNested: { Value: number } })
-			index += 1
-			local arguments = Pop(queue)
-			if arguments ~= nil then
-				return index, unpack(arguments :: any, 1, arguments.n)
+			while true do
+				local arguments = Pop(queue)
+				if arguments == nil then
+					return nil :: any, nil :: any, nil :: any
+				end
+				if not PlayerGone(arguments[1]) then
+					index += 1
+					return index, unpack(arguments :: any, 1, arguments.n)
+				end
 			end
-			return nil :: any, nil :: any, nil :: any
 		end
 	end
 }
@@ -17430,12 +17554,16 @@ Returns.ClientEmptyPollEvent = {
 		local index = 0
 		local queue = Queue.Reliable[6]
 		return function (): (number, Player, nil)
-			index += 1
-			local arguments = Pop(queue)
-			if arguments ~= nil then
-				return index, unpack(arguments :: any, 1, arguments.n)
+			while true do
+				local arguments = Pop(queue)
+				if arguments == nil then
+					return nil :: any, nil :: any, nil :: any
+				end
+				if not PlayerGone(arguments[1]) then
+					index += 1
+					return index, unpack(arguments :: any, 1, arguments.n)
+				end
 			end
-			return nil :: any, nil :: any, nil :: any
 		end
 	end,
 	--- @deprecated v0.14.1 -- Use `Iter` instead.
@@ -17443,12 +17571,16 @@ Returns.ClientEmptyPollEvent = {
 		local index = 0
 		local queue = Queue.Reliable[6]
 		return function (): (number, Player, nil)
-			index += 1
-			local arguments = Pop(queue)
-			if arguments ~= nil then
-				return index, unpack(arguments :: any, 1, arguments.n)
+			while true do
+				local arguments = Pop(queue)
+				if arguments == nil then
+					return nil :: any, nil :: any, nil :: any
+				end
+				if not PlayerGone(arguments[1]) then
+					index += 1
+					return index, unpack(arguments :: any, 1, arguments.n)
+				end
 			end
-			return nil :: any, nil :: any, nil :: any
 		end
 	end
 }
@@ -17457,12 +17589,16 @@ Returns.ClientEmptyUnreliablePollEvent = {
 		local index = 0
 		local queue = Queue.Unreliable[5]
 		return function (): (number, Player, nil)
-			index += 1
-			local arguments = Pop(queue)
-			if arguments ~= nil then
-				return index, unpack(arguments :: any, 1, arguments.n)
+			while true do
+				local arguments = Pop(queue)
+				if arguments == nil then
+					return nil :: any, nil :: any, nil :: any
+				end
+				if not PlayerGone(arguments[1]) then
+					index += 1
+					return index, unpack(arguments :: any, 1, arguments.n)
+				end
 			end
-			return nil :: any, nil :: any, nil :: any
 		end
 	end,
 	--- @deprecated v0.14.1 -- Use `Iter` instead.
@@ -17470,12 +17606,16 @@ Returns.ClientEmptyUnreliablePollEvent = {
 		local index = 0
 		local queue = Queue.Unreliable[5]
 		return function (): (number, Player, nil)
-			index += 1
-			local arguments = Pop(queue)
-			if arguments ~= nil then
-				return index, unpack(arguments :: any, 1, arguments.n)
+			while true do
+				local arguments = Pop(queue)
+				if arguments == nil then
+					return nil :: any, nil :: any, nil :: any
+				end
+				if not PlayerGone(arguments[1]) then
+					index += 1
+					return index, unpack(arguments :: any, 1, arguments.n)
+				end
 			end
-			return nil :: any, nil :: any, nil :: any
 		end
 	end
 }
@@ -18082,6 +18222,7 @@ Returns.ClientEmptyEvent = {
 		local Pending = Queue.Reliable[9]
 		Queue.Reliable[9] = {}
 		for _, Arguments in Pending do
+			if PlayerGone(Arguments[1]) then continue end
 			local ListenerRan: boolean, ListenerFailure: any = pcall(Listener, table.unpack(Arguments, 1, Arguments.n))
 			if not ListenerRan and not ListenerFailed(Arguments[1], "ClientEmptyEvent", ListenerFailure) then task.spawn(error, ListenerFailure, 0) end
 		end
@@ -18255,7 +18396,10 @@ Returns.EmptyFunction = {
 			local EventQueue = Queue.Reliable[11] or {}
 			Queue.Reliable[11] = nil
 			for Index, Arguments in EventQueue do
-				Events.Reliable[11](table.unpack(Arguments, 1, Arguments.n))
+				if PlayerGone(Arguments[1]) == true then
+				else
+					Events.Reliable[11](table.unpack(Arguments, 1, Arguments.n))
+				end
 			end
 		end)
 	end
@@ -18291,7 +18435,10 @@ Returns.UnitFunction = {
 			local EventQueue = Queue.Reliable[12] or {}
 			Queue.Reliable[12] = nil
 			for Index, Arguments in EventQueue do
-				Events.Reliable[12](table.unpack(Arguments, 1, Arguments.n))
+				if PlayerGone(Arguments[1]) == true then
+				else
+					Events.Reliable[12](table.unpack(Arguments, 1, Arguments.n))
+				end
 			end
 		end)
 	end
@@ -19147,6 +19294,7 @@ Returns.Booleans = {
 		local Pending = Queue.Reliable[20]
 		Queue.Reliable[20] = {}
 		for _, Arguments in Pending do
+			if PlayerGone(Arguments[1]) then continue end
 			Spawn(RunListener, "Booleans", Listener, table.unpack(Arguments, 1, Arguments.n))
 		end
 		return function (): ()
@@ -20515,6 +20663,7 @@ Returns.ReliableClient = {
 		local Pending = Queue.Reliable[32]
 		Queue.Reliable[32] = {}
 		for _, Arguments in Pending do
+			if PlayerGone(Arguments[1]) then continue end
 			local ListenerRan: boolean, ListenerFailure: any = pcall(Listener, table.unpack(Arguments, 1, Arguments.n))
 			if not ListenerRan and not ListenerFailed(Arguments[1], "ReliableClient", ListenerFailure) then task.spawn(error, ListenerFailure, 0) end
 		end
@@ -21792,7 +21941,10 @@ Returns.RemoteFunction = {
 			local EventQueue = Queue.Reliable[40] or {}
 			Queue.Reliable[40] = nil
 			for Index, Arguments in EventQueue do
-				Events.Reliable[40](table.unpack(Arguments, 1, Arguments.n))
+				if PlayerGone(Arguments[1]) == true then
+				else
+					Events.Reliable[40](table.unpack(Arguments, 1, Arguments.n))
+				end
 			end
 		end)
 	end
@@ -21986,7 +22138,10 @@ Returns.TupleFunction = {
 			local EventQueue = Queue.Reliable[42] or {}
 			Queue.Reliable[42] = nil
 			for Index, Arguments in EventQueue do
-				Events.Reliable[42](table.unpack(Arguments, 1, Arguments.n))
+				if PlayerGone(Arguments[1]) == true then
+				else
+					Events.Reliable[42](table.unpack(Arguments, 1, Arguments.n))
+				end
 			end
 		end)
 	end
@@ -22374,6 +22529,7 @@ Returns.UnknownInbound = {
 		local Pending = Queue.Reliable[47]
 		Queue.Reliable[47] = {}
 		for _, Arguments in Pending do
+			if PlayerGone(Arguments[1]) then continue end
 			local ListenerRan: boolean, ListenerFailure: any = pcall(Listener, table.unpack(Arguments, 1, Arguments.n))
 			if not ListenerRan and not ListenerFailed(Arguments[1], "UnknownInbound", ListenerFailure) then task.spawn(error, ListenerFailure, 0) end
 		end
@@ -22543,7 +22699,10 @@ Returns.NamedTupleFunction = {
 			local EventQueue = Queue.Reliable[49] or {}
 			Queue.Reliable[49] = nil
 			for Index, Arguments in EventQueue do
-				Events.Reliable[49](table.unpack(Arguments, 1, Arguments.n))
+				if PlayerGone(Arguments[1]) == true then
+				else
+					Events.Reliable[49](table.unpack(Arguments, 1, Arguments.n))
+				end
 			end
 		end)
 	end
@@ -22677,7 +22836,10 @@ Returns.NeverAnswered = {
 			local EventQueue = Queue.Reliable[51] or {}
 			Queue.Reliable[51] = nil
 			for Index, Arguments in EventQueue do
-				Events.Reliable[51](table.unpack(Arguments, 1, Arguments.n))
+				if PlayerGone(Arguments[1]) == true then
+				else
+					Events.Reliable[51](table.unpack(Arguments, 1, Arguments.n))
+				end
 			end
 		end)
 	end
@@ -22714,6 +22876,7 @@ Returns.RangedFromClient = {
 		local Pending = Queue.Reliable[53]
 		Queue.Reliable[53] = {}
 		for _, Arguments in Pending do
+			if PlayerGone(Arguments[1]) then continue end
 			local ListenerRan: boolean, ListenerFailure: any = pcall(Listener, table.unpack(Arguments, 1, Arguments.n))
 			if not ListenerRan and not ListenerFailed(Arguments[1], "RangedFromClient", ListenerFailure) then task.spawn(error, ListenerFailure, 0) end
 		end
@@ -22766,6 +22929,7 @@ Returns.RangedVectorFromClient = {
 		local Pending = Queue.Reliable[54]
 		Queue.Reliable[54] = {}
 		for _, Arguments in Pending do
+			if PlayerGone(Arguments[1]) then continue end
 			local ListenerRan: boolean, ListenerFailure: any = pcall(Listener, table.unpack(Arguments, 1, Arguments.n))
 			if not ListenerRan and not ListenerFailed(Arguments[1], "RangedVectorFromClient", ListenerFailure) then task.spawn(error, ListenerFailure, 0) end
 		end
@@ -22819,7 +22983,10 @@ Returns.BadlyAnswered = {
 			local EventQueue = Queue.Reliable[55] or {}
 			Queue.Reliable[55] = nil
 			for Index, Arguments in EventQueue do
-				Events.Reliable[55](table.unpack(Arguments, 1, Arguments.n))
+				if PlayerGone(Arguments[1]) == true then
+				else
+					Events.Reliable[55](table.unpack(Arguments, 1, Arguments.n))
+				end
 			end
 		end)
 	end
@@ -22833,6 +23000,7 @@ Returns.PlainFromClient = {
 		local Pending = Queue.Reliable[56]
 		Queue.Reliable[56] = {}
 		for _, Arguments in Pending do
+			if PlayerGone(Arguments[1]) then continue end
 			local ListenerRan: boolean, ListenerFailure: any = pcall(Listener, table.unpack(Arguments, 1, Arguments.n))
 			if not ListenerRan and not ListenerFailed(Arguments[1], "PlainFromClient", ListenerFailure) then task.spawn(error, ListenerFailure, 0) end
 		end
@@ -22864,6 +23032,7 @@ Returns.Unlistened = {
 		local Pending = Queue.Reliable[57]
 		Queue.Reliable[57] = {}
 		for _, Arguments in Pending do
+			if PlayerGone(Arguments[1]) then continue end
 			Spawn(RunListener, "Unlistened", Listener, table.unpack(Arguments, 1, Arguments.n))
 		end
 		return function (): ()
@@ -22914,7 +23083,10 @@ Returns.Unanswered = {
 			local EventQueue = Queue.Reliable[58] or {}
 			Queue.Reliable[58] = nil
 			for Index, Arguments in EventQueue do
-				Events.Reliable[58](table.unpack(Arguments, 1, Arguments.n))
+				if PlayerGone(Arguments[1]) == true then
+				else
+					Events.Reliable[58](table.unpack(Arguments, 1, Arguments.n))
+				end
 			end
 		end)
 	end
@@ -23768,6 +23940,7 @@ Returns.RangedFloat32 = {
 		local Pending = Queue.Reliable[60]
 		Queue.Reliable[60] = {}
 		for _, Arguments in Pending do
+			if PlayerGone(Arguments[1]) then continue end
 			local ListenerRan: boolean, ListenerFailure: any = pcall(Listener, table.unpack(Arguments, 1, Arguments.n))
 			if not ListenerRan and not ListenerFailed(Arguments[1], "RangedFloat32", ListenerFailure) then task.spawn(error, ListenerFailure, 0) end
 		end
@@ -23799,6 +23972,7 @@ Returns.RangedFloat16 = {
 		local Pending = Queue.Reliable[61]
 		Queue.Reliable[61] = {}
 		for _, Arguments in Pending do
+			if PlayerGone(Arguments[1]) then continue end
 			local ListenerRan: boolean, ListenerFailure: any = pcall(Listener, table.unpack(Arguments, 1, Arguments.n))
 			if not ListenerRan and not ListenerFailed(Arguments[1], "RangedFloat16", ListenerFailure) then task.spawn(error, ListenerFailure, 0) end
 		end
@@ -24102,6 +24276,7 @@ Returns.RangedFloat24 = {
 		local Pending = Queue.Reliable[64]
 		Queue.Reliable[64] = {}
 		for _, Arguments in Pending do
+			if PlayerGone(Arguments[1]) then continue end
 			local ListenerRan: boolean, ListenerFailure: any = pcall(Listener, table.unpack(Arguments, 1, Arguments.n))
 			if not ListenerRan and not ListenerFailed(Arguments[1], "RangedFloat24", ListenerFailure) then task.spawn(error, ListenerFailure, 0) end
 		end

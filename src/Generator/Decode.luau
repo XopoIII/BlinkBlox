@@ -35,6 +35,14 @@ function Decode.RateGuardExpression(Value: { Rate: number?, Burst: number? }, Na
 	return `RateAccept(Player, {Slot}, {Rate}, {Burst}, "{Name}")`
 end
 
+--- Claims a per-player concurrency slot for a declaration. Slots share one table in the server
+--- template, so events on the reliable and unreliable channels and functions must not share an
+--- index: each declaration that declares Concurrency takes the next generated slot.
+function Decode.ConcurrencySlot(): number
+	State.ConcurrencySlots += 1
+	return State.ConcurrencySlots
+end
+
 --- The call that decides whether an ordered packet is newer than the last one seen. Nil when the
 --- event is not ordered, in which case no check is emitted at all.
 ---

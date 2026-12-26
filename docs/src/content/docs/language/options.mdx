@@ -43,6 +43,7 @@ A few rules hold for all of them:
 | `FutureLibrary`, `PromiseLibrary` | Luau path | none | [Output](#futurelibrary-and-promiselibrary) |
 | `ManualReplication` | boolean | `false` | [Runtime behaviour](#manualreplication) |
 | `ClientFlushRate` | sends a second | `60` | [Runtime behaviour](#clientflushrate) |
+| `ClientPollingLimit` | events | unbounded | [Runtime behaviour](#clientpollinglimit) |
 | `BatchUnreliable` | boolean | `true` | [Runtime behaviour](#batchunreliable) |
 | `UsePolling` | boolean | `false` | [Runtime behaviour](#usepolling) |
 | `Predict` | boolean | `false` | [Runtime behaviour](#predict) |
@@ -263,11 +264,11 @@ entry holds what the server holds that declaration to, whether or not the schema
 |---|---|
 | `Rate` | The declaration's `Rate`, or [`DefaultRate`](#defaultrate-requirerates) where it has none. |
 | `Burst` | The declaration's `Burst`, or the default where it has none: `Rate` rounded up, and at least 1. |
-| `Concurrency` | A function's [`Concurrency`](/BlinkBlox/language/functions/#concurrency), where it declares one. |
+| `Concurrency` | A function's or Async event's [`Concurrency`](/BlinkBlox/language/functions/#concurrency), where it declares one. |
 
 Only what is limited has an entry. Limits apply to what a client sends, so an event or function the
 server sends is left out, and so is an inbound one with no `Rate`, no `DefaultRate` and no
-`Concurrency`. A function limited by `Concurrency` alone has that key and no other. The `Rate` of a
+`Concurrency`. A function or Async event limited by `Concurrency` alone has that key and no other. The `Rate` of a
 [stream](/BlinkBlox/language/streams/) is how often the server sends, not a limit, and is not in the
 table. The structural words -- `Rates`, `Rate`, `Burst`, `Concurrency` -- follow [`Casing`](#casing)
 (`rates.Report.burst` under `Camel` or `Snake`); names from the schema are kept as written. The
@@ -346,6 +347,24 @@ It limits the Heartbeat only: `StepReplication` called by the game still sends a
 [`ManualReplication`](#manualreplication) there is no Heartbeat to limit. An unreliable event outside
 [`BatchUnreliable`](#batchunreliable) -- that is, in a schema that sets the option to `false` -- is
 sent when it is fired, as before.
+
+### `ClientPollingLimit`
+Default: unbounded
+
+The most events one [polled event](/BlinkBlox/language/events/#iterating-an-event-polling) queue
+holds on a client before later ones are dropped. The server already caps a polled event's queue at
+`256 * Players.MaxPlayers` rows; this is the client's opt-in counterpart, for a client that can
+forget to call `Iter` on an event the server sends.
+
+```blink
+option ClientPollingLimit = 256
+```
+
+When a queue reaches the limit, later events for that event are dropped and one warning names the
+event and the limit. The warning is printed once per event; draining the queue with `Iter` frees its
+rows, so a game that polls every frame never reaches the cap. A value below 1 is refused like every
+other counted option. The option changes only the client's polling queues; listener queues keep their
+own cap of 256.
 
 ### `BatchUnreliable`
 Default: `true`

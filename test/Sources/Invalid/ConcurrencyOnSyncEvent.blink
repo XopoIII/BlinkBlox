@@ -1,0 +1,13 @@
+-- expect E3041
+-- Concurrency bounds Async listener callbacks; a Sync listener runs on the decode thread and cannot
+-- overlap itself.
+option ClientOutput = "../../Network/ConcurrencyOnSyncEventClient.luau"
+option ServerOutput = "../../Network/ConcurrencyOnSyncEventServer.luau"
+
+event SyncWork {
+    From: Client,
+    Type: Reliable,
+    Call: SingleSync,
+    Concurrency: 2,
+    Data: u8
+}

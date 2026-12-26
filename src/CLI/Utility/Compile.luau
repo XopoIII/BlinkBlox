@@ -120,8 +120,10 @@ end
 local function OutputPaths(FileDirectory: string, Option: string): (string, string)
 	local Directory, Filename = PathParser.Components(Option)
 	local TypescriptFilename = if Filename == "init" then "index" else Filename
-	local Output = `{Directory}/{Filename}.luau`
-	local Typescript = `{Directory}/{TypescriptFilename}.d.ts`
+	--> A bare name has no directory part, and joining it with "/" would invent a root path. The
+	--> separator comes from a non-empty directory, which already ends with one.
+	local Output = if Directory == "" then `{Filename}.luau` else `{Directory}{Filename}.luau`
+	local Typescript = if Directory == "" then `{TypescriptFilename}.d.ts` else `{Directory}{TypescriptFilename}.d.ts`
 	if PathParser.PathType(Output) == "absolute" then
 		return Output, Typescript
 	end

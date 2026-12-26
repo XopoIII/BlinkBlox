@@ -91,6 +91,11 @@ export type State = {
 	--- (N - 1) * 4 + 1.
 	RateSlots: { { Rate: number, Burst: number } },
 
+	--- How many per-player concurrency slots declarations have claimed. Rate buckets and
+	--- concurrency counts are keyed by distinct generated slots so an unreliable event index
+	--- cannot collide with a reliable one in the same table.
+	ConcurrencySlots: number,
+
 	--- How many events each channel carries, the decode branch of each declaration this side listens
 	--- for on it (none means this side receives nothing there), and whether any of them reads an
 	--- Instance or runs a loop, which keeps the channel's decoder a function `DecodeLoop` calls once an
@@ -139,6 +144,7 @@ local State: State = {
 	UsesFuture = false,
 	UsesPromise = false,
 	RateSlots = {},
+	ConcurrencySlots = 0,
 	Channels = {
 		Reliable = { Count = 0, Branches = {}, Called = false },
 		Unreliable = { Count = 0, Branches = {}, Called = false },
@@ -168,6 +174,7 @@ function State.Reset()
 	State.ValidatorsPath = nil
 
 	table.clear(State.RateSlots)
+	State.ConcurrencySlots = 0
 	table.clear(Prefabs.Required)
 	Prefabs.Missing.Count = 0
 	Prefabs.Present.Value = false

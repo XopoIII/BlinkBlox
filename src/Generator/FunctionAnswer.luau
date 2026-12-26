@@ -52,7 +52,7 @@ export type Call = {
 
 --> Decodes a call and hands it to the listener, or queues it for the one to come. Yields the line
 --> that releases the call's concurrency slot, where it holds one.
-local function Receiving(Call: Call): string?
+local function Receiving(Call: Call): (string?, number?)
 	local Name = Call.Declaration.Name
 	local Value = Call.Declaration.Value
 	local Index, Queue, Connection = Call.Index, Call.Queue, Call.Connection
@@ -86,9 +86,10 @@ local function Receiving(Call: Call): string?
 	--> call waiting in the queue is. Released below wherever the call is answered. The client has
 	--> no such check: the server it listens to is trusted.
 	local Limit = if OnServer then Value.Concurrency else nil
-	local Release = if Limit then `ConcurrencyRelease(Player, {Index})` else nil
-	if Limit then
-		local Guard = `if not ConcurrencyAccept(Player, {Index}, {Limit}, "{Name}") then`
+	local Slot = if Limit then Decode.ConcurrencySlot() else nil
+	local Release = if Slot then `ConcurrencyRelease(Player, {Slot})` else nil
+	if Limit and Slot then
+		local Guard = `if not ConcurrencyAccept(Player, {Slot}, {Limit}, "{Name}") then`
 		Queues.Refuse(Block:Line(Guard), Index, Block.Indent + 1):Line("end")
 	end
 
@@ -101,7 +102,7 @@ local function Receiving(Call: Call): string?
 	Queues.Enqueue(Queued, State.Context, Queue, `{Caller}{DataArguments}, InvocationIdentifier`, Name, Index, Release)
 		:End()
 
-	return Release
+	return Release, Slot
 end
 
 --- A function this side answers: `On`, and the reply its listener's return is written into.
@@ -114,17 +115,26 @@ function Answer.Listening(Call: Call)
 	local Body, Indent = Call.Body, Call.Indent
 	local OnServer = (State.Context == "Server")
 
-	local Release = Receiving(Call)
+	local Release, Slot = Receiving(Call)
 
 	--> Data listener body
-	local FlushQueue = Blocks.Function("", "", "()")
-		:Line(`local EventQueue = {Queue} or \{\}`)
-		:Line(`{Queue} = nil`)
-		:Iterator("Index", "Arguments", "EventQueue")
-		:Line(`{Connection}(table.unpack(Arguments, 1, Arguments.n))`)
-		:End()
-		:End()
-		:Wrap("Spawn(", ")")
+	local FlushQueue = Blocks.Function("", "", "()"):Line(`local EventQueue = {Queue} or \{\}`):Line(`{Queue} = nil`)
+	local FlushLoop = FlushQueue:Iterator("Index", "Arguments", "EventQueue")
+	if OnServer then
+		--> A queued call from a player who left must not reach the listener or write a reply. The
+		--> concurrency slot was counted when the call arrived; give it back if the sweep has not.
+		local Stale = FlushLoop:Compare("PlayerGone(Arguments[1])", "true", "Equals")
+		if Slot then
+			Stale:Line(`ConcurrencyRelease(Arguments[1], {Slot})`)
+		end
+		local Live = Stale:Branch("Default")
+		Live:Line(`{Connection}(table.unpack(Arguments, 1, Arguments.n))`)
+		Live:End()
+	else
+		FlushLoop:Line(`{Connection}(table.unpack(Arguments, 1, Arguments.n))`)
+	end
+	FlushLoop:End()
+	FlushQueue:End():Wrap("Spawn(", ")")
 
 	local Serialize = Blocks.Function("", "")
 	if Call.Declaration.Value.Validate then
