@@ -1956,6 +1956,25 @@ local function FrameShared(Start: number, Index: number)
     SharedRunTail = SendCursor
 end
 
+local function StateAllPlayersReady(): boolean
+    for _, Each in Players:GetPlayers() do
+        if StateReady[Each] == nil then
+            return false
+        end
+    end
+    return true
+end
+
+local function StateAppendPlayer(Target: Player, Buffer: buffer, Size: number, List: {Instance}, Instances: number)
+    LoadPlayer(Target)
+    local Position = Allocate(Size)
+    buffer.copy(SendBuffer, Position, Buffer, 0, Size)
+    if Instances > 0 then
+        table.move(List, 1, Instances, #SendInstances + 1, SendInstances)
+    end
+    SavePlayerBuffer(Target, false)
+end
+
 local function StateFlushSets(Player: Player?, Budget: number, Shared: boolean, InitialTotal: number): (boolean, number)
     local Saved = Save()
     LoadScratch()
@@ -2162,37 +2181,38 @@ local function StateFlushSets(Player: Player?, Budget: number, Shared: boolean, 
     KeepScratch()
     if Sections > 0 then
         if Shared then
-            RollbackShared()
-            local Before = SharedCursor
-            local BeforeInstances = #SharedInstances
-            local InUse = Before + Size
-            if InUse > SharedSize then
-                local Grown = SharedSize
-                while InUse > Grown do
-                    Grown *= 1.5
+            if StateAllPlayersReady() then
+                RollbackShared()
+                local Before = SharedCursor
+                local BeforeInstances = #SharedInstances
+                local InUse = Before + Size
+                if InUse > SharedSize then
+                    local Grown = SharedSize
+                    while InUse > Grown do
+                        Grown *= 1.5
+                    end
+                    local Resized = buffer.create(Grown)
+                    buffer.copy(Resized, 0, SharedBuffer, 0, Before)
+                    SharedBuffer = Resized
+                    SharedSize = Grown
                 end
-                local Resized = buffer.create(Grown)
-                buffer.copy(Resized, 0, SharedBuffer, 0, Before)
-                SharedBuffer = Resized
-                SharedSize = Grown
-            end
-            buffer.copy(SharedBuffer, Before, Buffer, 0, Size)
-            SharedCursor = InUse
-            if Instances > 0 then
-                table.move(List, 1, Instances, #SharedInstances + 1, SharedInstances)
-            end
-            if AnyDiverged then
-                CommitDiverged(Before, BeforeInstances, Size)
+                buffer.copy(SharedBuffer, Before, Buffer, 0, Size)
+                SharedCursor = InUse
+                if Instances > 0 then
+                    table.move(List, 1, Instances, #SharedInstances + 1, SharedInstances)
+                end
+                if AnyDiverged then
+                    CommitDiverged(Before, BeforeInstances, Size)
+                end
+            else
+                for Target in StateReady do
+                    if Target:IsDescendantOf(Players) then
+                        StateAppendPlayer(Target, Buffer, Size, List, Instances)
+                    end
+                end
             end
         else
-            local Target = Player :: Player
-            LoadPlayer(Target)
-            local Position = Allocate(Size)
-            buffer.copy(SendBuffer, Position, Buffer, 0, Size)
-            if Instances > 0 then
-                table.move(List, 1, Instances, #SendInstances + 1, SendInstances)
-            end
-            SavePlayerBuffer(Target, false)
+            StateAppendPlayer(Player :: Player, Buffer, Size, List, Instances)
         end
     end
     Load(Saved)
@@ -2273,7 +2293,15 @@ local function StateSendNewest(Set: any, Mask: number, Ids: {number}, Now: numbe
                 local Seq = StateNewestSeq(Set, Mask)
                 buffer.writeu16(SendBuffer, SeqAt, Seq)
                 
-                StateAppendUnreliable(Player)
+                if Player == nil and not StateAllPlayersReady() then
+                    for Target in StateReady do
+                        if Target:IsDescendantOf(Players) then
+                            StateAppendUnreliable(Target)
+                        end
+                    end
+                else
+                    StateAppendUnreliable(Player)
+                end
                 KeepScratch()
                 Load(Saved)
                 for Place = 1, Count do

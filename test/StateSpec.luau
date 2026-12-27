@@ -305,3 +305,58 @@ RunClosure("State validates records at the call", function()
 	end)
 	Expect(not Missing, "updating a missing record is refused")
 end)
+
+RunClosure("State shared deltas skip unready joining players until they report ready", function()
+	local Server, Client, World = NewPair()
+	local Reliable = World.Children[`STATE{Built}_BLINK_RELIABLE_REMOTE`]
+	local Unreliable = World.Children[`STATE{Built}_BLINK_UNRELIABLE_REMOTE`]
+
+	Server.Scores.Add(1, { Points = 10, Tag = "a" })
+	Step(Server)
+	Expect(Client.Scores.Get(1).Tag == "a", "ready player receives initial record")
+
+	-- A second player joins Players:GetPlayers() before sending StateReady.
+	local JoiningParent = { Name = "Players" }
+	local Joining = newproxy(true)
+	local Meta = getmetatable(Joining)
+	Meta.__tostring = function()
+		return "Joining"
+	end
+	Meta.__index = function(_self, Key: string)
+		if Key == "Parent" then
+			return JoiningParent
+		elseif Key == "Name" then
+			return "Joining"
+		elseif Key == "IsDescendantOf" then
+			return function()
+				return true
+			end
+		end
+		return nil
+	end
+	table.insert(World.Players, Joining)
+
+	local BeforeReliable = #Reliable.SentTo
+	local BeforeUnreliable = #Unreliable.SentTo
+	Server.Scores.Update(1, { Points = 25, Tag = "b" })
+	Step(Server)
+
+	Expect(Client.Scores.Get(1).Tag == "b" and Client.Scores.Get(1).Points == 25, "ready player receives delta")
+	Expect(#Reliable.SentTo == BeforeReliable + 1, "reliable delta went out once")
+	Expect(Reliable.SentTo[#Reliable.SentTo].Player == Shared.Player, "reliable delta targeted only the ready player")
+	Expect(#Unreliable.SentTo == BeforeUnreliable + 1, "unreliable newest update went out once")
+	Expect(
+		Unreliable.SentTo[#Unreliable.SentTo].Player == Shared.Player,
+		"unreliable newest update targeted only the ready player"
+	)
+
+	-- Once the joining player sends StateReady, everyone is ready and the full snapshot broadcasts.
+	local ReadyPacket = buffer.create(1)
+	buffer.writeu8(ReadyPacket, 0, 1) -- Ping is index 0; State reliable channel is index 1
+	Reliable.OnServerEvent:Fire(Joining, ReadyPacket, {})
+	local BeforeReady = #Reliable.SentTo
+	Step(Server)
+	Expect(#Reliable.SentTo == BeforeReady + 1, "snapshot sent after second player became ready")
+	Expect(Reliable.SentTo[#Reliable.SentTo].Player == nil, "all-ready flush uses shared broadcast again")
+	Expect(#World.Warnings == 0, "no warnings raised")
+end)

@@ -15,6 +15,8 @@ export type Remote = {
 	ClassName: string,
 	--- Every packet sent through this remote, from either side.
 	Sent: { buffer },
+	--- Every server-to-client packet with its recipient (`nil` for FireAllClients).
+	SentTo: { { Player: any?, Buffer: buffer } },
 	OnServerEvent: any,
 	OnClientEvent: any,
 	[string]: any,
@@ -29,6 +31,8 @@ export type World = {
 	Waits: { { Name: string, Timeout: number? } },
 	--- Every warning either module raised.
 	Warnings: { string },
+	--- Connected players returned by Players:GetPlayers().
+	Players: { any },
 	ReplicatedStorage: any,
 	--- Makes a remote appear, as a server elsewhere would.
 	Plant: (self: World, Name: string, ClassName: string, Signature: string?) -> Remote,
@@ -55,6 +59,7 @@ local function NewRemote(World: World, ClassName: string): Remote
 		Name = ClassName,
 		ClassName = ClassName,
 		Sent = {},
+		SentTo = {},
 		OnServerEvent = Shared.Signal.new(),
 		OnClientEvent = Shared.Signal.new(),
 	}
@@ -81,12 +86,14 @@ local function NewRemote(World: World, ClassName: string): Remote
 		table.insert(Fields.Sent, Buffer)
 		Fields.OnServerEvent:Fire(Shared.Player, Buffer, Instances)
 	end
-	Fields.FireClient = function(_self, _Player: any, Buffer: buffer, Instances: { any })
+	Fields.FireClient = function(_self, Player: any, Buffer: buffer, Instances: { any })
 		table.insert(Fields.Sent, Buffer)
+		table.insert(Fields.SentTo, { Player = Player, Buffer = Buffer })
 		Fields.OnClientEvent:Fire(Buffer, Instances)
 	end
 	Fields.FireAllClients = function(_self, Buffer: buffer, Instances: { any })
 		table.insert(Fields.Sent, Buffer)
+		table.insert(Fields.SentTo, { Player = nil, Buffer = Buffer })
 		Fields.OnClientEvent:Fire(Buffer, Instances)
 	end
 
@@ -109,6 +116,7 @@ local function new(): World
 		Created = {},
 		Waits = {},
 		Warnings = {},
+		Players = { Shared.Player },
 		ReplicatedStorage = nil,
 		Plant = nil :: any,
 	}
@@ -160,7 +168,7 @@ local function Load(World: World, Path: string, Side: "Server" | "Client", Heart
 			PlayerRemoving = Shared.Signal.new(),
 			MaxPlayers = 1,
 			GetPlayers = function(_self)
-				return { Shared.Player }
+				return World.Players
 			end,
 		},
 	}

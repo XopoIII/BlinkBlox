@@ -7,6 +7,22 @@ A line marked **Recompile both modules** means a client and a server must be gen
 release to talk to each other; the schema signature added in 0.23.0 makes a mismatch refuse at
 startup instead of misreading packets.
 
+## 1.10.2 - 2026-12-27
+
+A fix for shared `state` replication while a new player is joining. The wire format and schema
+signature are unchanged; schemas without `state` compile to the same bytes as 1.10.1.
+
+### Fixed
+
+- **Shared `state` deltas no longer reach players who have not reported ready.** Unkeyed state
+  sets flushed deltas (`Op 4` / `0x84`) and unreliable `Newest` updates into the shared broadcast
+  batch (`FireAllClients`), which delivered them to newly connected clients before their
+  `StateReady` handshake triggered an initial `Op 1` snapshot, causing decode warnings
+  (`state update named a record this client does not hold`) and dropped packets. Shared state
+  flushes now check that every connected player is in `StateReady` before using `SharedBuffer` or
+  shared unreliable broadcast, falling back to per-player sends for ready players alone while an
+  unready client is joining.
+
 ## 1.10.1 - 2026-12-26
 
 A fix for large state schemas. Each state's generated serialisers, diff and key helpers now live
