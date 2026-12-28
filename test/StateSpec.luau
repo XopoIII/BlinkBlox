@@ -360,3 +360,70 @@ RunClosure("State shared deltas skip unready joining players until they report r
 	Expect(Reliable.SentTo[#Reliable.SentTo].Player == nil, "all-ready flush uses shared broadcast again")
 	Expect(#World.Warnings == 0, "no warnings raised")
 end)
+
+RunClosure("State delta clears optional fields back to nil", function()
+	Built += 1
+	local OptSchema = `option RemoteScope = "STATE{Built}"\noption StateBytesPerSecond = 1024\n`
+		.. [[
+state Jobs {
+	Newest: { Progress: 1000000 },
+	Record: struct {
+		Label: string(1..32)?,
+		Slot: u8(0..255)?,
+		Progress: u8(0..100)?
+	}
+}
+]]
+	local Tree = Isolated.Parse(OptSchema)
+	local ServerPath, ClientPath = `../Network/StateSpec{Built}Server.luau`, `../Network/StateSpec{Built}Client.luau`
+	fs.writeFile(ServerPath, Generator.Generate("Server", Tree))
+	fs.writeFile(ClientPath, Generator.Generate("Client", Tree))
+	local World = WorldModule.new()
+	local Server = WorldModule.Load(World, ServerPath, "Server")
+	local Client = WorldModule.Load(World, ClientPath, "Client")
+
+	local Changes = {}
+	Client.Jobs.OnChanged(function(Id, Record, Old)
+		table.insert(Changes, {
+			id = Id,
+			oldLabel = Old.Label,
+			newLabel = Record.Label,
+			oldSlot = Old.Slot,
+			newSlot = Record.Slot,
+			oldProgress = Old.Progress,
+			newProgress = Record.Progress,
+		})
+	end)
+
+	Server.Jobs.Add(1, { Label = "meal", Slot = 3, Progress = 50 })
+	Step(Server)
+	local Got = Client.Jobs.Get(1)
+	Expect(Got.Label == "meal" and Got.Slot == 3 and Got.Progress == 50, "initial optional values arrive")
+	table.clear(Changes)
+
+	-- Clearing reliable optional fields to nil must wipe them on the client record.
+	Server.Jobs.Update(1, { Label = nil, Slot = nil, Progress = 50 })
+	Step(Server)
+	Got = Client.Jobs.Get(1)
+	Expect(Got.Label == nil, "reliable optional string cleared to nil")
+	Expect(Got.Slot == nil, "reliable optional u8 cleared to nil")
+	Expect(Got.Progress == 50, "unchanged newest field stays intact")
+	Expect(#Changes == 1, "OnChanged fired once for reliable optional clear")
+	Expect(Changes[1].oldLabel == "meal" and Changes[1].newLabel == nil, "OnChanged saw meal -> nil")
+	Expect(Changes[1].oldSlot == 3 and Changes[1].newSlot == nil, "OnChanged saw 3 -> nil")
+
+	-- Clearing unreliable Newest optional field to nil must wipe it too.
+	Server.Jobs.Update(1, { Label = nil, Slot = nil, Progress = nil })
+	Step(Server)
+	Got = Client.Jobs.Get(1)
+	Expect(Got.Progress == nil, "newest optional u8 cleared to nil")
+	Expect(#Changes == 2, "OnChanged fired for newest optional clear")
+	Expect(Changes[2].oldProgress == 50 and Changes[2].newProgress == nil, "OnChanged saw 50 -> nil")
+
+	-- Setting optional fields back after nil works cleanly.
+	Server.Jobs.Update(1, { Label = "second", Slot = 7, Progress = 10 })
+	Step(Server)
+	Got = Client.Jobs.Get(1)
+	Expect(Got.Label == "second" and Got.Slot == 7 and Got.Progress == 10, "optional fields can be set again after nil")
+	Expect(#World.Warnings == 0, "no warnings raised")
+end)

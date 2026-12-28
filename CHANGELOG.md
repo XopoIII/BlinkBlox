@@ -7,6 +7,20 @@ A line marked **Recompile both modules** means a client and a server must be gen
 release to talk to each other; the schema signature added in 0.23.0 makes a mismatch refuse at
 startup instead of misreading packets.
 
+## 1.10.3 - 2026-12-28
+
+A fix for optional fields in `state` delta replication. The wire format and schema signature are
+unchanged; schemas without optional `state` fields compile to the same bytes as 1.10.2.
+
+### Fixed
+
+- **Optional `state` fields now clear back to `nil` on delta updates.** Generated client column
+  readers (`STATE_*_R_*`) mutate the existing record table in place when applying reliable deltas
+  (`Op 4` / `0x84`) and unreliable `Newest` updates. Previously, `Serde.Optional` only assigned the
+  field when its presence bit was set, leaving the previous non-`nil` value stuck on the client
+  record whenever the server cleared an optional field to `nil`. Generated column readers for
+  `Optional` fields now clear the field to `nil` before decoding the presence flag.
+
 ## 1.10.2 - 2026-12-27
 
 A fix for shared `state` replication while a new player is joining. The wire format and schema

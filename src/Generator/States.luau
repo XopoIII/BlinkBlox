@@ -148,6 +148,9 @@ local function ClientHelpers(Pad: string, Record: Parser.Struct, Fields: { Type 
 			}, "\n"))
 		else
 			local ReadField = Blocks.Function(`{Pad}_R_{Index}`, "Value: any", "()", false, true)
+			if Field.Type == "Optional" then
+				ReadField:Line(`Value{Path} = nil`)
+			end
 			Serde.Emit(Field, ReadField, Blocks.Block(), "Value" .. Path)
 			ReadField:FlushBits()
 			State.States.PushLines(ReadField:End().Content, 0)
