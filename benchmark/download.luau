@@ -95,12 +95,12 @@ local Packages: { [string]: Package } = {
 		end,
 	},
 
-	--> Satset is on Wally under its old owner's name; the GitHub tag is the same source. Its limits --
-	--> a token bucket a remote call, a cap on batches a frame -- are options of `Satset.start`, which
-	--> the modes lift, so the package is used as released.
+	--> Satset lives under the rbx-collective organisation since 0.7.0; the GitHub tag is the source.
+	--> Its limits -- a token bucket a remote call, a cap on batches a frame -- are options of
+	--> `Satset.start`, which the modes lift, so the package is used as released.
 	satset = {
-		Version = "v0.6.0",
-		Archive = "https://github.com/bookek/satset/archive/refs/tags/v0.6.0.zip",
+		Version = "v0.7.0",
+		Archive = "https://github.com/rbx-collective/satset/archive/refs/tags/v0.7.0.zip",
 	},
 
 	--> Lync is a runtime library, not a compiler; its source archive is the whole runtime, and the

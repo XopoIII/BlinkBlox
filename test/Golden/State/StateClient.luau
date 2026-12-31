@@ -871,15 +871,21 @@ end
 local function StateReadVarint(): number
     local Value = 0
     local Shift = 1
-    while true do
+    --> Every value on the wire is a u32: ids, masks and counts. A sixth byte cannot name a
+    --> legitimate value, so it is a malformed packet and not another shift.
+    for _ = 1, 5 do
         local Byte = buffer.readu8(RecieveBuffer, RecieveCursor)
         RecieveCursor += 1
         Value += (Byte % 128) * Shift
         if Byte < 128 then
+            if Value > 0xFFFFFFFF then
+                error("state varint is malformed", 0)
+            end
             return Value
         end
         Shift *= 128
     end
+    error("state varint is malformed", 0)
 end
 
 --> Reads a compact sorted id list into `Ids` and returns its count. See StateWriteIds.
@@ -896,14 +902,21 @@ local function StateClientReadIds(Ids: {number}): number
         Count = math.floor(Header / 4)
         Width = Header % 4
     end
-    if Count < 1 or Width > 32 then
-        error("state id list is malformed")
+    --> A dense list (`Width == 0`) spends no bytes per id, so the count is the only ceiling: a
+    --> hostile count would otherwise make the loop below build an arbitrarily large table from a
+    --> handful of bytes. No honest flush puts anything near this many records in one packet.
+    if Count < 1 or Width > 32 or Count > 65535 then
+        error("state id list is malformed", 0)
     end
     local First = StateReadVarint()
     Ids[1] = First
     if Width > 0 then
         local Steps = RecieveCursor
-        RecieveCursor += math.floor(((Count - 1) * Width + 7) / 8)
+        local Bytes = math.floor(((Count - 1) * Width + 7) / 8)
+        if Bytes > buffer.len(RecieveBuffer) - Steps then
+            error("state id list is malformed", 0)
+        end
+        RecieveCursor += Bytes
         local Bit = 0
         for Place = 2, Count do
             local Value = 0

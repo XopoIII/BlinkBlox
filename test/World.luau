@@ -33,6 +33,8 @@ export type World = {
 	Warnings: { string },
 	--- Connected players returned by Players:GetPlayers().
 	Players: { any },
+	--- The Players.PlayerRemoving signal the loaded modules connect to.
+	PlayerRemoving: any,
 	ReplicatedStorage: any,
 	--- Makes a remote appear, as a server elsewhere would.
 	Plant: (self: World, Name: string, ClassName: string, Signature: string?) -> Remote,
@@ -117,6 +119,7 @@ local function new(): World
 		Waits = {},
 		Warnings = {},
 		Players = { Shared.Player },
+		PlayerRemoving = Shared.Signal.new(),
 		ReplicatedStorage = nil,
 		Plant = nil :: any,
 	}
@@ -165,7 +168,7 @@ local function Load(World: World, Path: string, Side: "Server" | "Client", Heart
 			end,
 		},
 		Players = {
-			PlayerRemoving = Shared.Signal.new(),
+			PlayerRemoving = World.PlayerRemoving,
 			MaxPlayers = 1,
 			GetPlayers = function(_self)
 				return World.Players
