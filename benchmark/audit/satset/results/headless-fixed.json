@@ -1,0 +1,280 @@
+{
+  "meta": {
+    "frames": 600,
+    "events": 200,
+    "warmup": 5,
+    "zstd_level": 3,
+    "generated": "C:\\Users\\TempAdmin\\AppData\\Local\\Temp\\opencode\\satset-audit\\generated\\fixed-v1.10.3",
+    "satset": "C:\\Users\\TempAdmin\\AppData\\Local\\Temp\\opencode\\satset-audit\\satset"
+  },
+  "results": {
+    "moving": {
+      "Vectors": {
+        "recv": 121000,
+        "exp": 121000,
+        "eq": true,
+        "chk": 2051928037,
+        "total_ms": 5760.499,
+        "cpu_ms": {
+          "p50": 10.7605,
+          "p95": 11.9432
+        },
+        "raw_bytes": 72121800,
+        "commits": 600,
+        "commits_per_frame": 1.0,
+        "packets": 600,
+        "raw_per_event": 601.015,
+        "zstd_per_event": 257.126,
+        "est_kbps": 3013.195,
+        "zstd_packet_bytes": {
+          "p50": 51079.0,
+          "p95": 53027.65
+        }
+      },
+      "Booleans": {
+        "recv": 121000,
+        "exp": 121000,
+        "eq": true,
+        "chk": 121125170,
+        "total_ms": 1273.522,
+        "cpu_ms": {
+          "p50": 1.8916,
+          "p95": 2.3365
+        },
+        "raw_bytes": 15241800,
+        "commits": 600,
+        "commits_per_frame": 1.0,
+        "packets": 600,
+        "raw_per_event": 127.015,
+        "zstd_per_event": 17.1793,
+        "est_kbps": 201.32,
+        "zstd_packet_bytes": {
+          "p50": 3428.0,
+          "p95": 3466.0
+        }
+      },
+      "Mixed": {
+        "recv": 121000,
+        "exp": 121000,
+        "eq": true,
+        "chk": 23509581,
+        "total_ms": 154.052,
+        "cpu_ms": {
+          "p50": 0.2402,
+          "p95": 0.3791
+        },
+        "raw_bytes": 3481800,
+        "commits": 600,
+        "commits_per_frame": 1.0,
+        "packets": 600,
+        "raw_per_event": 29.015,
+        "zstd_per_event": 10.9132,
+        "est_kbps": 127.889,
+        "zstd_packet_bytes": {
+          "p50": 2186.0,
+          "p95": 2227.05
+        }
+      },
+      "Entities": {
+        "recv": 121000,
+        "exp": 121000,
+        "eq": true,
+        "chk": 43735905,
+        "total_ms": 2795.557,
+        "cpu_ms": {
+          "p50": 3.3166,
+          "p95": 7.7511
+        },
+        "raw_bytes": 72121800,
+        "commits": 600,
+        "commits_per_frame": 1.0,
+        "packets": 600,
+        "raw_per_event": 601.015,
+        "zstd_per_event": 601.075,
+        "est_kbps": 7043.848,
+        "zstd_packet_bytes": {
+          "p50": 120215.0,
+          "p95": 120215.0
+        }
+      },
+      "SingleValue": {
+        "recv": 121000,
+        "exp": 121000,
+        "eq": true,
+        "chk": 15216405,
+        "total_ms": 19.78,
+        "cpu_ms": {
+          "p50": 0.0317,
+          "p95": 0.0382
+        },
+        "raw_bytes": 121800,
+        "commits": 600,
+        "commits_per_frame": 1.0,
+        "packets": 600,
+        "raw_per_event": 1.015,
+        "zstd_per_event": 1.06,
+        "est_kbps": 12.422,
+        "zstd_packet_bytes": {
+          "p50": 212.0,
+          "p95": 212.0
+        }
+      },
+      "Strings": {
+        "recv": 121000,
+        "exp": 121000,
+        "eq": true,
+        "chk": 21356500,
+        "total_ms": 1411.463,
+        "cpu_ms": {
+          "p50": 2.1096,
+          "p95": 4.1098
+        },
+        "raw_bytes": 266041800,
+        "commits": 600,
+        "commits_per_frame": 1.0,
+        "packets": 600,
+        "raw_per_event": 2217.015,
+        "zstd_per_event": 115.7218,
+        "est_kbps": 1356.115,
+        "zstd_packet_bytes": {
+          "p50": 23143.0,
+          "p95": 23169.0
+        }
+      }
+    },
+    "static": {
+      "Vectors": {
+        "recv": 121000,
+        "exp": 121000,
+        "eq": true,
+        "chk": 2051893647,
+        "total_ms": 5303.449,
+        "cpu_ms": {
+          "p50": 7.7674,
+          "p95": 11.2072
+        },
+        "raw_bytes": 72121800,
+        "commits": 600,
+        "commits_per_frame": 1.0,
+        "packets": 600,
+        "raw_per_event": 601.015,
+        "zstd_per_event": 3.135,
+        "est_kbps": 36.738,
+        "zstd_packet_bytes": {
+          "p50": 627.0,
+          "p95": 627.0
+        }
+      },
+      "Booleans": {
+        "recv": 121000,
+        "exp": 121000,
+        "eq": true,
+        "chk": 121121000,
+        "total_ms": 857.656,
+        "cpu_ms": {
+          "p50": 1.3718,
+          "p95": 1.9911
+        },
+        "raw_bytes": 15241800,
+        "commits": 600,
+        "commits_per_frame": 1.0,
+        "packets": 600,
+        "raw_per_event": 127.015,
+        "zstd_per_event": 0.75,
+        "est_kbps": 8.789,
+        "zstd_packet_bytes": {
+          "p50": 150.0,
+          "p95": 150.0
+        }
+      },
+      "Mixed": {
+        "recv": 121000,
+        "exp": 121000,
+        "eq": true,
+        "chk": 29645000,
+        "total_ms": 141.006,
+        "cpu_ms": {
+          "p50": 0.2217,
+          "p95": 0.3346
+        },
+        "raw_bytes": 3481800,
+        "commits": 600,
+        "commits_per_frame": 1.0,
+        "packets": 600,
+        "raw_per_event": 29.015,
+        "zstd_per_event": 0.255,
+        "est_kbps": 2.988,
+        "zstd_packet_bytes": {
+          "p50": 51.0,
+          "p95": 51.0
+        }
+      },
+      "Entities": {
+        "recv": 121000,
+        "exp": 121000,
+        "eq": true,
+        "chk": 29645000,
+        "total_ms": 774.237,
+        "cpu_ms": {
+          "p50": 0.8865,
+          "p95": 3.0438
+        },
+        "raw_bytes": 72121800,
+        "commits": 600,
+        "commits_per_frame": 1.0,
+        "packets": 600,
+        "raw_per_event": 601.015,
+        "zstd_per_event": 3.135,
+        "est_kbps": 36.738,
+        "zstd_packet_bytes": {
+          "p50": 627.0,
+          "p95": 627.0
+        }
+      },
+      "SingleValue": {
+        "recv": 121000,
+        "exp": 121000,
+        "eq": true,
+        "chk": 24200000,
+        "total_ms": 19.226,
+        "cpu_ms": {
+          "p50": 0.0318,
+          "p95": 0.033
+        },
+        "raw_bytes": 121800,
+        "commits": 600,
+        "commits_per_frame": 1.0,
+        "packets": 600,
+        "raw_per_event": 1.015,
+        "zstd_per_event": 0.1,
+        "est_kbps": 1.172,
+        "zstd_packet_bytes": {
+          "p50": 20.0,
+          "p95": 20.0
+        }
+      },
+      "Strings": {
+        "recv": 121000,
+        "exp": 121000,
+        "eq": true,
+        "chk": 28919000,
+        "total_ms": 994.717,
+        "cpu_ms": {
+          "p50": 1.6213,
+          "p95": 1.9077
+        },
+        "raw_bytes": 259801800,
+        "commits": 600,
+        "commits_per_frame": 1.0,
+        "packets": 600,
+        "raw_per_event": 2165.015,
+        "zstd_per_event": 7.96,
+        "est_kbps": 93.281,
+        "zstd_packet_bytes": {
+          "p50": 1592.0,
+          "p95": 1592.0
+        }
+      }
+    }
+  }
+}

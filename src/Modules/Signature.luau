@@ -254,6 +254,10 @@ end
 --- rather than only that they do.
 function Signature.Canonical(Tree: Body): string
 	local Parts = { `W{WIRE_VERSION}` }
+	local Delta = Tree.Value.Options and Tree.Value.Options.ReliableDelta
+	if Delta ~= nil and Delta ~= "Off" then
+		table.insert(Parts, `o:ReliableDelta={Delta}`)
+	end
 	Collect(Tree.Value.Declarations, { Reliable = 0, Unreliable = 0 }, Parts)
 	return table.concat(Parts, "\n")
 end

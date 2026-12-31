@@ -74,6 +74,7 @@ Grammar.OPTIONS = {
 	VectorPacking = "Identifier",
 	ManualReplication = "Boolean",
 	BatchUnreliable = "Boolean",
+	ReliableDelta = "String",
 	RemoteScope = "String",
 	RemotesFolder = "String",
 	MaxPacketSize = "Number",
@@ -420,6 +421,8 @@ export type Options = {
 	VectorPacking: string?,
 	ManualReplication: boolean?,
 	BatchUnreliable: boolean?,
+	--- Reliable client batch compression: "Off" (default), "Auto", "Xor", or "Transpose".
+	ReliableDelta: string?,
 	RemoteScope: string?,
 	--> A folder in ReplicatedStorage to hold the remotes; see Generator/Folder.
 	RemotesFolder: string?,

@@ -53,6 +53,13 @@ local FRACTIONAL: { [string]: true } = {
 	ClientConnectTimeout = true,
 }
 
+local RELIABLE_DELTA_MODES: { [string]: true } = {
+	Off = true,
+	Auto = true,
+	Xor = true,
+	Transpose = true,
+}
+
 local Utility = {}
 
 ---- Private Functions ----
@@ -120,6 +127,12 @@ local function CheckValue(Reader: Reader, Name: string, Value: Lexer.Token)
 	if Name == "VectorPacking" and Settings.VectorPackings[Value.Value] == nil then
 		Error.new(Error.ParserUnknownOption, Reader.Source, `Invalid value for option "VectorPacking"`, Reader.File)
 			:Primary(Value, `Expected one of {ListKeys(Settings.VectorPackings)}`)
+			:Emit()
+	end
+
+	if Name == "ReliableDelta" and RELIABLE_DELTA_MODES[Value.Value] ~= true then
+		Error.new(Error.ParserUnknownOption, Reader.Source, `Invalid value for option "ReliableDelta"`, Reader.File)
+			:Primary(Value, "Expected one of Off, Auto, Xor or Transpose")
 			:Emit()
 	end
 

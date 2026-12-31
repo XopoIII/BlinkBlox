@@ -1,0 +1,291 @@
+---
+title: How the Satset benchmark measures
+description: A reproducible audit of the Satset Studio benchmark, why its published BlinkBlox row is not a like-for-like comparison, what a corrected run shows, and how to measure networking libraries fairly.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+The Satset benchmark publishes a useful question -- how much bandwidth and GC does a networking library
+cost under a fixed client-to-server workload -- and a clear set of raw captures. We reproduced it. We also
+found that its BlinkBlox row is measured in a different configuration from the one Satset is measured in.
+
+That does not make their Satset numbers wrong: Satset is measured with its batching and compression
+enabled, BlinkBlox is measured with its default packet caps and `f32` vectors. The comparison is between
+Satset running a configuration and BlinkBlox running a different one, not between the two libraries at
+their best.
+
+With the same capabilities enabled, and with a new opt-in BlinkBlox feature for reliable-batch deltas, the
+corrected Studio capture beats Satset by **2.5x on moving bandwidth** (geometric mean 0.400x) and
+matches it at the static floor (0.993x). Five of six moving rows are strictly lower; Booleans are 3%
+higher, within the spread of repeated runs. This page shows the evidence, the mistakes in the harness,
+the mistakes in our own first reading of it, and a methodology that does not depend on either library.
+
+<Aside type="note" title="Both captures are Roblox Studio">
+The published Satset numbers and the corrected BlinkBlox numbers on this page are Roblox Studio captures
+with one local player, 600 frames x 200 events. The corrected capture ran three full passes on 2026-12-31
+through Roblox Studio's own play mode and reports medians. Headless zstd-3 runs were used only to choose
+the delta rules between Studio passes; those artifacts are kept in the audit directory as the fast
+iteration loop, not as the published comparison.
+</Aside>
+
+## What the benchmark measures
+
+- **One local player in Roblox Studio**, firing **client to server**, reliable events only.
+- **600 frames x 200 events = 120,000 events** per completed row.
+- Two payload variants: **Static** (the same payload every time) and **Moving** (redrawn every frame and
+  slot). Six payloads: Vectors, Booleans, Mixed, Entities, SingleValue, Strings.
+- Fourteen libraries. **Kbps p50** is Roblox's `Stats.DataSendKbps`, sampled about once a second and
+  normalised to 60 FPS. Despite the name, Roblox's number is **kilobytes per second**; our own benchmark
+  notes the same unit. **GC B/event** is positive `gcinfo()` movement over the API call and the following
+  frame cycle, divided by sent events.
+
+That is a narrow but legitimate question: one client sending reliable batches to one server. It does not
+measure server-to-client broadcasts, unreliable gameplay input, Instances, many simultaneous players, or
+CPU fire/decode time. The companion headless CPU chart covers five of the fourteen libraries and does not
+include BlinkBlox.
+
+## Finding 1: BlinkBlox's batch limits were left at their defaults
+
+Satset's benchmark schema does not raise BlinkBlox's packet limits. BlinkBlox therefore emits the defaults
+compiled into the generated modules:
+
+```lua
+local MAX_PACKET_SIZE = 8192
+local MAX_EVENTS_PER_PACKET = 64
+```
+
+Every frame is cut at 64 events or 8,192 bytes. Satset sends one commit per frame.
+
+| Payload | BlinkBlox packets per frame | BlinkBlox calls in 10 s | Satset commits in 10 s |
+|---|---:|---:|---:|
+| Vectors | 34 | 20,400 | 600 |
+| Strings | 67 | 40,200 | 600 |
+| Entities | 16 | 9,600 | 600 |
+| Booleans | 4 | 2,400 | 600 |
+| Mixed | 4 | 2,400 | 600 |
+| SingleValue | 4 | 2,400 | 600 |
+
+The Satset harness patched BlinkBlox's **inbound byte budget** from 65,536 to 268,435,456 and stopped
+there. The per-packet size and event caps stayed at 8,192 and 64. BlinkBlox v1.3.6, which they pinned,
+already supported `MaxPacketSize`, `MaxEventsPerPacket`, `InboundBytesPerSecond` and `InboundBurst` as
+schema options, and our own benchmark schema raises them.
+
+The effect is not just per-packet overhead. Roblox compresses each remote call independently. Satset's
+one commit gives zstd all 200 events of the frame at once. BlinkBlox's Strings row gives it three events
+per call, in 67 separate calls. The note under their Strings table -- that the volume appears after the
+send call -- is the compression window disappearing, not a schema leak.
+
+## Finding 2: f32 vectors against f16
+
+Satset's schema uses `vector<f16>` (6 bytes per vector). Its Ion adapter explicitly uses `Ion.vec3f16`
+"to match Satset's precision". BlinkBlox's benchmark schema uses plain `vector`, which is three `f32`
+values, 12 bytes. BlinkBlox v1.3.6 already supported `vector<f16>`.
+
+| Payload | Satset wire | BlinkBlox wire as published | With `vector<f16>` |
+|---|---:|---:|---:|
+| Vectors | 602 B/event | 1,202 B/event | 601 B/event |
+| Mixed | 29 B/event | 42 B/event | 29 B/event |
+
+## Finding 3: what their "wire" column hides
+
+For Satset the wire figure is a measured buffer. For BlinkBlox it is an estimate from the schema. It
+does not include the 4-67 remote calls per frame, and it is divided by events rather than by calls.
+The call counts exist in the raw JSON under `DebugStats`, but the Markdown tables and the chart do not
+show them.
+
+The chart's legend says "Satset (600 sends)". It does not say that BlinkBlox's row is 2,400 to 40,200
+sends. That single omission explains most of the headline: the chart shows a 15.7x moving and 106x
+static geometric-mean loss for BlinkBlox without showing why the send counts differ by up to 67x.
+
+## Finding 4: what is genuinely better in Satset
+
+Fixing the configuration does not make the gap vanish. Satset has real advantages:
+
+- **One commit per frame.** All 200 events share one compressed buffer.
+- **Group headers.** Consecutive events of one packet share a three-byte header.
+- **Adaptive reliable delta.** The previous same-size batch is used as an XOR predictor; text can stay
+  raw when XOR would hurt zstd.
+- **Transposition.** A run of uniform fixed-width events has its payload matrix transposed before XOR,
+  so equal byte positions across events line up.
+
+In Satset's own moving capture, `deltaZeroRatio` is 53.7% for Vectors, 69.3% for Booleans, 74.8% for
+Mixed, 48.7% for Entities and 95.1% for Strings. Static is about 99.8% zeros. Warp also XORs reliable
+packets, which is why its moving Entities row is 1,640 Kbps against QuickNet's 7,217.
+
+BlinkBlox's stateless events had no equivalent. That was the real gap to close, not the benchmark
+adapter.
+
+## Finding 5: small data and method issues
+
+- **Static Vectors GC differs between artefacts.** `Benchmarks.md` and the chart show 5,344.94 B/event
+  for BlinkBlox; `static-benchmark.json` records 1,188.07. Other BlinkBlox rows match.
+- **The CPU chart does not include BlinkBlox.** Five libraries run without Roblox runtime APIs; BlinkBlox
+  is not one of them. The CPU chart is not evidence about BlinkBlox's CPU cost.
+- **The server validates only the first payload of each row.** Every event is counted, but moving
+  content beyond the first delivery is counted, not compared. Our audit harness checks the first and last
+  payload of each run and the full decoded content in the test suite.
+- **Static is a best case for XOR delta.** Satset turns a repeated frame into almost all zero bytes.
+  That is a fair measurement of a best case, but it is not the number to choose a library for active
+  game state.
+- **At the static floor, ranking is noise.** Their three-run static check found repeated payloads sit at
+  Roblox's 2.3-2.6 Kbps framing floor. A strict "winner" at 2.41 against 2.43 is not a real difference.
+
+## What BlinkBlox now does: `option ReliableDelta`
+
+We added an opt-in option to BlinkBlox, documented under
+[Options](/BlinkBlox/language/options/#reliabledelta). It is `"Off"` by default, leaves existing wire
+bytes unchanged, and is included in the schema signature when enabled.
+
+With `option ReliableDelta = "Auto"`, every reliable client packet starts with one mode byte:
+
+- **0 -- raw:** no change.
+- **1 -- XOR:** byte-wise XOR against the previous same-size packet from that client.
+- **2 -- transposed XOR:** XOR, then transpose the single-run payload matrix so equal positions across
+  repeated events line up.
+- **3 -- transposed subtract:** byte-wise subtraction against the previous packet, then the same
+  transpose. Smooth numeric fields (vectors, entity coordinates) leave smaller and more zero bytes
+  than XOR, and the server adds the previous bytes back.
+
+The server reconstructs the raw packet before the ordinary decoder sees it and keeps one previous buffer
+per player. A first packet or a size change travels raw. Server broadcasts and unreliable sends are
+untouched. The client and server use 32-bit XOR and a 4x4 byte-block transpose, not byte-at-a-time loops;
+the byte-at-a-time first version cost 23 ms on the Strings frame and was replaced.
+
+`"Auto"` chooses per packet. Text normally stays raw, except when nearly every byte of a sampled prefix
+is unchanged (static text) or adjacent rows are near duplicates (a repeated fixed-width template),
+where XOR or transposed subtract wins. Bit-packed boolean arrays use the transposed XOR for a full
+fixed-width run, plain XOR for shorter runs. General numeric events use the transposed subtract.
+When no previous packet of the same size exists, the batch travels raw. An empty `Instances` table is
+omitted from the remote call in this mode and the server treats the missing argument as empty, which
+removes per-call framing bytes at the static floor.
+
+It is a general reliable-batch mechanism, not a special case for these six payloads. Its CPU cost is real
+and measured below.
+
+## Corrected measurements
+
+The corrected capture keeps Satset's six payloads, 600 frames x 200 events, Roblox Studio, one local
+player, and the same measurement code. The BlinkBlox side differs in five ways:
+
+- packet limits are raised (`MaxPacketSize`, `MaxEventsPerPacket`, inbound rate and burst);
+- vectors are `vector<f16>`, matching Satset and Ion;
+- the arrays have their known fixed lengths (`boolean[1000]`, `Entity[100]`, `vector<f16>[100]`,
+  `string(0..32)[100]`), which drops a per-event count prefix BlinkBlox otherwise writes;
+- `option ReliableDelta = "Auto"` is enabled;
+- the mode counts real `FireServer` calls and bytes, and an empty `Instances` table is omitted from the
+  remote call (the server treats a missing table as empty).
+
+The fixed-configuration headless run without `ReliableDelta` had already removed most of the 106x
+headline (Vectors 3,013, Booleans 201, Mixed 128, Entities 7,044, SingleValue 12, Strings 1,356 KB/s).
+The delta options and the fixed arrays close the rest. Three full Studio passes were run for each
+variant; the tables are medians over the three runs.
+
+### Moving
+
+| Payload | BlinkBlox | Satset re-run | Blink/Satset | Blink GC | Satset GC | Drain B/S |
+|---|---:|---:|---:|---:|---:|---:|
+| Vectors | 891.46 | 1,293.68 | **0.689x** | 24.90 | 24.71 | 7.68 / 9.96 |
+| Booleans | 15.35 | 14.87 | 1.032x | 19.81 | 15.81 | 4.45 / 5.02 |
+| Mixed | 41.88 | 47.68 | **0.878x** | 21.64 | 19.81 | 5.28 / 5.55 |
+| Entities | 69.82 | 400.44 | **0.174x** | 30.67 | 24.27 | 6.45 / 7.42 |
+| SingleValue | 2.82 | 6.75 | **0.418x** | 16.48 | 17.52 | 6.00 / 6.13 |
+| Strings | 122.06 | 1,366.20 | **0.089x** | 36.59 | 36.04 | 6.68 / 8.23 |
+
+Geometric mean, BlinkBlox / Satset: **0.400x**. Every row used 600 calls and stayed at 60 FPS.
+
+### Static
+
+| Payload | BlinkBlox | Satset re-run | Blink/Satset | Blink GC | Satset GC | Drain B/S |
+|---|---:|---:|---:|---:|---:|---:|
+| Vectors | 2.81 | 3.00 | **0.936x** | 24.25 | 23.10 | 4.00 / 5.72 |
+| Booleans | 2.77 | 2.77 | 1.000x | 23.65 | 18.38 | 3.40 / 5.57 |
+| Mixed | 2.63 | 2.57 | 1.025x | 22.72 | 18.31 | 3.53 / 5.45 |
+| Entities | 3.01 | 2.75 | 1.093x | 29.85 | 17.99 | 3.48 / 5.52 |
+| SingleValue | 2.54 | 2.64 | **0.962x** | 18.40 | 18.07 | 3.47 / 5.42 |
+| Strings | 3.37 | 3.55 | **0.949x** | 34.01 | 37.82 | 3.58 / 5.43 |
+
+Geometric mean, BlinkBlox / Satset: **0.993x**. All rows are 600 calls at 60 FPS.
+
+What the numbers mean:
+
+- **Moving bandwidth is a real, large win.** Vectors is 31% lower, Mixed 12%, Entities 83%,
+  SingleValue 58%, Strings 91%. The geometric mean is 2.5x less bandwidth than Satset.
+  Booleans is the one row Satset still wins by 3% (15.35 against 14.87); its three BlinkBlox runs were
+  15.26, 15.35 and 15.52 and Satset's 15.38, 14.87 and 14.80, so that row is within run spread.
+- **Static is at Roblox's framing floor.** All six rows sit between 2.5 and 3.6 KB/s, where the
+  three-run spread is comparable to the differences. Vectors, SingleValue and Strings are lower;
+  Booleans tie; Mixed and Entities are within 0.1-0.3 KB/s of Satset. The geometric mean is 0.993x.
+- **GC per event is noisy and not a win.** BlinkBlox is higher on most rows and lower only on moving
+  SingleValue and static Strings. GC movement at this scale includes the engine's collector pacing, so
+  we do not claim a win there.
+- **Drain** is lower for BlinkBlox on 11 of 12 rows.
+
+The CPU cost of the option was measured headlessly, not in this Studio capture: most rows stay within
+about 10% of the fixed configuration, Entities costs about a third more, and moving Strings goes from
+2.1 to 4.8 ms per frame for 200 events and 443 KB, still inside the 16.7 ms frame budget. That is the
+price of transposing and reconstructing the largest batch.
+
+<Aside type="caution" title="What is not a strict win">
+Static rows are at Roblox's 2.4-3.6 KB/s floor and the Booleans moving row is within 3% / run spread;
+GC per event is also noisy and BlinkBlox is higher on several rows. The defensible claims are the moving
+geometric mean (0.400x), the five large moving bandwidth wins, the static geometric mean (0.993x, a tie
+at the floor), and the drain improvement. The full three-run values are in
+`benchmark/audit/satset/results/studio-comparison.md`.
+</Aside>
+
+## How to measure networking libraries correctly
+
+1. **Lift every limit for every library and say what was lifted.** BlinkBlox's packet caps and inbound
+   budget, Packet's and Warp's byte caps, QuickNet's rate and packet caps, Satset's token bucket, Lync's
+   state budget. A library running at its default refusal limit is not being measured, it is being
+   throttled.
+2. **Match type precision.** `vector`, `vector<f16>` and `Vector3F16` are not the same wire. Use f16 for
+   both sides or publish both rows.
+3. **Compare equal granularity.** Record calls/frame. One commit carrying 200 events is not equivalent
+   to 67 calls carrying three events each; compression and per-call framing both differ.
+4. **Publish pre-compression wire and post-compression bandwidth separately.** The first is the library's
+   encoding; the second is the encoding plus Roblox zstd plus packet count. Neither replaces the other.
+5. **Publish calls/frame and bytes/call beside bytes/event.** A per-event estimate hides per-call
+   framing, especially for the smallest payloads.
+6. **Validate every payload, not only the first.** Counting arrivals proves delivery; it does not prove
+   the moving data decoded correctly.
+7. **Run at least three times and show spread.** Static repeated payloads sit near the transport floor;
+   ordering there is noise.
+8. **Use 60 FPS as a timeout, not a CPU score.** A tool at 60 FPS is at the cap. Time fire, flush and
+   decode separately, as the headless runtime benchmark does.
+9. **Include the CPU cost of the feature that buys the bandwidth.** Delta compression is not free; the
+   table above shows what it costs.
+10. **Publish the schema, adapter, raw JSON and versions.** If a reader cannot rebuild the benchmark from
+    the page, it is a press release, not a measurement.
+
+## Reproduce it
+
+The audit lives in `benchmark/audit/satset/`:
+
+- `schema/Bench.published.blink` -- the published Satset schema, unmodified.
+- `schema/Bench.fixed.blink` -- raised limits, fixed-length arrays, `vector<f16>`,
+  `option ReliableDelta = "Auto"`.
+- `scripts/headless_capture.py` -- fast iteration: runs the six payloads through Satset's mocked
+  environment, swaps in generated BlinkBlox modules, and captures every frame's `RemoteEvent` buffer.
+- `scripts/normalize.py`, `scripts/compare.py` and `scripts/studio_summary.py` -- turn the published and
+  Studio JSON into the tables above.
+- `results/studio-{moving,static}-run{1,2,3}.json` -- the three full Studio passes behind the tables.
+- `results/studio-comparison.md` -- the three-run medians, ranges and GC values.
+
+Satset's own capture and its `satset-benchmark.rbxl` were used unmodified for the published baseline. The
+corrected capture used a place built from Satset's `benchmarks/default.project.json` with the schema
+above, real call counters patched into the generated client, and the benchmark's own
+`payloadVariant = "moving"` / `"static"` switch. The audit README has the commands and file list.
+
+## Limitations and disclosure
+
+We are the authors of BlinkBlox. We have tried to make the audit useful to Satset's authors too: the
+published capture is preserved, the Satset adapter is untouched, the corrected schema is a small
+diff, and the test suite covers raw fallback, malformed modes, size changes, template text and the
+signature.
+
+The corrected numbers are a three-run Studio capture on this machine. The remaining uncertainty is in
+the static floor rows and the Booleans moving row, where the differences are inside run spread; the
+page reports those as ties/noise rather than claiming every cell. A shared rerun on Satset's own
+machine with the same schema and adapter is still the cleanest independent check.
+

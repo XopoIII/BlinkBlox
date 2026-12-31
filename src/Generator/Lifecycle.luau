@@ -18,6 +18,7 @@ local Start = require("../Templates/Start")
 local State = require("./State")
 
 local Parser = require("../Parser")
+local ReliableDelta = require("./ReliableDelta")
 local Settings = require("../Settings")
 
 local REMOTES = "-- REMOTES --\n"
@@ -138,7 +139,11 @@ function Lifecycle.Sources(Context: string, Options: Parser.Options): { string }
 				.. "local Unreliable: UnreliableRemoteEvent = ConnectedUnreliable :: UnreliableRemoteEvent\n"
 		end
 
-		return { CLIENT[1], Parts[1] .. Lookup .. Parts[3] }
+		local Body = Parts[1] .. Lookup .. Parts[3]
+		if ReliableDelta.Enabled(Options) then
+			Body = ReliableDelta.ClientSource(Body, Options)
+		end
+		return { CLIENT[1], Body }
 	end
 
 	local Deferred = Lifecycle.Deferred(Context, Options)

@@ -54,7 +54,8 @@ named type that no event or function uses is not included, since nothing sends i
 - **Options.** They decide how a module is generated, not what it sends: `Casing`, `Typescript`, the
   output paths, `SyncValidation`, `WriteValidations`, `Predict`, `PackedBooleanReader`, the packet limits, the rate options
   and `InvocationTimeout` can all differ between the two sides. `RemoteScope` is left out too,
-  because it is already part of the remotes' names.
+  because it is already part of the remotes' names. `ReliableDelta` is the exception: it changes
+  every reliable client packet, so a non-`Off` value is hashed into the signature.
 - **`Call`, `Rate`, `Burst` and `Concurrency`.** They decide how the receiving side dispatches and
   throttles an event or a function, and change no byte. Two builds that differ only in a rate or
   concurrency limit have the same signature, so the server's limits can be tuned without rebuilding
@@ -132,6 +133,7 @@ hashes `WIRE_VERSION`, a number the compiler bumps by hand whenever a type's byt
 | 1.10.1 | No change to the format. Generated state helpers are scoped inside a function per state so large state schemas stay under Luau's 200-local limit. | 1.4.0 onward for schemas without state; 1.9.0 onward for schemas with state. |
 | 1.10.2 | No change to the format. Shared state deltas and unreliable `Newest` updates skip unready joining players until they send `StateReady`. | 1.4.0 onward for schemas without state; 1.9.0 onward for schemas with state. |
 | 1.10.3 | No change to the format. Generated client `state` column readers now clear optional fields back to `nil` when absent in a delta. | 1.4.0 onward for schemas without state; 1.9.0 onward for schemas with state. |
+| 1.11.0 | Opt-in `ReliableDelta`: a non-`Off` value adds a one-byte mode and XOR / transposed XOR / transposed subtraction against the previous reliable client batch. Schemas without the option compile to the same bytes and signature as 1.10.3; a non-`Off` value is part of the signature, so both sides must be built with the same value. | 1.4.0 onward for schemas without state; 1.9.0 onward for schemas with state; 1.11.0 on both sides for a schema using `ReliableDelta`. |
 
 Modules from different releases with the same `WIRE_VERSION` interoperate, but a fix to how a value is
 read or handled applies only on the side built by the release that has it. Ship both sides from one

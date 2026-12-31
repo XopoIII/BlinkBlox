@@ -7,6 +7,12 @@ import { Aside } from '@astrojs/starlight/components';
 
 There are two benchmarks, and they answer different questions.
 
+<Aside type="note" title="Reading a competitor's benchmark">
+[How the Satset benchmark measures](/BlinkBlox/guides/benchmark-methodology/) audits the published
+Satset Studio capture, explains why its BlinkBlox row ran with default packet limits and f32 vectors,
+and shows the corrected headless comparison with `option ReliableDelta`.
+</Aside>
+
 - **The runtime benchmark** times the generated code on
   [LuneBlox](https://github.com/XopoIII/LuneBlox) -- Lune on the Luau version Roblox runs, with
   Roblox's fast flags -- without Roblox. It is reproducible on any machine and

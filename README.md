@@ -156,7 +156,9 @@ run), a server sending to fifty players, unreliable inputs, a schema of 128
 events, the bandwidth and the methodology are in
 [Benchmarks](https://xopoiii.github.io/BlinkBlox/guides/benchmarks/) and
 [`benchmark/Benchmarks.md`](benchmark/Benchmarks.md). Release highlights are in
-[What's new](https://xopoiii.github.io/BlinkBlox/guides/whats-new/).
+[What's new](https://xopoiii.github.io/BlinkBlox/guides/whats-new/). The published Satset Studio
+capture and a corrected headless comparison using `option ReliableDelta` are audited in
+[How the Satset benchmark measures](https://xopoiii.github.io/BlinkBlox/guides/benchmark-methodology/).
 
 ### Against Lync
 

@@ -13,6 +13,7 @@ local Generators = require("./Generators")
 local Outbound = require("./Outbound")
 local Parser = require("../Parser")
 local Receive = require("./EventReceive")
+local ReliableDelta = require("./ReliableDelta")
 local Send = require("./Send")
 local Serde = require("./Serde")
 local Stamps = require("./Stamp")
@@ -229,6 +230,8 @@ function Declarations.Event(Declaration: Parser.Event)
 
 	local Index = Channel.Count
 	local ChannelName = if IsUnreliable then "Unreliable" else "Reliable"
+
+	ReliableDelta.Record(State, Value, IsReliable, Index)
 
 	--> Data body
 	local Read, Write = Generators.Event(Value.Data, Index, Identifier, nil, IsSequenced)

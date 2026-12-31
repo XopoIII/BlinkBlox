@@ -8,6 +8,7 @@ local Blocks = require("./Blocks")
 local Decode = require("./Decode")
 local Fragments = require("./Fragments")
 local Prefabs = require("./Prefabs")
+local ReliableDelta = require("./ReliableDelta")
 local State = require("./State")
 local Table = require("../Modules/Table")
 local Traffic = require("./Traffic")
@@ -31,6 +32,10 @@ function Packets.Connections(): (Blocks.Block, Blocks.Block)
 		local Guard = Fragments.InboundGuard(State.Options)
 		ReliableConnection:Lines(Guard, 1)
 		UnreliableConnection:Lines(Guard, 1)
+	end
+
+	if State.Context == "Server" and ReliableDelta.Enabled(State.Options) then
+		ReliableConnection:Lines(ReliableDelta.ServerConnectionHook(), 1)
 	end
 
 	ReliableConnection:Lines(EVENT_BODY, 1)

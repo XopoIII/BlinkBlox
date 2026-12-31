@@ -1,0 +1,394 @@
+{
+  "variants": {
+    "moving": {
+      "Vectors": {
+        "blinkblox_kbps_runs": [
+          891.4647,
+          890.4317,
+          891.8825
+        ],
+        "satset_kbps_runs": [
+          1293.6767,
+          1295.247,
+          1290.85
+        ],
+        "blinkblox_kbps_median": 891.4647,
+        "satset_kbps_median": 1293.6767,
+        "satset_published_kbps": 1294.8883,
+        "ratio": 0.6891,
+        "blinkblox_gc_median": 24.9003,
+        "satset_gc_median": 24.7125,
+        "blinkblox_gc_runs": [
+          24.9003,
+          24.7296,
+          25.3184
+        ],
+        "satset_gc_runs": [
+          20.0448,
+          24.7125,
+          25.6427
+        ],
+        "calls_median": 600,
+        "drain_blinkblox_median": 7.6835,
+        "drain_satset_median": 9.9648,
+        "min_fps": 60
+      },
+      "Booleans": {
+        "blinkblox_kbps_runs": [
+          15.2628,
+          15.3472,
+          15.5236
+        ],
+        "satset_kbps_runs": [
+          15.3822,
+          14.8663,
+          14.7953
+        ],
+        "blinkblox_kbps_median": 15.3472,
+        "satset_kbps_median": 14.8663,
+        "satset_published_kbps": 14.8411,
+        "ratio": 1.0324,
+        "blinkblox_gc_median": 19.8144,
+        "satset_gc_median": 15.8123,
+        "blinkblox_gc_runs": [
+          19.8144,
+          17.4592,
+          22.5195
+        ],
+        "satset_gc_runs": [
+          15.9829,
+          15.6075,
+          15.8123
+        ],
+        "calls_median": 600,
+        "drain_blinkblox_median": 4.45,
+        "drain_satset_median": 5.0183,
+        "min_fps": 60
+      },
+      "Mixed": {
+        "blinkblox_kbps_runs": [
+          41.6627,
+          41.9467,
+          41.8836
+        ],
+        "satset_kbps_runs": [
+          47.8518,
+          47.6825,
+          47.5528
+        ],
+        "blinkblox_kbps_median": 41.8836,
+        "satset_kbps_median": 47.6825,
+        "satset_published_kbps": 47.5738,
+        "ratio": 0.8784,
+        "blinkblox_gc_median": 21.6405,
+        "satset_gc_median": 19.8144,
+        "blinkblox_gc_runs": [
+          21.6405,
+          22.6645,
+          20.1728
+        ],
+        "satset_gc_runs": [
+          19.8144,
+          16.6059,
+          23.0997
+        ],
+        "calls_median": 600,
+        "drain_blinkblox_median": 5.283,
+        "drain_satset_median": 5.5498,
+        "min_fps": 60
+      },
+      "Entities": {
+        "blinkblox_kbps_runs": [
+          69.8643,
+          69.8245,
+          69.4852
+        ],
+        "satset_kbps_runs": [
+          400.443,
+          492.295,
+          398.5309
+        ],
+        "blinkblox_kbps_median": 69.8245,
+        "satset_kbps_median": 400.443,
+        "satset_published_kbps": 399.1628,
+        "ratio": 0.1744,
+        "blinkblox_gc_median": 30.6688,
+        "satset_gc_median": 24.2688,
+        "blinkblox_gc_runs": [
+          30.4469,
+          30.6688,
+          30.7712
+        ],
+        "satset_gc_runs": [
+          24.2688,
+          24.2005,
+          24.6613
+        ],
+        "calls_median": 600,
+        "drain_blinkblox_median": 6.449,
+        "drain_satset_median": 7.4156,
+        "min_fps": 60
+      },
+      "SingleValue": {
+        "blinkblox_kbps_runs": [
+          2.6407,
+          2.823,
+          2.9131
+        ],
+        "satset_kbps_runs": [
+          6.6287,
+          6.7571,
+          6.7463
+        ],
+        "blinkblox_kbps_median": 2.823,
+        "satset_kbps_median": 6.7463,
+        "satset_published_kbps": 5.9325,
+        "ratio": 0.4185,
+        "blinkblox_gc_median": 16.4779,
+        "satset_gc_median": 17.5189,
+        "blinkblox_gc_runs": [
+          18.816,
+          16.4779,
+          14.5408
+        ],
+        "satset_gc_runs": [
+          18.0992,
+          17.5189,
+          16.6912
+        ],
+        "calls_median": 600,
+        "drain_blinkblox_median": 5.9997,
+        "drain_satset_median": 6.1318,
+        "min_fps": 60
+      },
+      "Strings": {
+        "blinkblox_kbps_runs": [
+          122.6286,
+          121.9059,
+          122.056
+        ],
+        "satset_kbps_runs": [
+          1366.2,
+          1368.3385,
+          1352.5914
+        ],
+        "blinkblox_kbps_median": 122.056,
+        "satset_kbps_median": 1366.2,
+        "satset_published_kbps": 1365.8604,
+        "ratio": 0.0893,
+        "blinkblox_gc_median": 36.5909,
+        "satset_gc_median": 36.0363,
+        "blinkblox_gc_runs": [
+          36.5909,
+          38.2464,
+          21.0432
+        ],
+        "satset_gc_runs": [
+          39.7824,
+          18.6368,
+          36.0363
+        ],
+        "calls_median": 600,
+        "drain_blinkblox_median": 6.6825,
+        "drain_satset_median": 8.2326,
+        "min_fps": 60
+      },
+      "geomean_vs_satset": 0.3996
+    },
+    "static": {
+      "Vectors": {
+        "blinkblox_kbps_runs": [
+          2.8057,
+          2.7414,
+          2.8407
+        ],
+        "satset_kbps_runs": [
+          3.0291,
+          2.9986,
+          2.8935
+        ],
+        "blinkblox_kbps_median": 2.8057,
+        "satset_kbps_median": 2.9986,
+        "satset_published_kbps": 2.7289,
+        "ratio": 0.9357,
+        "blinkblox_gc_median": 24.2517,
+        "satset_gc_median": 23.0997,
+        "blinkblox_gc_runs": [
+          24.2517,
+          23.8507,
+          25.7621
+        ],
+        "satset_gc_runs": [
+          23.1168,
+          21.6064,
+          23.0997
+        ],
+        "calls_median": 600,
+        "drain_blinkblox_median": 3.9993,
+        "drain_satset_median": 5.7159,
+        "min_fps": 60
+      },
+      "Booleans": {
+        "blinkblox_kbps_runs": [
+          2.7172,
+          2.7741,
+          2.8077
+        ],
+        "satset_kbps_runs": [
+          2.7749,
+          2.647,
+          2.785
+        ],
+        "blinkblox_kbps_median": 2.7741,
+        "satset_kbps_median": 2.7749,
+        "satset_published_kbps": 2.5305,
+        "ratio": 0.9997,
+        "blinkblox_gc_median": 23.6544,
+        "satset_gc_median": 18.3808,
+        "blinkblox_gc_runs": [
+          23.4667,
+          23.8592,
+          23.6544
+        ],
+        "satset_gc_runs": [
+          18.7904,
+          17.1349,
+          18.3808
+        ],
+        "calls_median": 600,
+        "drain_blinkblox_median": 3.4,
+        "drain_satset_median": 5.5665,
+        "min_fps": 60
+      },
+      "Mixed": {
+        "blinkblox_kbps_runs": [
+          2.5811,
+          2.6305,
+          2.7694
+        ],
+        "satset_kbps_runs": [
+          2.5656,
+          2.5611,
+          2.7128
+        ],
+        "blinkblox_kbps_median": 2.6305,
+        "satset_kbps_median": 2.5656,
+        "satset_published_kbps": 2.5596,
+        "ratio": 1.0253,
+        "blinkblox_gc_median": 22.7157,
+        "satset_gc_median": 18.3125,
+        "blinkblox_gc_runs": [
+          22.7157,
+          22.8608,
+          22.5365
+        ],
+        "satset_gc_runs": [
+          18.4405,
+          16.9472,
+          18.3125
+        ],
+        "calls_median": 600,
+        "drain_blinkblox_median": 3.5334,
+        "drain_satset_median": 5.4494,
+        "min_fps": 60
+      },
+      "Entities": {
+        "blinkblox_kbps_runs": [
+          2.7681,
+          3.009,
+          3.0552
+        ],
+        "satset_kbps_runs": [
+          2.753,
+          2.7956,
+          2.7095
+        ],
+        "blinkblox_kbps_median": 3.009,
+        "satset_kbps_median": 2.753,
+        "satset_published_kbps": 2.7969,
+        "ratio": 1.093,
+        "blinkblox_gc_median": 29.8496,
+        "satset_gc_median": 17.9883,
+        "blinkblox_gc_runs": [
+          30.7456,
+          28.4331,
+          29.8496
+        ],
+        "satset_gc_runs": [
+          17.9883,
+          15.3429,
+          18.4832
+        ],
+        "calls_median": 600,
+        "drain_blinkblox_median": 3.4829,
+        "drain_satset_median": 5.5168,
+        "min_fps": 60
+      },
+      "SingleValue": {
+        "blinkblox_kbps_runs": [
+          2.6352,
+          2.5399,
+          2.4946
+        ],
+        "satset_kbps_runs": [
+          2.6408,
+          2.5877,
+          2.6927
+        ],
+        "blinkblox_kbps_median": 2.5399,
+        "satset_kbps_median": 2.6408,
+        "satset_published_kbps": 2.4132,
+        "ratio": 0.9618,
+        "blinkblox_gc_median": 18.3979,
+        "satset_gc_median": 18.0736,
+        "blinkblox_gc_runs": [
+          17.8432,
+          21.6491,
+          18.3979
+        ],
+        "satset_gc_runs": [
+          17.7493,
+          18.2784,
+          18.0736
+        ],
+        "calls_median": 600,
+        "drain_blinkblox_median": 3.466,
+        "drain_satset_median": 5.4164,
+        "min_fps": 60
+      },
+      "Strings": {
+        "blinkblox_kbps_runs": [
+          3.5657,
+          3.3068,
+          3.3741
+        ],
+        "satset_kbps_runs": [
+          3.5845,
+          3.5323,
+          3.5549
+        ],
+        "blinkblox_kbps_median": 3.3741,
+        "satset_kbps_median": 3.5549,
+        "satset_published_kbps": 3.4009,
+        "ratio": 0.9491,
+        "blinkblox_gc_median": 34.0053,
+        "satset_gc_median": 37.8197,
+        "blinkblox_gc_runs": [
+          34.1845,
+          33.1435,
+          34.0053
+        ],
+        "satset_gc_runs": [
+          37.8197,
+          37.6661,
+          37.8368
+        ],
+        "calls_median": 600,
+        "drain_blinkblox_median": 3.5826,
+        "drain_satset_median": 5.4328,
+        "min_fps": 60
+      },
+      "geomean_vs_satset": 0.9927
+    }
+  }
+}

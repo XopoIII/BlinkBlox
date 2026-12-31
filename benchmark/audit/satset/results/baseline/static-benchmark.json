@@ -1,0 +1,5476 @@
+{
+    "Vectors": {
+        "warp": {
+            "DrainDuration": 3.883294916660816,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                6.023585124430124,
+                4.005199039383026,
+                7.00033799434695,
+                9.330430525642283,
+                9.330430525642283,
+                9.330430525642283
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                6.048373222351074,
+                3.988579750061035,
+                6.971290588378906,
+                9.368826866149902,
+                9.368826866149902,
+                9.368826866149902
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "encodedBytes": 72241840,
+                "rawBytesPerCommit": 157045.47826086957,
+                "encodedBytesPerCommit": 157047.47826086957,
+                "encodedZeroRatio": 0.8768582583167871,
+                "encodeCalls": 460,
+                "encodedZeroBytes": 63345854,
+                "encodedBytesPerPacket": 602.0153333333334,
+                "bytesPerPacket": 602.0153333333334,
+                "rawBytes": 72240920,
+                "rawBytesPerPacket": 602.0076666666666
+            },
+            "DebugStats": {
+                "clientEncodeCalls": 460,
+                "clientEncodedZeroBytes": 63345854,
+                "clientEncodedBytes": 72241840,
+                "clientRawBytes": 72240920
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 1824.128,
+                "positiveGcBytesPerPacket": 1824.128,
+                "apiPositiveGcKb": 16883,
+                "cyclePositiveGcKb": 213765,
+                "cycleNetGcKb": 3767,
+                "apiNetGcKb": 16883,
+                "netGcKb": 3767,
+                "positiveGcKb": 213765,
+                "apiPositiveGcBytesPerPacket": 144.06826666666666,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015722458338132,
+            "Recieve": 120000
+        },
+        "ion": {
+            "DrainDuration": 5.96686479166965,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                77.09966680182248,
+                69.0462299115417,
+                77.54867328316473,
+                77.66320798502827,
+                77.66320798502827,
+                77.66320798502827
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                77.20927429199219,
+                68.75972747802734,
+                77.2869873046875,
+                77.34095001220703,
+                77.34095001220703,
+                77.34095001220703
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 1200,
+                "rawBytesPerCommit": 60200,
+                "bytesPerPacket": 602,
+                "rawBytes": 72240000,
+                "rawBytesPerPacket": 602
+            },
+            "DebugStats": {
+                "clientRawBytes": 72240000,
+                "clientSendCalls": 1200
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 600.9002666666667,
+                "positiveGcBytesPerPacket": 600.9002666666667,
+                "apiPositiveGcKb": 38163,
+                "cyclePositiveGcKb": 70418,
+                "cycleNetGcKb": -1292,
+                "apiNetGcKb": 38163,
+                "netGcKb": -1292,
+                "positiveGcKb": 70418,
+                "apiPositiveGcBytesPerPacket": 325.6576,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015620166668668,
+            "Recieve": 120000
+        },
+        "netray_compile": {
+            "DrainDuration": 5.815770375003922,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                72.67557904667427,
+                64.62157777213321,
+                72.82988355911641,
+                73.05821609055613,
+                73.25396347625343,
+                73.25396347625343
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                72.67557525634766,
+                64.62157440185547,
+                72.82987976074219,
+                73.05821228027344,
+                73.25395965576172,
+                73.25395965576172
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 240004,
+                "bytesPerPacket": 1200.02,
+                "rawBytes": 144002400,
+                "rawBytesPerPacket": 1200.02
+            },
+            "DebugStats": {
+                "clientRawBytes": 144002400,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 1176.0981333333334,
+                "positiveGcBytesPerPacket": 1176.0981333333334,
+                "apiPositiveGcKb": 518,
+                "cyclePositiveGcKb": 137824,
+                "cycleNetGcKb": 1378,
+                "apiNetGcKb": 518,
+                "netGcKb": 1378,
+                "positiveGcKb": 137824,
+                "apiPositiveGcBytesPerPacket": 4.420266666666667,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015308208327042,
+            "Recieve": 120000
+        },
+        "zap": {
+            "DrainDuration": 5.766569999999774,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                72.69848249025159,
+                65.09655338284261,
+                72.91048811654292,
+                73.02365493152706,
+                73.13751602144976,
+                73.13751602144976
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                72.69847869873047,
+                65.09654998779297,
+                72.91048431396484,
+                73.02365112304688,
+                73.13751220703125,
+                73.13751220703125
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 240600,
+                "bytesPerPacket": 1203,
+                "rawBytes": 144360000,
+                "rawBytesPerPacket": 1203
+            },
+            "DebugStats": {
+                "clientRawBytes": 144360000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 3570.8757333333333,
+                "positiveGcBytesPerPacket": 3570.8757333333333,
+                "apiPositiveGcKb": 285634,
+                "cyclePositiveGcKb": 418462,
+                "cycleNetGcKb": -778,
+                "apiNetGcKb": -142508,
+                "netGcKb": -778,
+                "positiveGcKb": 418462,
+                "apiPositiveGcBytesPerPacket": 2437.4101333333333,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015312000003178,
+            "Recieve": 120000
+        },
+        "courier": {
+            "DrainDuration": 5.834094749996439,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                72.84756849656219,
+                65.00496249671812,
+                73.01083754804608,
+                73.2494010980858,
+                73.2494010980858,
+                73.2494010980858
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                72.94178009033203,
+                65.00495910644531,
+                73.14533233642578,
+                73.24939727783203,
+                73.24939727783203,
+                73.24939727783203
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 240400,
+                "bytesPerPacket": 1202,
+                "rawBytes": 144240000,
+                "rawBytesPerPacket": 1202
+            },
+            "DebugStats": {
+                "clientRawBytes": 144240000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 1177.6853333333333,
+                "positiveGcBytesPerPacket": 1177.6853333333333,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 138010,
+                "cycleNetGcKb": 2928,
+                "apiNetGcKb": 0,
+                "netGcKb": 2928,
+                "positiveGcKb": 138010,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 10.016500208330399,
+            "Recieve": 120000
+        },
+        "jolt": {
+            "DrainDuration": 5.849139166668465,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                72.89120863555695,
+                65.0288501322413,
+                72.94234846976707,
+                73.0654563863439,
+                73.3580055349023,
+                73.3580055349023
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                72.89120483398438,
+                65.02884674072266,
+                72.94234466552734,
+                73.0654525756836,
+                73.35800170898438,
+                73.35800170898438
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 241000,
+                "bytesPerPacket": 1205,
+                "rawBytes": 144600000,
+                "rawBytesPerPacket": 1205
+            },
+            "DebugStats": {
+                "clientRawBytes": 144600000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 1182.4810666666667,
+                "positiveGcBytesPerPacket": 1182.4810666666667,
+                "apiPositiveGcKb": 515,
+                "cyclePositiveGcKb": 138572,
+                "cycleNetGcKb": 435,
+                "apiNetGcKb": 515,
+                "netGcKb": 435,
+                "positiveGcKb": 138572,
+                "apiPositiveGcBytesPerPacket": 4.394666666666667,
+                "cycleSamples": 600
+            },
+            "Duration": 10.01536283333553,
+            "Recieve": 120000
+        },
+        "blinkblox": {
+            "DrainDuration": 6.466322083331761,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                3844.96651264657,
+                3540.896675642576,
+                3908.4963450536443,
+                4001.063555204977,
+                4001.063555204977,
+                4001.063555204977
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                3844.96630859375,
+                3540.896484375,
+                3892.2783203125,
+                3984.46142578125,
+                3984.46142578125,
+                3984.46142578125
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 20400,
+                "rawBytesPerCommit": 7070.588235294118,
+                "bytesPerPacket": 1202,
+                "rawBytes": 144240000,
+                "rawBytesPerPacket": 1202
+            },
+            "DebugStats": {
+                "clientRawBytes": 144240000,
+                "clientSendCalls": 20400
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 1188.0704,
+                "positiveGcBytesPerPacket": 1188.0704,
+                "apiPositiveGcKb": 935,
+                "cyclePositiveGcKb": 139227,
+                "cycleNetGcKb": 5980,
+                "apiNetGcKb": 935,
+                "netGcKb": 5980,
+                "positiveGcKb": 139227,
+                "apiPositiveGcBytesPerPacket": 7.978666666666666,
+                "cycleSamples": 600
+            },
+            "Duration": 10.017011125004501,
+            "Recieve": 120000
+        },
+        "blink": {
+            "DrainDuration": 5.950255833333358,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                72.83929823245899,
+                65.11857181660815,
+                73.19948959645927,
+                73.60476305509593,
+                73.60476305509593,
+                73.60476305509593
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                72.87098693847656,
+                65.11856842041016,
+                73.1994857788086,
+                73.6047592163086,
+                73.6047592163086,
+                73.6047592163086
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 240600,
+                "bytesPerPacket": 1203,
+                "rawBytes": 144360000,
+                "rawBytesPerPacket": 1203
+            },
+            "DebugStats": {
+                "clientRawBytes": 144360000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 5344.938666666667,
+                "positiveGcBytesPerPacket": 5344.938666666667,
+                "apiPositiveGcKb": 555224,
+                "cyclePositiveGcKb": 626360,
+                "cycleNetGcKb": -1057,
+                "apiNetGcKb": 516798,
+                "netGcKb": -1057,
+                "positiveGcKb": 626360,
+                "apiPositiveGcBytesPerPacket": 4737.9114666666665,
+                "cycleSamples": 600
+            },
+            "Duration": 10.014867416663037,
+            "Recieve": 120000
+        },
+        "virtualnet": {
+            "DrainDuration": 5.832528208331496,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                73.21665573504987,
+                65.41794927362815,
+                73.36623002263593,
+                73.41377641183442,
+                73.41904991093034,
+                73.41904991093034
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                73.1144027709961,
+                65.4179458618164,
+                73.30335235595703,
+                73.36622619628906,
+                73.41377258300781,
+                73.41377258300781
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 1,
+                "rawBytesPerCommit": 144000000,
+                "bytesPerPacket": 1200,
+                "rawBytes": 144000000,
+                "rawBytesPerPacket": 1200
+            },
+            "DebugStats": {
+                "clientRawBytes": 144000000,
+                "clientSendCalls": 1
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 20.881066666666666,
+                "positiveGcBytesPerPacket": 20.881066666666666,
+                "apiPositiveGcKb": 505,
+                "cyclePositiveGcKb": 2447,
+                "cycleNetGcKb": -6101,
+                "apiNetGcKb": 505,
+                "netGcKb": -6101,
+                "positiveGcKb": 2447,
+                "apiPositiveGcBytesPerPacket": 4.309333333333333,
+                "cycleSamples": 600
+            },
+            "Duration": 10.016197249999095,
+            "Recieve": 120000
+        },
+        "lync": {
+            "DrainDuration": 5.799913458329684,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                72.9095420715717,
+                65.04474979127366,
+                73.22721481763182,
+                73.27333450997855,
+                73.30599594967026,
+                73.30599594967026
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                72.90953826904297,
+                65.04474639892578,
+                73.22721099853516,
+                73.27333068847656,
+                73.30599212646484,
+                73.30599212646484
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 240100,
+                "bytesPerPacket": 1200.5,
+                "rawBytes": 144060000,
+                "rawBytesPerPacket": 1200.5
+            },
+            "DebugStats": {
+                "clientRawBytes": 144060000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 2290.0224,
+                "positiveGcBytesPerPacket": 2290.0224,
+                "apiPositiveGcKb": 135588,
+                "cyclePositiveGcKb": 268362,
+                "cycleNetGcKb": -3921,
+                "apiNetGcKb": -131570,
+                "netGcKb": -3921,
+                "positiveGcKb": 268362,
+                "apiPositiveGcBytesPerPacket": 1157.0176,
+                "cycleSamples": 600
+            },
+            "Duration": 10.0147367916652,
+            "Recieve": 120000
+        },
+        "relay": {
+            "Framerate": [],
+            "Bandwidth": [],
+            "SkipReason": "Relay arrays cap at 64 elements, payload holds 100",
+            "DrainDuration": 0,
+            "Status": "skipped",
+            "Sent": 0,
+            "Recieve": 0,
+            "NormalizedBandwidth": []
+        },
+        "roblox": {
+            "DrainDuration": 6.067803083329636,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                106157.39616153936,
+                101891.8881265758,
+                148472.64836845163,
+                183908.13459155615,
+                207621.83895332215,
+                207621.83895332215
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                106157.390625,
+                101891.8828125,
+                148472.640625,
+                183908.125,
+                207621.828125,
+                207621.828125
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "bytesPerPacket": 1202,
+                "estimatedBytesPerPacket": 1202
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 15.121066666666668,
+                "positiveGcBytesPerPacket": 15.121066666666668,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 1772,
+                "cycleNetGcKb": 1772,
+                "apiNetGcKb": 0,
+                "netGcKb": 1772,
+                "positiveGcKb": 1772,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 9.998499291672488,
+            "Recieve": 120000
+        },
+        "satset": {
+            "DrainDuration": 3.316854416661954,
+            "PayloadVariant": "static",
+            "ServerDebugStats": {
+                "deltaTransposed": 0,
+                "unreliableCommits": 0,
+                "receiveDecodeGcKb": 0,
+                "groupedRuns": 0,
+                "exactBufferPoolRejectedBySizeCap": 0,
+                "reliableCommits": 0,
+                "deltaSkipped": 1,
+                "listenerCallGcSamples": 120000,
+                "packetDecodeGcSamples": 120000,
+                "exactBufferPoolRejectedBySizeClassCap": 0,
+                "deltaEncoded": 0,
+                "exactBufferPoolHits": 0,
+                "adapterGcSamples": 0,
+                "sendGcSamples": 0,
+                "deltaTransposedBytes": 0,
+                "listenerDispatchGcKb": 0,
+                "exactBufferPoolBytes": 0,
+                "adapterGcKb": 0,
+                "exactBufferPoolSizeClasses": 0,
+                "deltaXorChosen": 0,
+                "reliableCommitBytes": 0,
+                "commitGcKb": 0,
+                "receiveDecodeGcSamples": 120600,
+                "commitGcSamples": 0,
+                "listenerCallGcKb": 4,
+                "streamGrowths": 0,
+                "streamGrowthBytes": 0,
+                "listenerDispatchGcSamples": 0,
+                "packetDecodeGcKb": 193683,
+                "exactBufferPoolMisses": 0,
+                "groupedPackets": 0,
+                "ungroupedPackets": 0,
+                "groupedDecodeBytes": 72240000,
+                "deltaDecoded": 599,
+                "groupedHeaderBytesSaved": 0,
+                "exactBufferPoolRejectedByTotalByteCap": 0,
+                "exactBufferPoolRejectedByPerSizeCap": 0,
+                "deltaZeroBytes": 0,
+                "deltaStoredBytes": 72243000,
+                "deltaRawChosen": 0,
+                "sendGcKb": 0,
+                "unreliableCommitBytes": 0,
+                "deltaInputBytes": 0,
+                "exactBufferPoolAcceptedReleases": 0
+            },
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.7288779251437223,
+                2.546203507657525,
+                2.777005340449783,
+                2.8016706974185546,
+                2.855422407298951,
+                2.855422407298951
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                2.7288777828216553,
+                2.546203374862671,
+                2.777005195617676,
+                2.801670551300049,
+                2.855422258377075,
+                2.855422258377075
+            ],
+            "WireShape": {
+                "reliableCommitBytes": 72243000,
+                "deltaZeroBytes": 72121397,
+                "groupedRuns": 600,
+                "reliableCommits": 600,
+                "bytesPerPacket": 602.025,
+                "rawBytes": 72243000,
+                "rawBytesPerPacket": 602.025,
+                "byteSource": "measured-buffer",
+                "deltaRawChosen": 0,
+                "deltaTransposedBytes": 0,
+                "rawBytesPerCommit": 120405,
+                "groupedHeaderBytesSaved": 358200,
+                "groupedHeaderBytesSavedPerCommit": 597,
+                "deltaTransposed": 0,
+                "deltaXorChosen": 599,
+                "deltaZeroRatio": 0.9983167504118046,
+                "groupedPackets": 120000,
+                "deltaInputBytes": 72243000,
+                "bytesPerCommit": 120405
+            },
+            "DebugStats": {
+                "exactBufferPoolAcceptedReleases": 600,
+                "unreliableCommits": 0,
+                "receiveDecodeGcKb": 0,
+                "groupedRuns": 600,
+                "exactBufferPoolRejectedBySizeCap": 0,
+                "reliableCommits": 600,
+                "deltaSkipped": 1,
+                "listenerCallGcSamples": 0,
+                "packetDecodeGcSamples": 0,
+                "exactBufferPoolRejectedBySizeClassCap": 0,
+                "streamGrowths": 1,
+                "exactBufferPoolHits": 599,
+                "adapterGcSamples": 120000,
+                "sendGcSamples": 240001,
+                "deltaTransposedBytes": 0,
+                "listenerDispatchGcKb": 0,
+                "exactBufferPoolBytes": 120405,
+                "adapterGcKb": 0,
+                "exactBufferPoolSizeClasses": 1,
+                "deltaXorChosen": 599,
+                "reliableCommitBytes": 72243000,
+                "commitGcKb": 118,
+                "receiveDecodeGcSamples": 0,
+                "commitGcSamples": 600,
+                "packetDecodeGcKb": 0,
+                "deltaTransposed": 0,
+                "streamGrowthBytes": 131072,
+                "deltaRawChosen": 0,
+                "groupedPackets": 120000,
+                "exactBufferPoolMisses": 1,
+                "deltaZeroBytes": 72121397,
+                "listenerDispatchGcSamples": 0,
+                "deltaEncoded": 599,
+                "deltaDecoded": 0,
+                "groupedHeaderBytesSaved": 358200,
+                "groupedDecodeBytes": 0,
+                "exactBufferPoolRejectedByPerSizeCap": 0,
+                "ungroupedPackets": 0,
+                "deltaStoredBytes": 72243000,
+                "exactBufferPoolRejectedByTotalByteCap": 0,
+                "sendGcKb": 129,
+                "unreliableCommitBytes": 0,
+                "deltaInputBytes": 72243000,
+                "listenerCallGcKb": 0
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 20.164266666666666,
+                "positiveGcBytesPerPacket": 20.164266666666666,
+                "apiPositiveGcKb": 129,
+                "cyclePositiveGcKb": 2363,
+                "cycleNetGcKb": 2363,
+                "apiNetGcKb": 129,
+                "netGcKb": 2363,
+                "positiveGcKb": 2363,
+                "apiPositiveGcBytesPerPacket": 1.1008,
+                "cycleSamples": 600
+            },
+            "Duration": 10.00051645833446,
+            "Recieve": 120000
+        },
+        "quicknet": {
+            "DrainDuration": 5.283992583332292,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                38.994402058130504,
+                34.474748502099715,
+                39.1012631782057,
+                39.12958349218272,
+                39.187975066273,
+                39.187975066273
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                38.99440002441406,
+                34.47474670410156,
+                39.101261138916016,
+                39.129581451416016,
+                39.18797302246094,
+                39.18797302246094
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 120602,
+                "bytesPerPacket": 603.01,
+                "rawBytes": 72361200,
+                "rawBytesPerPacket": 603.01
+            },
+            "DebugStats": {
+                "clientRawBytes": 72361200,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 73.7536,
+                "positiveGcBytesPerPacket": 73.7536,
+                "apiPositiveGcKb": 7501,
+                "cyclePositiveGcKb": 8643,
+                "cycleNetGcKb": -862,
+                "apiNetGcKb": 7501,
+                "netGcKb": -862,
+                "positiveGcKb": 8643,
+                "apiPositiveGcBytesPerPacket": 64.00853333333333,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015921083329886,
+            "Recieve": 120000
+        }
+    },
+    "Booleans": {
+        "warp": {
+            "DrainDuration": 3.517650041671004,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                3.289910488049479,
+                2.704548088437588,
+                3.4159502380464257,
+                3.653196763786495,
+                3.653196763786495,
+                3.653196763786495
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                3.289910316467285,
+                2.6933257579803467,
+                3.415950059890747,
+                3.6531965732574463,
+                3.6531965732574463,
+                3.6531965732574463
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "encodedBytes": 15361860,
+                "rawBytesPerCommit": 33034.25806451613,
+                "encodedBytesPerCommit": 33036.25806451613,
+                "encodedZeroRatio": 0.8466033410016756,
+                "encodeCalls": 465,
+                "encodedZeroBytes": 13005402,
+                "encodedBytesPerPacket": 128.0155,
+                "bytesPerPacket": 128.0155,
+                "rawBytes": 15360930,
+                "rawBytesPerPacket": 128.00775
+            },
+            "DebugStats": {
+                "clientEncodeCalls": 465,
+                "clientEncodedZeroBytes": 13005402,
+                "clientEncodedBytes": 15361860,
+                "clientRawBytes": 15360930
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 517.3589333333333,
+                "positiveGcBytesPerPacket": 517.3589333333333,
+                "apiPositiveGcKb": 16880,
+                "cyclePositiveGcKb": 60628,
+                "cycleNetGcKb": -7020,
+                "apiNetGcKb": 16880,
+                "netGcKb": -7020,
+                "positiveGcKb": 60628,
+                "apiPositiveGcBytesPerPacket": 144.04266666666666,
+                "cycleSamples": 600
+            },
+            "Duration": 10.016957458334218,
+            "Recieve": 120000
+        },
+        "ion": {
+            "DrainDuration": 4.232844291669608,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                10.142050318377827,
+                9.326948652331808,
+                10.371936175162594,
+                10.452168056109343,
+                10.452168056109343,
+                10.452168056109343
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                10.177155494689941,
+                9.326948165893555,
+                10.414618492126465,
+                10.452167510986328,
+                10.452167510986328,
+                10.452167510986328
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 25600,
+                "bytesPerPacket": 128,
+                "rawBytes": 15360000,
+                "rawBytesPerPacket": 128
+            },
+            "DebugStats": {
+                "clientRawBytes": 15360000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 139.86986666666667,
+                "positiveGcBytesPerPacket": 139.86986666666667,
+                "apiPositiveGcKb": 1,
+                "cyclePositiveGcKb": 16391,
+                "cycleNetGcKb": 4757,
+                "apiNetGcKb": 1,
+                "netGcKb": 4757,
+                "positiveGcKb": 16391,
+                "apiPositiveGcBytesPerPacket": 0.008533333333333334,
+                "cycleSamples": 600
+            },
+            "Duration": 10.01428716666851,
+            "Recieve": 120000
+        },
+        "netray_compile": {
+            "DrainDuration": 4.218598625004233,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                10.381708686589874,
+                9.571872256719338,
+                10.46567113145958,
+                10.484445165031495,
+                10.578197077269671,
+                10.578197077269671
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                10.381708145141602,
+                9.571871757507324,
+                10.465670585632324,
+                10.484444618225098,
+                10.57819652557373,
+                10.57819652557373
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 25004,
+                "bytesPerPacket": 125.02,
+                "rawBytes": 15002400,
+                "rawBytesPerPacket": 125.02
+            },
+            "DebugStats": {
+                "clientRawBytes": 15002400,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 137.12213333333332,
+                "positiveGcBytesPerPacket": 137.12213333333332,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 16069,
+                "cycleNetGcKb": 4646,
+                "apiNetGcKb": 0,
+                "netGcKb": 4646,
+                "positiveGcKb": 16069,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015465083335584,
+            "Recieve": 120000
+        },
+        "zap": {
+            "DrainDuration": 5.0489895833379705,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                29.495618451158094,
+                26.146655492682598,
+                29.65330469290258,
+                29.691613792190594,
+                29.713765740367393,
+                29.713765740367393
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                29.495616912841797,
+                26.14665412902832,
+                29.653303146362305,
+                29.691612243652344,
+                29.713764190673828,
+                29.713764190673828
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 200600,
+                "bytesPerPacket": 1003,
+                "rawBytes": 120360000,
+                "rawBytesPerPacket": 1003
+            },
+            "DebugStats": {
+                "clientRawBytes": 120360000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 3403.2213333333334,
+                "positiveGcBytesPerPacket": 3403.2213333333334,
+                "apiPositiveGcKb": 305342,
+                "cyclePositiveGcKb": 398815,
+                "cycleNetGcKb": -3368,
+                "apiNetGcKb": 296001,
+                "netGcKb": -3368,
+                "positiveGcKb": 398815,
+                "apiPositiveGcBytesPerPacket": 2605.5850666666665,
+                "cycleSamples": 600
+            },
+            "Duration": 10.01653920832905,
+            "Recieve": 120000
+        },
+        "courier": {
+            "DrainDuration": 4.249325166667404,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                10.592872218415899,
+                9.42320205243238,
+                10.721644007053257,
+                10.72662695561636,
+                10.742967212205876,
+                10.742967212205876
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                10.59287166595459,
+                9.423201560974121,
+                10.721643447875977,
+                10.7266263961792,
+                10.742966651916504,
+                10.742966651916504
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 25401,
+                "bytesPerPacket": 127.005,
+                "rawBytes": 15240600,
+                "rawBytesPerPacket": 127.005
+            },
+            "DebugStats": {
+                "clientRawBytes": 15240600,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 138.48746666666668,
+                "positiveGcBytesPerPacket": 138.48746666666668,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 16229,
+                "cycleNetGcKb": 4063,
+                "apiNetGcKb": 0,
+                "netGcKb": 4063,
+                "positiveGcKb": 16229,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015007458336186,
+            "Recieve": 120000
+        },
+        "jolt": {
+            "DrainDuration": 4.184058166661998,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                10.552835061176431,
+                9.467010991789948,
+                10.65626199985914,
+                10.673554023466068,
+                10.699215493310277,
+                10.699215493310277
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                10.552834510803223,
+                9.467010498046875,
+                10.656261444091797,
+                10.673553466796875,
+                10.699214935302734,
+                10.699214935302734
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 26200,
+                "bytesPerPacket": 131,
+                "rawBytes": 15720000,
+                "rawBytesPerPacket": 131
+            },
+            "DebugStats": {
+                "clientRawBytes": 15720000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 140.50133333333332,
+                "positiveGcBytesPerPacket": 140.50133333333332,
+                "apiPositiveGcKb": 3,
+                "cyclePositiveGcKb": 16465,
+                "cycleNetGcKb": -6711,
+                "apiNetGcKb": 3,
+                "netGcKb": -6711,
+                "positiveGcKb": 16465,
+                "apiPositiveGcBytesPerPacket": 0.0256,
+                "cycleSamples": 600
+            },
+            "Duration": 10.013078833333566,
+            "Recieve": 120000
+        },
+        "blinkblox": {
+            "DrainDuration": 5.449444874997425,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                39.72491280789953,
+                35.80245013994826,
+                39.875040226617955,
+                39.89677255807365,
+                40.06072062570624,
+                40.06072062570624
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                39.724910736083984,
+                35.80244827270508,
+                39.875038146972656,
+                39.89677047729492,
+                40.06071853637695,
+                40.06071853637695
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 2400,
+                "rawBytesPerCommit": 6400,
+                "bytesPerPacket": 128,
+                "rawBytes": 15360000,
+                "rawBytesPerPacket": 128
+            },
+            "DebugStats": {
+                "clientRawBytes": 15360000,
+                "clientSendCalls": 2400
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 141.4912,
+                "positiveGcBytesPerPacket": 141.4912,
+                "apiPositiveGcKb": 83,
+                "cyclePositiveGcKb": 16581,
+                "cycleNetGcKb": 5383,
+                "apiNetGcKb": 83,
+                "netGcKb": 5383,
+                "positiveGcKb": 16581,
+                "apiPositiveGcBytesPerPacket": 0.7082666666666667,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015509083335928,
+            "Recieve": 120000
+        },
+        "blink": {
+            "DrainDuration": 4.985160708332842,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                29.624423618398268,
+                26.697415790572023,
+                29.78567239229244,
+                29.887466082068173,
+                29.887466082068173,
+                29.887466082068173
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                29.624422073364258,
+                26.69741439819336,
+                29.72980499267578,
+                29.88746452331543,
+                29.88746452331543,
+                29.88746452331543
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 200600,
+                "bytesPerPacket": 1003,
+                "rawBytes": 120360000,
+                "rawBytesPerPacket": 1003
+            },
+            "DebugStats": {
+                "clientRawBytes": 120360000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 3884.7146666666667,
+                "positiveGcBytesPerPacket": 3884.7146666666667,
+                "apiPositiveGcKb": 371743,
+                "cyclePositiveGcKb": 455240,
+                "cycleNetGcKb": 8482,
+                "apiNetGcKb": 371743,
+                "netGcKb": 8482,
+                "positiveGcKb": 455240,
+                "apiPositiveGcBytesPerPacket": 3172.2069333333334,
+                "cycleSamples": 600
+            },
+            "Duration": 10.016233999995166,
+            "Recieve": 120000
+        },
+        "virtualnet": {
+            "DrainDuration": 8.852684958335885,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2324.7047110865424,
+                2188.603873910206,
+                2326.5428459480336,
+                2327.4781487311884,
+                2327.4781487311884,
+                2327.4781487311884
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                2324.75537109375,
+                2188.603759765625,
+                2327.47802734375,
+                2329.3671875,
+                2329.3671875,
+                2329.3671875
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 1,
+                "rawBytesPerCommit": 120000000,
+                "bytesPerPacket": 1000,
+                "rawBytes": 120000000,
+                "rawBytesPerPacket": 1000
+            },
+            "DebugStats": {
+                "clientRawBytes": 120000000,
+                "clientSendCalls": 1
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 21.0944,
+                "positiveGcBytesPerPacket": 21.0944,
+                "apiPositiveGcKb": 505,
+                "cyclePositiveGcKb": 2472,
+                "cycleNetGcKb": 2472,
+                "apiNetGcKb": 505,
+                "netGcKb": 2472,
+                "positiveGcKb": 2472,
+                "apiPositiveGcBytesPerPacket": 4.309333333333333,
+                "cycleSamples": 600
+            },
+            "Duration": 10.012910958335851,
+            "Recieve": 120000
+        },
+        "lync": {
+            "DrainDuration": 4.3840162083361065,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                11.137966736896061,
+                10.15235858460148,
+                11.180773364494812,
+                11.286929719213425,
+                11.413005470417694,
+                11.413005470417694
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                11.13796615600586,
+                10.152358055114746,
+                11.18077278137207,
+                11.2869291305542,
+                11.413004875183105,
+                11.413004875183105
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 25008,
+                "bytesPerPacket": 125.04,
+                "rawBytes": 15004800,
+                "rawBytesPerPacket": 125.04
+            },
+            "DebugStats": {
+                "clientRawBytes": 15004800,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 250.99946666666668,
+                "positiveGcBytesPerPacket": 250.99946666666668,
+                "apiPositiveGcKb": 13994,
+                "cyclePositiveGcKb": 29414,
+                "cycleNetGcKb": 230,
+                "apiNetGcKb": 13464,
+                "netGcKb": 230,
+                "positiveGcKb": 29414,
+                "apiPositiveGcBytesPerPacket": 119.41546666666666,
+                "cycleSamples": 600
+            },
+            "Duration": 10.01474754166702,
+            "Recieve": 120000
+        },
+        "relay": {
+            "Framerate": [],
+            "Bandwidth": [],
+            "SkipReason": "Relay arrays cap at 64 elements, payload holds 1000",
+            "DrainDuration": 0,
+            "Status": "skipped",
+            "Sent": 0,
+            "Recieve": 0,
+            "NormalizedBandwidth": []
+        },
+        "roblox": {
+            "DrainDuration": 6.384189708332997,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                87807.63739202492,
+                87355.54361844639,
+                88483.95773979777,
+                90798.94223553361,
+                92601.27045453235,
+                92601.27045453235
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                87807.6328125,
+                87355.5390625,
+                88483.953125,
+                90798.9375,
+                92601.265625,
+                92601.265625
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "bytesPerPacket": 1002,
+                "estimatedBytesPerPacket": 1002
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 15.1296,
+                "positiveGcBytesPerPacket": 15.1296,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 1773,
+                "cycleNetGcKb": 1773,
+                "apiNetGcKb": 0,
+                "netGcKb": 1773,
+                "positiveGcKb": 1773,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 9.997752208328166,
+            "Recieve": 120000
+        },
+        "satset": {
+            "DrainDuration": 3.28557554166764,
+            "PayloadVariant": "static",
+            "ServerDebugStats": {
+                "deltaTransposed": 0,
+                "unreliableCommits": 0,
+                "receiveDecodeGcKb": 0,
+                "groupedRuns": 0,
+                "exactBufferPoolRejectedBySizeCap": 0,
+                "reliableCommits": 0,
+                "deltaSkipped": 1,
+                "listenerCallGcSamples": 120000,
+                "packetDecodeGcSamples": 120000,
+                "exactBufferPoolRejectedBySizeClassCap": 0,
+                "deltaEncoded": 0,
+                "exactBufferPoolHits": 0,
+                "adapterGcSamples": 0,
+                "sendGcSamples": 0,
+                "deltaTransposedBytes": 0,
+                "listenerDispatchGcKb": 0,
+                "exactBufferPoolBytes": 0,
+                "adapterGcKb": 0,
+                "exactBufferPoolSizeClasses": 0,
+                "deltaXorChosen": 0,
+                "reliableCommitBytes": 0,
+                "commitGcKb": 0,
+                "receiveDecodeGcSamples": 120600,
+                "commitGcSamples": 0,
+                "listenerCallGcKb": 16,
+                "streamGrowths": 0,
+                "streamGrowthBytes": 0,
+                "listenerDispatchGcSamples": 0,
+                "packetDecodeGcKb": -14604,
+                "exactBufferPoolMisses": 0,
+                "groupedPackets": 0,
+                "ungroupedPackets": 0,
+                "groupedDecodeBytes": 15240000,
+                "deltaDecoded": 599,
+                "groupedHeaderBytesSaved": 0,
+                "exactBufferPoolRejectedByTotalByteCap": 0,
+                "exactBufferPoolRejectedByPerSizeCap": 0,
+                "deltaZeroBytes": 0,
+                "deltaStoredBytes": 15243000,
+                "deltaRawChosen": 0,
+                "sendGcKb": 0,
+                "unreliableCommitBytes": 0,
+                "deltaInputBytes": 0,
+                "exactBufferPoolAcceptedReleases": 0
+            },
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.5305360683333245,
+                2.2658714045666084,
+                2.5682281403064433,
+                2.5877581992321197,
+                2.6273425995662603,
+                2.6273425995662603
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                2.530535936355591,
+                2.265871286392212,
+                2.568228006362915,
+                2.5877580642700195,
+                2.627342462539673,
+                2.627342462539673
+            ],
+            "WireShape": {
+                "reliableCommitBytes": 15243000,
+                "deltaZeroBytes": 15216397,
+                "groupedRuns": 600,
+                "reliableCommits": 600,
+                "bytesPerPacket": 127.025,
+                "rawBytes": 15243000,
+                "rawBytesPerPacket": 127.025,
+                "byteSource": "measured-buffer",
+                "deltaRawChosen": 0,
+                "deltaTransposedBytes": 0,
+                "rawBytesPerCommit": 25405,
+                "groupedHeaderBytesSaved": 358200,
+                "groupedHeaderBytesSavedPerCommit": 597,
+                "deltaTransposed": 0,
+                "deltaXorChosen": 599,
+                "deltaZeroRatio": 0.998254739880601,
+                "groupedPackets": 120000,
+                "deltaInputBytes": 15243000,
+                "bytesPerCommit": 25405
+            },
+            "DebugStats": {
+                "exactBufferPoolAcceptedReleases": 600,
+                "unreliableCommits": 0,
+                "receiveDecodeGcKb": 0,
+                "groupedRuns": 600,
+                "exactBufferPoolRejectedBySizeCap": 0,
+                "reliableCommits": 600,
+                "deltaSkipped": 1,
+                "listenerCallGcSamples": 0,
+                "packetDecodeGcSamples": 0,
+                "exactBufferPoolRejectedBySizeClassCap": 0,
+                "streamGrowths": 0,
+                "exactBufferPoolHits": 599,
+                "adapterGcSamples": 120000,
+                "sendGcSamples": 240000,
+                "deltaTransposedBytes": 0,
+                "listenerDispatchGcKb": 0,
+                "exactBufferPoolBytes": 145810,
+                "adapterGcKb": 0,
+                "exactBufferPoolSizeClasses": 2,
+                "deltaXorChosen": 599,
+                "reliableCommitBytes": 15243000,
+                "commitGcKb": 26,
+                "receiveDecodeGcSamples": 0,
+                "commitGcSamples": 600,
+                "packetDecodeGcKb": 0,
+                "deltaTransposed": 0,
+                "streamGrowthBytes": 0,
+                "deltaRawChosen": 0,
+                "groupedPackets": 120000,
+                "exactBufferPoolMisses": 1,
+                "deltaZeroBytes": 15216397,
+                "listenerDispatchGcSamples": 0,
+                "deltaEncoded": 599,
+                "deltaDecoded": 0,
+                "groupedHeaderBytesSaved": 358200,
+                "groupedDecodeBytes": 0,
+                "exactBufferPoolRejectedByPerSizeCap": 0,
+                "ungroupedPackets": 0,
+                "deltaStoredBytes": 15243000,
+                "exactBufferPoolRejectedByTotalByteCap": 0,
+                "sendGcKb": 1,
+                "unreliableCommitBytes": 0,
+                "deltaInputBytes": 15243000,
+                "listenerCallGcKb": 0
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 16.2304,
+                "positiveGcBytesPerPacket": 16.2304,
+                "apiPositiveGcKb": 1,
+                "cyclePositiveGcKb": 1902,
+                "cycleNetGcKb": 1902,
+                "apiNetGcKb": 1,
+                "netGcKb": 1902,
+                "positiveGcKb": 1902,
+                "apiPositiveGcBytesPerPacket": 0.008533333333333334,
+                "cycleSamples": 600
+            },
+            "Duration": 10.000181374998647,
+            "Recieve": 120000
+        },
+        "quicknet": {
+            "DrainDuration": 4.184008750002249,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                10.314039768265744,
+                9.455100552631173,
+                10.383392875520485,
+                10.435936518397568,
+                10.508467268640302,
+                10.508467268640302
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                10.31403923034668,
+                9.455100059509277,
+                10.383392333984375,
+                10.435935974121094,
+                10.508466720581055,
+                10.508466720581055
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 200602,
+                "bytesPerPacket": 1003.01,
+                "rawBytes": 120361200,
+                "rawBytesPerPacket": 1003.01
+            },
+            "DebugStats": {
+                "clientRawBytes": 120361200,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 74.00106666666667,
+                "positiveGcBytesPerPacket": 74.00106666666667,
+                "apiPositiveGcKb": 7501,
+                "cyclePositiveGcKb": 8672,
+                "cycleNetGcKb": -2171,
+                "apiNetGcKb": 7501,
+                "netGcKb": -2171,
+                "positiveGcKb": 8672,
+                "apiPositiveGcBytesPerPacket": 64.00853333333333,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015520374996413,
+            "Recieve": 120000
+        }
+    },
+    "Mixed": {
+        "warp": {
+            "DrainDuration": 3.2642253750018426,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.474837670653036,
+                2.0881668226209804,
+                2.7865573429010837,
+                2.8549610673243286,
+                2.8549610673243286,
+                2.8549610673243286
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                2.4748375415802,
+                2.0881667137145996,
+                2.786557197570801,
+                2.8549609184265137,
+                2.8549609184265137,
+                2.8549609184265137
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "encodedBytes": 3602004,
+                "rawBytesPerCommit": 7187.62874251497,
+                "encodedBytesPerCommit": 7189.62874251497,
+                "encodedZeroRatio": 0.8830501021098255,
+                "encodeCalls": 501,
+                "encodedZeroBytes": 3180750,
+                "encodedBytesPerPacket": 30.0167,
+                "bytesPerPacket": 30.0167,
+                "rawBytes": 3601002,
+                "rawBytesPerPacket": 30.00835
+            },
+            "DebugStats": {
+                "clientEncodeCalls": 501,
+                "clientEncodedZeroBytes": 3180750,
+                "clientEncodedBytes": 3602004,
+                "clientRawBytes": 3601002
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 233.07093333333333,
+                "positiveGcBytesPerPacket": 233.07093333333333,
+                "apiPositiveGcKb": 16495,
+                "cyclePositiveGcKb": 27313,
+                "cycleNetGcKb": 3089,
+                "apiNetGcKb": 16260,
+                "netGcKb": 3089,
+                "positiveGcKb": 27313,
+                "apiPositiveGcBytesPerPacket": 140.75733333333332,
+                "cycleSamples": 600
+            },
+            "Duration": 10.017511416663183,
+            "Recieve": 120000
+        },
+        "ion": {
+            "DrainDuration": 3.568169124999258,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                4.044868203357428,
+                3.997035981419737,
+                4.445852988369534,
+                4.510209318782863,
+                4.510209318782863,
+                4.510209318782863
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                4.036438465118408,
+                3.9996654987335205,
+                4.445852756500244,
+                4.510209083557129,
+                4.510209083557129,
+                4.510209083557129
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 6000,
+                "bytesPerPacket": 30,
+                "rawBytes": 3600000,
+                "rawBytesPerPacket": 30
+            },
+            "DebugStats": {
+                "clientRawBytes": 3600000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 45.312,
+                "positiveGcBytesPerPacket": 45.312,
+                "apiPositiveGcKb": 16,
+                "cyclePositiveGcKb": 5310,
+                "cycleNetGcKb": 5310,
+                "apiNetGcKb": 16,
+                "netGcKb": 5310,
+                "positiveGcKb": 5310,
+                "apiPositiveGcBytesPerPacket": 0.13653333333333334,
+                "cycleSamples": 600
+            },
+            "Duration": 10.016144166671438,
+            "Recieve": 120000
+        },
+        "netray_compile": {
+            "DrainDuration": 3.7489406666645664,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                5.266738689446218,
+                4.653143171757463,
+                5.348403255930698,
+                5.407641216020931,
+                5.53906421939617,
+                5.53906421939617
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                5.266738414764404,
+                4.653142929077148,
+                5.348402976989746,
+                5.4076409339904785,
+                5.539063930511475,
+                5.539063930511475
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 8204,
+                "bytesPerPacket": 41.02,
+                "rawBytes": 4922400,
+                "rawBytesPerPacket": 41.02
+            },
+            "DebugStats": {
+                "clientRawBytes": 4922400,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 56.20053333333333,
+                "positiveGcBytesPerPacket": 56.20053333333333,
+                "apiPositiveGcKb": 1,
+                "cyclePositiveGcKb": 6586,
+                "cycleNetGcKb": 6586,
+                "apiNetGcKb": 1,
+                "netGcKb": 6586,
+                "positiveGcKb": 6586,
+                "apiPositiveGcBytesPerPacket": 0.008533333333333334,
+                "cycleSamples": 600
+            },
+            "Duration": 10.014838958333712,
+            "Recieve": 120000
+        },
+        "zap": {
+            "DrainDuration": 3.7336518750016694,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                5.302333154651002,
+                4.674335723521921,
+                5.421745270600631,
+                5.547183326112339,
+                5.547183326112339,
+                5.547183326112339
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                5.302332878112793,
+                4.674335479736328,
+                5.399248123168945,
+                5.547183036804199,
+                5.547183036804199,
+                5.547183036804199
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 8600,
+                "bytesPerPacket": 43,
+                "rawBytes": 5160000,
+                "rawBytesPerPacket": 43
+            },
+            "DebugStats": {
+                "clientRawBytes": 5160000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 208.70826666666667,
+                "positiveGcBytesPerPacket": 208.70826666666667,
+                "apiPositiveGcKb": 18338,
+                "cyclePositiveGcKb": 24458,
+                "cycleNetGcKb": -951,
+                "apiNetGcKb": 15916,
+                "netGcKb": -951,
+                "positiveGcKb": 24458,
+                "apiPositiveGcBytesPerPacket": 156.48426666666666,
+                "cycleSamples": 600
+            },
+            "Duration": 10.016778416669695,
+            "Recieve": 120000
+        },
+        "courier": {
+            "DrainDuration": 4.249748750000435,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                10.4973378887874,
+                9.188256742937817,
+                10.587609843263515,
+                10.637616712326654,
+                10.697667679814025,
+                10.697667679814025
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                10.497337341308594,
+                9.18825626373291,
+                10.58760929107666,
+                10.637616157531738,
+                10.697667121887207,
+                10.697667121887207
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 8050,
+                "bytesPerPacket": 40.25,
+                "rawBytes": 4830000,
+                "rawBytesPerPacket": 40.25
+            },
+            "DebugStats": {
+                "clientRawBytes": 4830000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 55.424,
+                "positiveGcBytesPerPacket": 55.424,
+                "apiPositiveGcKb": 1,
+                "cyclePositiveGcKb": 6495,
+                "cycleNetGcKb": 6495,
+                "apiNetGcKb": 1,
+                "netGcKb": 6495,
+                "positiveGcKb": 6495,
+                "apiPositiveGcBytesPerPacket": 0.008533333333333334,
+                "cycleSamples": 600
+            },
+            "Duration": 10.014987416667282,
+            "Recieve": 120000
+        },
+        "jolt": {
+            "DrainDuration": 4.166669250000268,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                9.619779134828228,
+                8.480345214623313,
+                9.693563013188076,
+                9.696074037794133,
+                9.720559627144887,
+                9.720559627144887
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                9.619778633117676,
+                8.480344772338867,
+                9.693562507629395,
+                9.696073532104492,
+                9.720559120178223,
+                9.720559120178223
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 22800,
+                "bytesPerPacket": 114,
+                "rawBytes": 13680000,
+                "rawBytesPerPacket": 114
+            },
+            "DebugStats": {
+                "clientRawBytes": 13680000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 414.83093333333335,
+                "positiveGcBytesPerPacket": 414.83093333333335,
+                "apiPositiveGcKb": 35179,
+                "cyclePositiveGcKb": 48613,
+                "cycleNetGcKb": 2276,
+                "apiNetGcKb": 26031,
+                "netGcKb": 2276,
+                "positiveGcKb": 48613,
+                "apiPositiveGcBytesPerPacket": 300.19413333333335,
+                "cycleSamples": 600
+            },
+            "Duration": 10.017275041667745,
+            "Recieve": 120000
+        },
+        "blinkblox": {
+            "DrainDuration": 4.668315041672031,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                18.846089392323933,
+                16.832512779739375,
+                19.00442603998613,
+                19.105904621938805,
+                19.147858664654223,
+                19.147858664654223
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                18.846088409423828,
+                16.83251190185547,
+                19.004425048828125,
+                19.10590362548828,
+                19.147857666015625,
+                19.147857666015625
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 2400,
+                "rawBytesPerCommit": 2100,
+                "bytesPerPacket": 42,
+                "rawBytes": 5040000,
+                "rawBytesPerPacket": 42
+            },
+            "DebugStats": {
+                "clientRawBytes": 5040000,
+                "clientSendCalls": 2400
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 58.5984,
+                "positiveGcBytesPerPacket": 58.5984,
+                "apiPositiveGcKb": 37,
+                "cyclePositiveGcKb": 6867,
+                "cycleNetGcKb": 6867,
+                "apiNetGcKb": 37,
+                "netGcKb": 6867,
+                "positiveGcKb": 6867,
+                "apiPositiveGcBytesPerPacket": 0.3157333333333333,
+                "cycleSamples": 600
+            },
+            "Duration": 10.013933124995674,
+            "Recieve": 120000
+        },
+        "blink": {
+            "DrainDuration": 3.8164712916623103,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                5.18106535750979,
+                4.804726374395809,
+                5.409952445847281,
+                5.438491151254148,
+                5.438491151254148,
+                5.438491151254148
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                5.181065082550049,
+                4.8047261238098145,
+                5.409952163696289,
+                5.438490867614746,
+                5.438490867614746,
+                5.438490867614746
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 8600,
+                "bytesPerPacket": 43,
+                "rawBytes": 5160000,
+                "rawBytesPerPacket": 43
+            },
+            "DebugStats": {
+                "clientRawBytes": 5160000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 233.78773333333334,
+                "positiveGcBytesPerPacket": 233.78773333333334,
+                "apiPositiveGcKb": 21414,
+                "cyclePositiveGcKb": 27397,
+                "cycleNetGcKb": -7496,
+                "apiNetGcKb": 14174,
+                "netGcKb": -7496,
+                "positiveGcKb": 27397,
+                "apiPositiveGcBytesPerPacket": 182.7328,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015041124999698,
+            "Recieve": 120000
+        },
+        "virtualnet": {
+            "DrainDuration": 3.800858458329458,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                5.517302800872308,
+                5.004258893652338,
+                5.633097942409542,
+                5.67932206209937,
+                5.67932206209937,
+                5.67932206209937
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                5.517302513122559,
+                5.004258632659912,
+                5.6330976486206055,
+                5.679321765899658,
+                5.679321765899658,
+                5.679321765899658
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 1,
+                "rawBytesPerCommit": 4920000,
+                "bytesPerPacket": 41,
+                "rawBytes": 4920000,
+                "rawBytesPerPacket": 41
+            },
+            "DebugStats": {
+                "clientRawBytes": 4920000,
+                "clientSendCalls": 1
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 15.428266666666667,
+                "positiveGcBytesPerPacket": 15.428266666666667,
+                "apiPositiveGcKb": 24,
+                "cyclePositiveGcKb": 1808,
+                "cycleNetGcKb": 1808,
+                "apiNetGcKb": 24,
+                "netGcKb": 1808,
+                "positiveGcKb": 1808,
+                "apiPositiveGcBytesPerPacket": 0.2048,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015331250004238,
+            "Recieve": 120000
+        },
+        "lync": {
+            "DrainDuration": 3.851124291664746,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                6.084060986253803,
+                5.407429023474464,
+                6.172032678158779,
+                6.215570297159179,
+                6.277839511222201,
+                6.277839511222201
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                6.0840606689453125,
+                5.407428741455078,
+                6.172032356262207,
+                6.215569972991943,
+                6.277839183807373,
+                6.277839183807373
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 8007,
+                "bytesPerPacket": 40.035,
+                "rawBytes": 4804200,
+                "rawBytesPerPacket": 40.035
+            },
+            "DebugStats": {
+                "clientRawBytes": 4804200,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 94.77973333333334,
+                "positiveGcBytesPerPacket": 94.77973333333334,
+                "apiPositiveGcKb": 5310,
+                "cyclePositiveGcKb": 11107,
+                "cycleNetGcKb": -477,
+                "apiNetGcKb": 5310,
+                "netGcKb": -477,
+                "positiveGcKb": 11107,
+                "apiPositiveGcBytesPerPacket": 45.312,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015288291666366,
+            "Recieve": 120000
+        },
+        "relay": {
+            "DrainDuration": 5.950107458338607,
+            "ServerDebugStats": {
+                "serverPerPlayerRateRefusals": 190918,
+                "serverAggregateRateRefusals": 0,
+                "serverDispatched": 49082,
+                "serverBusyRefusals": 0
+            },
+            "Recieve": 24542,
+            "PayloadVariant": "static",
+            "Status": "partial",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                1002.274879033613,
+                960.5235486303604,
+                1044.9516755145505,
+                1054.4764423790498,
+                1054.4764423790498,
+                1054.4764423790498
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                1006.3994140625,
+                960.5234985351562,
+                1040.61572265625,
+                1058.8157958984375,
+                1058.8157958984375,
+                1058.8157958984375
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 120000,
+                "rawBytesPerCommit": 45,
+                "bytesPerPacket": 45,
+                "rawBytes": 5400000,
+                "rawBytesPerPacket": 45
+            },
+            "DebugStats": {
+                "clientRawBytes": 5400000,
+                "clientSendCalls": 120000
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 420.4032,
+                "positiveGcBytesPerPacket": 420.4032,
+                "apiPositiveGcKb": 50036,
+                "cyclePositiveGcKb": 49266,
+                "cycleNetGcKb": 3309,
+                "apiNetGcKb": 40794,
+                "netGcKb": 3309,
+                "positiveGcKb": 49266,
+                "apiPositiveGcBytesPerPacket": 426.97386666666665,
+                "cycleSamples": 600
+            },
+            "Duration": 9.998126625003351,
+            "PartialReason": "Relay refill admits 2,048 events a second per player at the API ceiling, bench demand is 12,000 a second"
+        },
+        "roblox": {
+            "DrainDuration": 6.050311999999394,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                3143.394939331438,
+                2970.5716881305034,
+                3248.802415531991,
+                3386.0931941766376,
+                3386.402764505283,
+                3386.402764505283
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                3143.394775390625,
+                2970.571533203125,
+                3248.80224609375,
+                3386.093017578125,
+                3386.402587890625,
+                3386.402587890625
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "bytesPerPacket": 42,
+                "estimatedBytesPerPacket": 42
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 15.1808,
+                "positiveGcBytesPerPacket": 15.1808,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 1779,
+                "cycleNetGcKb": 1779,
+                "apiNetGcKb": 0,
+                "netGcKb": 1779,
+                "positiveGcKb": 1779,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 10.016286958336423,
+            "Recieve": 120000
+        },
+        "satset": {
+            "DrainDuration": 3.2329877500014845,
+            "PayloadVariant": "static",
+            "ServerDebugStats": {
+                "deltaTransposed": 0,
+                "unreliableCommits": 0,
+                "receiveDecodeGcKb": 1,
+                "groupedRuns": 0,
+                "exactBufferPoolRejectedBySizeCap": 0,
+                "reliableCommits": 0,
+                "deltaSkipped": 1,
+                "listenerCallGcSamples": 120000,
+                "packetDecodeGcSamples": 120000,
+                "exactBufferPoolRejectedBySizeClassCap": 0,
+                "deltaEncoded": 0,
+                "exactBufferPoolHits": 0,
+                "adapterGcSamples": 0,
+                "sendGcSamples": 0,
+                "deltaTransposedBytes": 0,
+                "listenerDispatchGcKb": 0,
+                "exactBufferPoolBytes": 0,
+                "adapterGcKb": 0,
+                "exactBufferPoolSizeClasses": 0,
+                "deltaXorChosen": 0,
+                "reliableCommitBytes": 0,
+                "commitGcKb": 0,
+                "receiveDecodeGcSamples": 120600,
+                "commitGcSamples": 0,
+                "listenerCallGcKb": 0,
+                "streamGrowths": 0,
+                "streamGrowthBytes": 0,
+                "listenerDispatchGcSamples": 0,
+                "packetDecodeGcKb": 31750,
+                "exactBufferPoolMisses": 0,
+                "groupedPackets": 0,
+                "ungroupedPackets": 0,
+                "groupedDecodeBytes": 3480000,
+                "deltaDecoded": 599,
+                "groupedHeaderBytesSaved": 0,
+                "exactBufferPoolRejectedByTotalByteCap": 0,
+                "exactBufferPoolRejectedByPerSizeCap": 0,
+                "deltaZeroBytes": 0,
+                "deltaStoredBytes": 3483000,
+                "deltaRawChosen": 0,
+                "sendGcKb": 0,
+                "unreliableCommitBytes": 0,
+                "deltaInputBytes": 0,
+                "exactBufferPoolAcceptedReleases": 0
+            },
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.5595504188303053,
+                2.3055635701041233,
+                2.6276666104321578,
+                2.6581858590789142,
+                2.6581858590789142,
+                2.6581858590789142
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                2.5595502853393555,
+                2.305563449859619,
+                2.627666473388672,
+                2.6581857204437256,
+                2.6581857204437256,
+                2.6581857204437256
+            ],
+            "WireShape": {
+                "reliableCommitBytes": 3483000,
+                "deltaZeroBytes": 3475997,
+                "groupedRuns": 600,
+                "reliableCommits": 600,
+                "bytesPerPacket": 29.025,
+                "rawBytes": 3483000,
+                "rawBytesPerPacket": 29.025,
+                "byteSource": "measured-buffer",
+                "deltaRawChosen": 0,
+                "deltaTransposedBytes": 0,
+                "rawBytesPerCommit": 5805,
+                "groupedHeaderBytesSaved": 358200,
+                "groupedHeaderBytesSavedPerCommit": 597,
+                "deltaTransposed": 0,
+                "deltaXorChosen": 599,
+                "deltaZeroRatio": 0.9979893769738731,
+                "groupedPackets": 120000,
+                "deltaInputBytes": 3483000,
+                "bytesPerCommit": 5805
+            },
+            "DebugStats": {
+                "exactBufferPoolAcceptedReleases": 600,
+                "unreliableCommits": 0,
+                "receiveDecodeGcKb": 0,
+                "groupedRuns": 600,
+                "exactBufferPoolRejectedBySizeCap": 0,
+                "reliableCommits": 600,
+                "deltaSkipped": 1,
+                "listenerCallGcSamples": 0,
+                "packetDecodeGcSamples": 0,
+                "exactBufferPoolRejectedBySizeClassCap": 0,
+                "streamGrowths": 0,
+                "exactBufferPoolHits": 599,
+                "adapterGcSamples": 120000,
+                "sendGcSamples": 240000,
+                "deltaTransposedBytes": 0,
+                "listenerDispatchGcKb": 0,
+                "exactBufferPoolBytes": 151615,
+                "adapterGcKb": 0,
+                "exactBufferPoolSizeClasses": 3,
+                "deltaXorChosen": 599,
+                "reliableCommitBytes": 3483000,
+                "commitGcKb": 7,
+                "receiveDecodeGcSamples": 0,
+                "commitGcSamples": 600,
+                "packetDecodeGcKb": 0,
+                "deltaTransposed": 0,
+                "streamGrowthBytes": 0,
+                "deltaRawChosen": 0,
+                "groupedPackets": 120000,
+                "exactBufferPoolMisses": 1,
+                "deltaZeroBytes": 3475997,
+                "listenerDispatchGcSamples": 0,
+                "deltaEncoded": 599,
+                "deltaDecoded": 0,
+                "groupedHeaderBytesSaved": 358200,
+                "groupedDecodeBytes": 0,
+                "exactBufferPoolRejectedByPerSizeCap": 0,
+                "ungroupedPackets": 0,
+                "deltaStoredBytes": 3483000,
+                "exactBufferPoolRejectedByTotalByteCap": 0,
+                "sendGcKb": 1,
+                "unreliableCommitBytes": 0,
+                "deltaInputBytes": 3483000,
+                "listenerCallGcKb": 0
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 16.093866666666667,
+                "positiveGcBytesPerPacket": 16.093866666666667,
+                "apiPositiveGcKb": 1,
+                "cyclePositiveGcKb": 1886,
+                "cycleNetGcKb": 1886,
+                "apiNetGcKb": 1,
+                "netGcKb": 1886,
+                "positiveGcKb": 1886,
+                "apiPositiveGcBytesPerPacket": 0.008533333333333334,
+                "cycleSamples": 600
+            },
+            "Duration": 9.999941208334349,
+            "Recieve": 120000
+        },
+        "quicknet": {
+            "DrainDuration": 3.615389166669047,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                4.290685400626035,
+                3.823112244350074,
+                4.326722847573894,
+                4.356896150844332,
+                4.356896150844332,
+                4.356896150844332
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                4.291058540344238,
+                3.8388450145721436,
+                4.326722621917725,
+                4.356895923614502,
+                4.356895923614502,
+                4.356895923614502
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 6202,
+                "bytesPerPacket": 31.01,
+                "rawBytes": 3721200,
+                "rawBytesPerPacket": 31.01
+            },
+            "DebugStats": {
+                "clientRawBytes": 3721200,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 78.86506666666666,
+                "positiveGcBytesPerPacket": 78.86506666666666,
+                "apiPositiveGcKb": 7504,
+                "cyclePositiveGcKb": 9242,
+                "cycleNetGcKb": 4167,
+                "apiNetGcKb": 7504,
+                "netGcKb": 4167,
+                "positiveGcKb": 9242,
+                "apiPositiveGcBytesPerPacket": 64.03413333333333,
+                "cycleSamples": 600
+            },
+            "Duration": 10.01451516666566,
+            "Recieve": 120000
+        }
+    },
+    "Entities": {
+        "warp": {
+            "DrainDuration": 4.384873916671495,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                8.120030826629794,
+                4.607872726433779,
+                12.304969475677474,
+                12.47576206423588,
+                12.47576206423588,
+                12.47576206423588
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                8.120030403137207,
+                4.607872486114502,
+                12.30496883392334,
+                12.475761413574219,
+                12.475761413574219,
+                12.475761413574219
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "encodedBytes": 72241944,
+                "rawBytesPerCommit": 148643.97530864197,
+                "encodedBytesPerCommit": 148645.97530864197,
+                "encodedZeroRatio": 0.793318961627057,
+                "encodeCalls": 486,
+                "encodedZeroBytes": 57310904,
+                "encodedBytesPerPacket": 602.0162,
+                "bytesPerPacket": 602.0162,
+                "rawBytes": 72240972,
+                "rawBytesPerPacket": 602.0081
+            },
+            "DebugStats": {
+                "clientEncodeCalls": 486,
+                "clientEncodedZeroBytes": 57310904,
+                "clientEncodedBytes": 72241944,
+                "clientRawBytes": 72240972
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 1844.7616,
+                "positiveGcBytesPerPacket": 1844.7616,
+                "apiPositiveGcKb": 16871,
+                "cyclePositiveGcKb": 216183,
+                "cycleNetGcKb": 2818,
+                "apiNetGcKb": 16871,
+                "netGcKb": 2818,
+                "positiveGcKb": 216183,
+                "apiPositiveGcBytesPerPacket": 143.96586666666667,
+                "cycleSamples": 600
+            },
+            "Duration": 10.013439374997688,
+            "Recieve": 120000
+        },
+        "ion": {
+            "DrainDuration": 5.949828500000876,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                77.40256903929975,
+                69.38490973151843,
+                77.53103279111684,
+                77.55118965251967,
+                77.55118965251967,
+                77.55118965251967
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                77.4025650024414,
+                69.67044067382812,
+                77.5310287475586,
+                77.55118560791016,
+                77.55118560791016,
+                77.55118560791016
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 1200,
+                "rawBytesPerCommit": 60200,
+                "bytesPerPacket": 602,
+                "rawBytes": 72240000,
+                "rawBytesPerPacket": 602
+            },
+            "DebugStats": {
+                "clientRawBytes": 72240000,
+                "clientSendCalls": 1200
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 600.832,
+                "positiveGcBytesPerPacket": 600.832,
+                "apiPositiveGcKb": 38108,
+                "cyclePositiveGcKb": 70410,
+                "cycleNetGcKb": 1660,
+                "apiNetGcKb": 27372,
+                "netGcKb": 1660,
+                "positiveGcKb": 70410,
+                "apiPositiveGcBytesPerPacket": 325.18826666666666,
+                "cycleSamples": 600
+            },
+            "Duration": 10.01566233333142,
+            "Recieve": 120000
+        },
+        "netray_compile": {
+            "DrainDuration": 5.26759208333533,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                39.09987081363113,
+                35.55898470366657,
+                39.21524633844726,
+                39.242914339157835,
+                39.338670874913646,
+                39.338670874913646
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                39.09986877441406,
+                35.558982849121094,
+                39.21524429321289,
+                39.24291229248047,
+                39.33866882324219,
+                39.33866882324219
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 120004,
+                "bytesPerPacket": 600.02,
+                "rawBytes": 72002400,
+                "rawBytesPerPacket": 600.02
+            },
+            "DebugStats": {
+                "clientRawBytes": 72002400,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 595.712,
+                "positiveGcBytesPerPacket": 595.712,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 69810,
+                "cycleNetGcKb": 2144,
+                "apiNetGcKb": 0,
+                "netGcKb": 2144,
+                "positiveGcKb": 69810,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015412541666592,
+            "Recieve": 120000
+        },
+        "zap": {
+            "DrainDuration": 5.267689083331788,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                39.10608506482288,
+                34.761808301006596,
+                39.17177588764086,
+                39.33658042070306,
+                39.33658042070306,
+                39.33658042070306
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                39.00923538208008,
+                34.76180648803711,
+                39.288475036621094,
+                39.336578369140625,
+                39.336578369140625,
+                39.336578369140625
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 120600,
+                "bytesPerPacket": 603,
+                "rawBytes": 72360000,
+                "rawBytesPerPacket": 603
+            },
+            "DebugStats": {
+                "clientRawBytes": 72360000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 1856.64,
+                "positiveGcBytesPerPacket": 1856.64,
+                "apiPositiveGcKb": 152561,
+                "cyclePositiveGcKb": 217575,
+                "cycleNetGcKb": -4847,
+                "apiNetGcKb": 143037,
+                "netGcKb": -4847,
+                "positiveGcKb": 217575,
+                "apiPositiveGcBytesPerPacket": 1301.8538666666666,
+                "cycleSamples": 600
+            },
+            "Duration": 10.01521212499938,
+            "Recieve": 120000
+        },
+        "courier": {
+            "DrainDuration": 5.41719429166551,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                38.88805210751556,
+                34.55546750045016,
+                38.95816243221702,
+                38.96258748127593,
+                39.200723785199614,
+                39.200723785199614
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                38.8880500793457,
+                34.55546569824219,
+                38.958160400390625,
+                38.96258544921875,
+                39.200721740722656,
+                39.200721740722656
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 120400,
+                "bytesPerPacket": 602,
+                "rawBytes": 72240000,
+                "rawBytesPerPacket": 602
+            },
+            "DebugStats": {
+                "clientRawBytes": 72240000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 598.2293333333333,
+                "positiveGcBytesPerPacket": 598.2293333333333,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 70105,
+                "cycleNetGcKb": 2730,
+                "apiNetGcKb": 0,
+                "netGcKb": 2730,
+                "positiveGcKb": 70105,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 10.017656791664194,
+            "Recieve": 120000
+        },
+        "jolt": {
+            "DrainDuration": 5.333553458331153,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                41.34091783602841,
+                36.98061945188286,
+                41.431326165938884,
+                41.43613268474425,
+                41.56176593104263,
+                41.56176593104263
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                41.34091567993164,
+                36.98061752319336,
+                41.43132400512695,
+                41.43613052368164,
+                41.561763763427734,
+                41.561763763427734
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 128600,
+                "bytesPerPacket": 643,
+                "rawBytes": 77160000,
+                "rawBytesPerPacket": 643
+            },
+            "DebugStats": {
+                "clientRawBytes": 77160000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 1410.7050666666667,
+                "positiveGcBytesPerPacket": 1410.7050666666667,
+                "apiPositiveGcKb": 97193,
+                "cyclePositiveGcKb": 165317,
+                "cycleNetGcKb": 1323,
+                "apiNetGcKb": 88552,
+                "netGcKb": 1323,
+                "positiveGcKb": 165317,
+                "apiPositiveGcBytesPerPacket": 829.3802666666667,
+                "cycleSamples": 600
+            },
+            "Duration": 10.013724458338402,
+            "Recieve": 120000
+        },
+        "blinkblox": {
+            "DrainDuration": 6.235011458331428,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                690.9333856443573,
+                672.0611922772832,
+                700.4793456148741,
+                705.298681803722,
+                708.660864596261,
+                708.660864596261
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                690.933349609375,
+                672.0611572265625,
+                700.4793090820312,
+                705.2986450195312,
+                708.6608276367188,
+                708.6608276367188
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 9600,
+                "rawBytesPerCommit": 7525,
+                "bytesPerPacket": 602,
+                "rawBytes": 72240000,
+                "rawBytesPerPacket": 602
+            },
+            "DebugStats": {
+                "clientRawBytes": 72240000,
+                "clientSendCalls": 9600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 601.7194666666667,
+                "positiveGcBytesPerPacket": 601.7194666666667,
+                "apiPositiveGcKb": 414,
+                "cyclePositiveGcKb": 70514,
+                "cycleNetGcKb": 3633,
+                "apiNetGcKb": 414,
+                "netGcKb": 3633,
+                "positiveGcKb": 70514,
+                "apiPositiveGcBytesPerPacket": 3.5328,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015468791665626,
+            "Recieve": 120000
+        },
+        "blink": {
+            "DrainDuration": 5.298749666661024,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                39.0596758646991,
+                35.04694549239133,
+                39.2499715294673,
+                39.34338258024235,
+                39.34338258024235,
+                39.34338258024235
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                39.10177993774414,
+                35.04694366455078,
+                39.22041320800781,
+                39.249969482421875,
+                39.249969482421875,
+                39.249969482421875
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 120600,
+                "bytesPerPacket": 603,
+                "rawBytes": 72360000,
+                "rawBytesPerPacket": 603
+            },
+            "DebugStats": {
+                "clientRawBytes": 72360000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 2614.5621333333333,
+                "positiveGcBytesPerPacket": 2614.5621333333333,
+                "apiPositiveGcKb": 237601,
+                "cyclePositiveGcKb": 306394,
+                "cycleNetGcKb": 10283,
+                "apiNetGcKb": -52553,
+                "netGcKb": 10283,
+                "positiveGcKb": 306394,
+                "apiPositiveGcBytesPerPacket": 2027.5285333333334,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015097750001587,
+            "Recieve": 120000
+        },
+        "virtualnet": {
+            "DrainDuration": 5.38433954166976,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                39.46922508094133,
+                35.39288133196649,
+                39.64091698442701,
+                39.65708891499533,
+                39.65708891499533,
+                39.65708891499533
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                39.46922302246094,
+                35.392879486083984,
+                39.556129455566406,
+                39.64091491699219,
+                39.64091491699219,
+                39.64091491699219
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 1,
+                "rawBytesPerCommit": 72000000,
+                "bytesPerPacket": 600,
+                "rawBytes": 72000000,
+                "rawBytesPerPacket": 600
+            },
+            "DebugStats": {
+                "clientRawBytes": 72000000,
+                "clientSendCalls": 1
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 18.286933333333334,
+                "positiveGcBytesPerPacket": 18.286933333333334,
+                "apiPositiveGcKb": 249,
+                "cyclePositiveGcKb": 2143,
+                "cycleNetGcKb": 2143,
+                "apiNetGcKb": 249,
+                "netGcKb": 2143,
+                "positiveGcKb": 2143,
+                "apiPositiveGcBytesPerPacket": 2.1248,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015433541666425,
+            "Recieve": 120000
+        },
+        "lync": {
+            "DrainDuration": 5.449241708338377,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                39.702490016202745,
+                35.44932359565237,
+                39.9187146978899,
+                39.9348356093752,
+                39.953142342507704,
+                39.953142342507704
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                39.70248794555664,
+                35.44932174682617,
+                39.9187126159668,
+                39.93483352661133,
+                39.95314025878906,
+                39.95314025878906
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 120040,
+                "bytesPerPacket": 600.2,
+                "rawBytes": 72024000,
+                "rawBytesPerPacket": 600.2
+            },
+            "DebugStats": {
+                "clientRawBytes": 72024000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 1169.7664,
+                "positiveGcBytesPerPacket": 1169.7664,
+                "apiPositiveGcKb": 70588,
+                "cyclePositiveGcKb": 137082,
+                "cycleNetGcKb": -1806,
+                "apiNetGcKb": 64019,
+                "netGcKb": -1806,
+                "positiveGcKb": 137082,
+                "apiPositiveGcBytesPerPacket": 602.3509333333334,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015074125003594,
+            "Recieve": 120000
+        },
+        "relay": {
+            "Framerate": [],
+            "Bandwidth": [],
+            "SkipReason": "Relay arrays cap at 64 elements, payload holds 100",
+            "DrainDuration": 0,
+            "Status": "skipped",
+            "Sent": 0,
+            "Recieve": 0,
+            "NormalizedBandwidth": []
+        },
+        "roblox": {
+            "DrainDuration": 7.659894374999567,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                363966.1598819593,
+                360297.35518179345,
+                396042.04583694873,
+                398528.90740808216,
+                405560.75181367155,
+                405560.75181367155
+            ],
+            "Framerate": [
+                49,
+                47,
+                49,
+                49,
+                49,
+                49
+            ],
+            "Bandwidth": [
+                294947.46875,
+                293021.90625,
+                316371.03125,
+                318132.125,
+                322775.46875,
+                322775.46875
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "bytesPerPacket": 602,
+                "estimatedBytesPerPacket": 602
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 15.121066666666668,
+                "positiveGcBytesPerPacket": 15.121066666666668,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 1772,
+                "cycleNetGcKb": 1772,
+                "apiNetGcKb": 0,
+                "netGcKb": 1772,
+                "positiveGcKb": 1772,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 12.390335291667725,
+            "Recieve": 120000
+        },
+        "satset": {
+            "DrainDuration": 3.333524124995165,
+            "PayloadVariant": "static",
+            "ServerDebugStats": {
+                "deltaTransposed": 0,
+                "unreliableCommits": 0,
+                "receiveDecodeGcKb": 0,
+                "groupedRuns": 0,
+                "exactBufferPoolRejectedBySizeCap": 0,
+                "reliableCommits": 0,
+                "deltaSkipped": 1,
+                "listenerCallGcSamples": 120000,
+                "packetDecodeGcSamples": 120000,
+                "exactBufferPoolRejectedBySizeClassCap": 0,
+                "deltaEncoded": 0,
+                "exactBufferPoolHits": 0,
+                "adapterGcSamples": 0,
+                "sendGcSamples": 0,
+                "deltaTransposedBytes": 0,
+                "listenerDispatchGcKb": 0,
+                "exactBufferPoolBytes": 0,
+                "adapterGcKb": 0,
+                "exactBufferPoolSizeClasses": 0,
+                "deltaXorChosen": 0,
+                "reliableCommitBytes": 0,
+                "commitGcKb": 0,
+                "receiveDecodeGcSamples": 120600,
+                "commitGcSamples": 0,
+                "listenerCallGcKb": 32,
+                "streamGrowths": 0,
+                "streamGrowthBytes": 0,
+                "listenerDispatchGcSamples": 0,
+                "packetDecodeGcKb": -13680,
+                "exactBufferPoolMisses": 0,
+                "groupedPackets": 0,
+                "ungroupedPackets": 0,
+                "groupedDecodeBytes": 72240000,
+                "deltaDecoded": 599,
+                "groupedHeaderBytesSaved": 0,
+                "exactBufferPoolRejectedByTotalByteCap": 0,
+                "exactBufferPoolRejectedByPerSizeCap": 0,
+                "deltaZeroBytes": 0,
+                "deltaStoredBytes": 72243000,
+                "deltaRawChosen": 0,
+                "sendGcKb": 0,
+                "unreliableCommitBytes": 0,
+                "deltaInputBytes": 0,
+                "exactBufferPoolAcceptedReleases": 0
+            },
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.7969493500557387,
+                2.6062210965420807,
+                2.8315960453537947,
+                2.914502295862995,
+                2.914502295862995,
+                2.914502295862995
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                2.803834915161133,
+                2.6062209606170654,
+                2.8315958976745605,
+                2.9145021438598633,
+                2.9145021438598633,
+                2.9145021438598633
+            ],
+            "WireShape": {
+                "reliableCommitBytes": 72243000,
+                "deltaZeroBytes": 72121397,
+                "groupedRuns": 600,
+                "reliableCommits": 600,
+                "bytesPerPacket": 602.025,
+                "rawBytes": 72243000,
+                "rawBytesPerPacket": 602.025,
+                "byteSource": "measured-buffer",
+                "deltaRawChosen": 0,
+                "deltaTransposedBytes": 0,
+                "rawBytesPerCommit": 120405,
+                "groupedHeaderBytesSaved": 358200,
+                "groupedHeaderBytesSavedPerCommit": 597,
+                "deltaTransposed": 0,
+                "deltaXorChosen": 599,
+                "deltaZeroRatio": 0.9983167504118046,
+                "groupedPackets": 120000,
+                "deltaInputBytes": 72243000,
+                "bytesPerCommit": 120405
+            },
+            "DebugStats": {
+                "exactBufferPoolAcceptedReleases": 600,
+                "unreliableCommits": 0,
+                "receiveDecodeGcKb": 0,
+                "groupedRuns": 600,
+                "exactBufferPoolRejectedBySizeCap": 0,
+                "reliableCommits": 600,
+                "deltaSkipped": 1,
+                "listenerCallGcSamples": 0,
+                "packetDecodeGcSamples": 0,
+                "exactBufferPoolRejectedBySizeClassCap": 0,
+                "streamGrowths": 0,
+                "exactBufferPoolHits": 600,
+                "adapterGcSamples": 120000,
+                "sendGcSamples": 240000,
+                "deltaTransposedBytes": 0,
+                "listenerDispatchGcKb": 0,
+                "exactBufferPoolBytes": 151615,
+                "adapterGcKb": 0,
+                "exactBufferPoolSizeClasses": 3,
+                "deltaXorChosen": 599,
+                "reliableCommitBytes": 72243000,
+                "commitGcKb": 0,
+                "receiveDecodeGcSamples": 0,
+                "commitGcSamples": 600,
+                "packetDecodeGcKb": 0,
+                "deltaTransposed": 0,
+                "streamGrowthBytes": 0,
+                "deltaRawChosen": 0,
+                "groupedPackets": 120000,
+                "exactBufferPoolMisses": 0,
+                "deltaZeroBytes": 72121397,
+                "listenerDispatchGcSamples": 0,
+                "deltaEncoded": 599,
+                "deltaDecoded": 0,
+                "groupedHeaderBytesSaved": 358200,
+                "groupedDecodeBytes": 0,
+                "exactBufferPoolRejectedByPerSizeCap": 0,
+                "ungroupedPackets": 0,
+                "deltaStoredBytes": 72243000,
+                "exactBufferPoolRejectedByTotalByteCap": 0,
+                "sendGcKb": 1,
+                "unreliableCommitBytes": 0,
+                "deltaInputBytes": 72243000,
+                "listenerCallGcKb": 0
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 16.034133333333333,
+                "positiveGcBytesPerPacket": 16.034133333333333,
+                "apiPositiveGcKb": 1,
+                "cyclePositiveGcKb": 1879,
+                "cycleNetGcKb": 1879,
+                "apiNetGcKb": 1,
+                "netGcKb": 1879,
+                "positiveGcKb": 1879,
+                "apiPositiveGcBytesPerPacket": 0.008533333333333334,
+                "cycleSamples": 600
+            },
+            "Duration": 9.999883124997723,
+            "Recieve": 120000
+        },
+        "quicknet": {
+            "DrainDuration": 5.366758166666841,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                39.098493707846416,
+                35.0786418136245,
+                39.18487400103401,
+                39.23360930427903,
+                39.23360930427903,
+                39.23360930427903
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                39.0952262878418,
+                35.07863998413086,
+                39.10844802856445,
+                39.346126556396484,
+                39.346126556396484,
+                39.346126556396484
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 120602,
+                "bytesPerPacket": 603.01,
+                "rawBytes": 72361200,
+                "rawBytesPerPacket": 603.01
+            },
+            "DebugStats": {
+                "clientRawBytes": 72361200,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 73.8304,
+                "positiveGcBytesPerPacket": 73.8304,
+                "apiPositiveGcKb": 7495,
+                "cyclePositiveGcKb": 8652,
+                "cycleNetGcKb": -2124,
+                "apiNetGcKb": 7495,
+                "netGcKb": -2124,
+                "positiveGcKb": 8652,
+                "apiPositiveGcBytesPerPacket": 63.95733333333333,
+                "cycleSamples": 600
+            },
+            "Duration": 10.014306791665149,
+            "Recieve": 120000
+        }
+    },
+    "SingleValue": {
+        "warp": {
+            "DrainDuration": 3.2837397916664486,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.5393864048697345,
+                2.3380135325051388,
+                2.6631654697817364,
+                2.671381374446069,
+                2.704646728430138,
+                2.704646728430138
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                2.53938627243042,
+                2.3380134105682373,
+                2.663165330886841,
+                2.6713812351226807,
+                2.704646587371826,
+                2.704646587371826
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "encodedBytes": 242380,
+                "rawBytesPerCommit": 405.3613445378151,
+                "encodedBytesPerCommit": 407.3613445378151,
+                "encodedZeroRatio": 0.9701708061721264,
+                "encodeCalls": 595,
+                "encodedZeroBytes": 235150,
+                "encodedBytesPerPacket": 2.019833333333333,
+                "bytesPerPacket": 2.019833333333333,
+                "rawBytes": 241190,
+                "rawBytesPerPacket": 2.009916666666667
+            },
+            "DebugStats": {
+                "clientEncodeCalls": 595,
+                "clientEncodedZeroBytes": 235150,
+                "clientEncodedBytes": 242380,
+                "clientRawBytes": 241190
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 156.14293333333333,
+                "positiveGcBytesPerPacket": 156.14293333333333,
+                "apiPositiveGcKb": 16081,
+                "cyclePositiveGcKb": 18298,
+                "cycleNetGcKb": 4770,
+                "apiNetGcKb": 13907,
+                "netGcKb": 4770,
+                "positiveGcKb": 18298,
+                "apiPositiveGcBytesPerPacket": 137.22453333333334,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015795166662429,
+            "Recieve": 120000
+        },
+        "ion": {
+            "DrainDuration": 3.2833997499983525,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.5590723895542755,
+                2.2526708824090313,
+                2.6756326163517485,
+                2.6876651258293904,
+                2.6876651258293904,
+                2.6876651258293904
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                2.559072256088257,
+                2.2526707649230957,
+                2.6756324768066406,
+                2.6876649856567383,
+                2.6876649856567383,
+                2.6876649856567383
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 400,
+                "bytesPerPacket": 2,
+                "rawBytes": 240000,
+                "rawBytesPerPacket": 2
+            },
+            "DebugStats": {
+                "clientRawBytes": 240000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 14.6688,
+                "positiveGcBytesPerPacket": 14.6688,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 1719,
+                "cycleNetGcKb": -11365,
+                "apiNetGcKb": 0,
+                "netGcKb": -11365,
+                "positiveGcKb": 1719,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 10.0156879999995,
+            "Recieve": 120000
+        },
+        "netray_compile": {
+            "DrainDuration": 3.3006877083316795,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.628935235757721,
+                2.32075241644117,
+                2.7189848715836433,
+                2.7293778889301734,
+                2.7293778889301734,
+                2.7293778889301734
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                2.6289350986480713,
+                2.3303027153015137,
+                2.7237131595611572,
+                2.7293777465820312,
+                2.7293777465820312,
+                2.7293777465820312
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 204,
+                "bytesPerPacket": 1.02,
+                "rawBytes": 122400,
+                "rawBytesPerPacket": 1.02
+            },
+            "DebugStats": {
+                "clientRawBytes": 122400,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 16.1792,
+                "positiveGcBytesPerPacket": 16.1792,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 1896,
+                "cycleNetGcKb": 1896,
+                "apiNetGcKb": 0,
+                "netGcKb": 1896,
+                "positiveGcKb": 1896,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 10.013416791669442,
+            "Recieve": 120000
+        },
+        "zap": {
+            "DrainDuration": 3.268071250000503,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.68776287745192,
+                2.3675913072849446,
+                2.7685791505877155,
+                2.7847496727103147,
+                2.7847496727103147,
+                2.7847496727103147
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                2.697154998779297,
+                2.3773343563079834,
+                2.7685790061950684,
+                2.7731945514678955,
+                2.7731945514678955,
+                2.7731945514678955
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 400,
+                "bytesPerPacket": 2,
+                "rawBytes": 240000,
+                "rawBytesPerPacket": 2
+            },
+            "DebugStats": {
+                "clientRawBytes": 240000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 16.776533333333333,
+                "positiveGcBytesPerPacket": 16.776533333333333,
+                "apiPositiveGcKb": 548,
+                "cyclePositiveGcKb": 1966,
+                "cycleNetGcKb": -9962,
+                "apiNetGcKb": 548,
+                "netGcKb": -9962,
+                "positiveGcKb": 1966,
+                "apiPositiveGcBytesPerPacket": 4.676266666666667,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015639541663404,
+            "Recieve": 120000
+        },
+        "courier": {
+            "DrainDuration": 3.4321804999999586,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.9760970237305617,
+                2.5762912186536013,
+                3.0495073001574724,
+                3.0634025740907855,
+                3.0685092619028964,
+                3.0685092619028964
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                2.9760968685150146,
+                2.576291084289551,
+                3.0495071411132812,
+                3.0634024143218994,
+                3.068509101867676,
+                3.068509101867676
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 275,
+                "bytesPerPacket": 1.375,
+                "rawBytes": 165000,
+                "rawBytesPerPacket": 1.375
+            },
+            "DebugStats": {
+                "clientRawBytes": 165000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 16.546133333333334,
+                "positiveGcBytesPerPacket": 16.546133333333334,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 1939,
+                "cycleNetGcKb": 1939,
+                "apiNetGcKb": 0,
+                "netGcKb": 1939,
+                "positiveGcKb": 1939,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 10.017061916660168,
+            "Recieve": 120000
+        },
+        "jolt": {
+            "DrainDuration": 3.2684322916684323,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.7445141316324317,
+                2.406376010512048,
+                2.7953185108842593,
+                2.80370846975436,
+                2.80370846975436,
+                2.80370846975436
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                2.744513988494873,
+                2.4063758850097656,
+                2.792074680328369,
+                2.795318365097046,
+                2.795318365097046,
+                2.795318365097046
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 1000,
+                "bytesPerPacket": 5,
+                "rawBytes": 600000,
+                "rawBytesPerPacket": 5
+            },
+            "DebugStats": {
+                "clientRawBytes": 600000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 20.1728,
+                "positiveGcBytesPerPacket": 20.1728,
+                "apiPositiveGcKb": 2,
+                "cyclePositiveGcKb": 2364,
+                "cycleNetGcKb": 2364,
+                "apiNetGcKb": 2,
+                "netGcKb": 2364,
+                "positiveGcKb": 2364,
+                "apiPositiveGcBytesPerPacket": 0.017066666666666667,
+                "cycleSamples": 600
+            },
+            "Duration": 10.014316624998173,
+            "Recieve": 120000
+        },
+        "blinkblox": {
+            "DrainDuration": 4.1173882500006584,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                8.353260475939663,
+                7.347025777616931,
+                8.45884748706169,
+                8.469809020226151,
+                8.537929980199834,
+                8.537929980199834
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                8.353260040283203,
+                7.347025394439697,
+                8.458847045898438,
+                8.469808578491211,
+                8.53792953491211,
+                8.53792953491211
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 2400,
+                "rawBytesPerCommit": 100,
+                "bytesPerPacket": 2,
+                "rawBytes": 240000,
+                "rawBytesPerPacket": 2
+            },
+            "DebugStats": {
+                "clientRawBytes": 240000,
+                "clientSendCalls": 2400
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 18.261333333333333,
+                "positiveGcBytesPerPacket": 18.261333333333333,
+                "apiPositiveGcKb": 2,
+                "cyclePositiveGcKb": 2140,
+                "cycleNetGcKb": 2140,
+                "apiNetGcKb": 2,
+                "netGcKb": 2140,
+                "positiveGcKb": 2140,
+                "apiPositiveGcBytesPerPacket": 0.017066666666666667,
+                "cycleSamples": 600
+            },
+            "Duration": 10.01354437500413,
+            "Recieve": 120000
+        },
+        "blink": {
+            "DrainDuration": 3.3158333333340124,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.6471830794981166,
+                2.407890445405485,
+                2.7982019453302964,
+                2.8498684462091184,
+                2.893332155446142,
+                2.893332155446142
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                2.6471829414367676,
+                2.4078903198242188,
+                2.7982017993927,
+                2.8498682975769043,
+                2.893332004547119,
+                2.893332004547119
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 400,
+                "bytesPerPacket": 2,
+                "rawBytes": 240000,
+                "rawBytesPerPacket": 2
+            },
+            "DebugStats": {
+                "clientRawBytes": 240000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 24.072533333333332,
+                "positiveGcBytesPerPacket": 24.072533333333332,
+                "apiPositiveGcKb": 766,
+                "cyclePositiveGcKb": 2821,
+                "cycleNetGcKb": 2821,
+                "apiNetGcKb": 766,
+                "netGcKb": 2821,
+                "positiveGcKb": 2821,
+                "apiPositiveGcBytesPerPacket": 6.536533333333334,
+                "cycleSamples": 600
+            },
+            "Duration": 10.01533870833373,
+            "Recieve": 120000
+        },
+        "virtualnet": {
+            "DrainDuration": 3.3845377499965252,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.9998916760030436,
+                2.7339819903513263,
+                3.1503283236346924,
+                3.160375283082022,
+                3.160375283082022,
+                3.160375283082022
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                2.999891519546509,
+                2.7339818477630615,
+                3.1503281593322754,
+                3.1603751182556152,
+                3.1603751182556152,
+                3.1603751182556152
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 1,
+                "rawBytesPerCommit": 120000,
+                "bytesPerPacket": 1,
+                "rawBytes": 120000,
+                "rawBytesPerPacket": 1
+            },
+            "DebugStats": {
+                "clientRawBytes": 120000,
+                "clientSendCalls": 1
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 7.1168,
+                "positiveGcBytesPerPacket": 7.1168,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 834,
+                "cycleNetGcKb": -12140,
+                "apiNetGcKb": 0,
+                "netGcKb": -12140,
+                "positiveGcKb": 834,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 10.016161333333002,
+            "Recieve": 120000
+        },
+        "lync": {
+            "DrainDuration": 3.4336227083331323,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                3.7581507735479924,
+                3.3436893776493104,
+                3.8631152737275176,
+                3.8711886040741117,
+                3.948896852450643,
+                3.948896852450643
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                3.758150577545166,
+                3.343689203262329,
+                3.863115072250366,
+                3.8711884021759033,
+                3.948896646499634,
+                3.948896646499634
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 207,
+                "bytesPerPacket": 1.035,
+                "rawBytes": 124200,
+                "rawBytesPerPacket": 1.035
+            },
+            "DebugStats": {
+                "clientRawBytes": 124200,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 24.132266666666666,
+                "positiveGcBytesPerPacket": 24.132266666666666,
+                "apiPositiveGcKb": 918,
+                "cyclePositiveGcKb": 2828,
+                "cycleNetGcKb": 2828,
+                "apiNetGcKb": 918,
+                "netGcKb": 2828,
+                "positiveGcKb": 2828,
+                "apiPositiveGcBytesPerPacket": 7.8336,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015724833334389,
+            "Recieve": 120000
+        },
+        "relay": {
+            "DrainDuration": 5.999476666671399,
+            "ServerDebugStats": {
+                "serverPerPlayerRateRefusals": 190918,
+                "serverAggregateRateRefusals": 0,
+                "serverDispatched": 49082,
+                "serverBusyRefusals": 0
+            },
+            "Recieve": 24540,
+            "PayloadVariant": "static",
+            "Status": "partial",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                355.76106591766575,
+                348.5777769688093,
+                361.45821543889167,
+                363.4068918539753,
+                363.4068918539753,
+                363.4068918539753
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                355.0231628417969,
+                348.5777587890625,
+                362.9456787109375,
+                364.9023742675781,
+                364.9023742675781,
+                364.9023742675781
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 120000,
+                "rawBytesPerCommit": 4,
+                "bytesPerPacket": 4,
+                "rawBytes": 480000,
+                "rawBytesPerPacket": 4
+            },
+            "DebugStats": {
+                "clientRawBytes": 480000,
+                "clientSendCalls": 120000
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 90.53866666666667,
+                "positiveGcBytesPerPacket": 90.53866666666667,
+                "apiPositiveGcKb": 9003,
+                "cyclePositiveGcKb": 10610,
+                "cycleNetGcKb": 5490,
+                "apiNetGcKb": 7982,
+                "netGcKb": 5490,
+                "positiveGcKb": 10610,
+                "apiPositiveGcBytesPerPacket": 76.8256,
+                "cycleSamples": 600
+            },
+            "Duration": 9.999852916662348,
+            "PartialReason": "Relay refill admits 2,048 events a second per player at the API ceiling, bench demand is 12,000 a second"
+        },
+        "roblox": {
+            "DrainDuration": 5.897645333330729,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                228.68223238569158,
+                225.08318739818208,
+                230.13315913534456,
+                230.89777815553816,
+                230.89777815553816,
+                230.89777815553816
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                228.68222045898438,
+                225.0831756591797,
+                229.80125427246094,
+                230.89776611328125,
+                230.89776611328125,
+                230.89776611328125
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "bytesPerPacket": 1,
+                "estimatedBytesPerPacket": 1
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 15.121066666666668,
+                "positiveGcBytesPerPacket": 15.121066666666668,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 1772,
+                "cycleNetGcKb": 1772,
+                "apiNetGcKb": 0,
+                "netGcKb": 1772,
+                "positiveGcKb": 1772,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 10.017224916664418,
+            "Recieve": 120000
+        },
+        "satset": {
+            "DrainDuration": 3.232196416669467,
+            "PayloadVariant": "static",
+            "ServerDebugStats": {
+                "deltaTransposed": 0,
+                "unreliableCommits": 0,
+                "receiveDecodeGcKb": 0,
+                "groupedRuns": 0,
+                "exactBufferPoolRejectedBySizeCap": 0,
+                "reliableCommits": 0,
+                "deltaSkipped": 1,
+                "listenerCallGcSamples": 120000,
+                "packetDecodeGcSamples": 120000,
+                "exactBufferPoolRejectedBySizeClassCap": 0,
+                "deltaEncoded": 0,
+                "exactBufferPoolHits": 0,
+                "adapterGcSamples": 0,
+                "sendGcSamples": 0,
+                "deltaTransposedBytes": 0,
+                "listenerDispatchGcKb": 0,
+                "exactBufferPoolBytes": 0,
+                "adapterGcKb": 0,
+                "exactBufferPoolSizeClasses": 0,
+                "deltaXorChosen": 0,
+                "reliableCommitBytes": 0,
+                "commitGcKb": 0,
+                "receiveDecodeGcSamples": 120600,
+                "commitGcSamples": 0,
+                "listenerCallGcKb": 0,
+                "streamGrowths": 0,
+                "streamGrowthBytes": 0,
+                "listenerDispatchGcSamples": 0,
+                "packetDecodeGcKb": 2576,
+                "exactBufferPoolMisses": 0,
+                "groupedPackets": 0,
+                "ungroupedPackets": 0,
+                "groupedDecodeBytes": 120000,
+                "deltaDecoded": 599,
+                "groupedHeaderBytesSaved": 0,
+                "exactBufferPoolRejectedByTotalByteCap": 0,
+                "exactBufferPoolRejectedByPerSizeCap": 0,
+                "deltaZeroBytes": 0,
+                "deltaStoredBytes": 123000,
+                "deltaRawChosen": 0,
+                "sendGcKb": 0,
+                "unreliableCommitBytes": 0,
+                "deltaInputBytes": 0,
+                "exactBufferPoolAcceptedReleases": 0
+            },
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.4131606883713896,
+                2.157345645885309,
+                2.467994580238768,
+                2.512316596405322,
+                2.512316596405322,
+                2.512316596405322
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                2.413160562515259,
+                2.1573455333709717,
+                2.467994451522827,
+                2.5123164653778076,
+                2.5123164653778076,
+                2.5123164653778076
+            ],
+            "WireShape": {
+                "reliableCommitBytes": 123000,
+                "deltaZeroBytes": 121597,
+                "groupedRuns": 600,
+                "reliableCommits": 600,
+                "bytesPerPacket": 1.025,
+                "rawBytes": 123000,
+                "rawBytesPerPacket": 1.025,
+                "byteSource": "measured-buffer",
+                "deltaRawChosen": 0,
+                "deltaTransposedBytes": 0,
+                "rawBytesPerCommit": 205,
+                "groupedHeaderBytesSaved": 118200,
+                "groupedHeaderBytesSavedPerCommit": 197,
+                "deltaTransposed": 0,
+                "deltaXorChosen": 599,
+                "deltaZeroRatio": 0.9885934959349594,
+                "groupedPackets": 120000,
+                "deltaInputBytes": 123000,
+                "bytesPerCommit": 205
+            },
+            "DebugStats": {
+                "exactBufferPoolAcceptedReleases": 600,
+                "unreliableCommits": 0,
+                "receiveDecodeGcKb": 0,
+                "groupedRuns": 600,
+                "exactBufferPoolRejectedBySizeCap": 0,
+                "reliableCommits": 600,
+                "deltaSkipped": 1,
+                "listenerCallGcSamples": 0,
+                "packetDecodeGcSamples": 0,
+                "exactBufferPoolRejectedBySizeClassCap": 0,
+                "streamGrowths": 0,
+                "exactBufferPoolHits": 599,
+                "adapterGcSamples": 120000,
+                "sendGcSamples": 240000,
+                "deltaTransposedBytes": 0,
+                "listenerDispatchGcKb": 0,
+                "exactBufferPoolBytes": 605025,
+                "adapterGcKb": 0,
+                "exactBufferPoolSizeClasses": 5,
+                "deltaXorChosen": 599,
+                "reliableCommitBytes": 123000,
+                "commitGcKb": 1,
+                "receiveDecodeGcSamples": 0,
+                "commitGcSamples": 600,
+                "packetDecodeGcKb": 0,
+                "deltaTransposed": 0,
+                "streamGrowthBytes": 0,
+                "deltaRawChosen": 0,
+                "groupedPackets": 120000,
+                "exactBufferPoolMisses": 1,
+                "deltaZeroBytes": 121597,
+                "listenerDispatchGcSamples": 0,
+                "deltaEncoded": 599,
+                "deltaDecoded": 0,
+                "groupedHeaderBytesSaved": 118200,
+                "groupedDecodeBytes": 0,
+                "exactBufferPoolRejectedByPerSizeCap": 0,
+                "ungroupedPackets": 0,
+                "deltaStoredBytes": 123000,
+                "exactBufferPoolRejectedByTotalByteCap": 0,
+                "sendGcKb": 0,
+                "unreliableCommitBytes": 0,
+                "deltaInputBytes": 123000,
+                "listenerCallGcKb": 0
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 16.008533333333332,
+                "positiveGcBytesPerPacket": 16.008533333333332,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 1876,
+                "cycleNetGcKb": 1876,
+                "apiNetGcKb": 0,
+                "netGcKb": 1876,
+                "positiveGcKb": 1876,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 10.000385833336622,
+            "Recieve": 120000
+        },
+        "quicknet": {
+            "DrainDuration": 3.283963499998208,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                2.6836130770512887,
+                2.3465145858049485,
+                2.8090571438029333,
+                2.8185378590953647,
+                2.8185378590953647,
+                2.8185378590953647
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                2.6946566104888916,
+                2.3465144634246826,
+                2.8090569972991943,
+                2.818537712097168,
+                2.818537712097168,
+                2.818537712097168
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 402,
+                "bytesPerPacket": 2.01,
+                "rawBytes": 241200,
+                "rawBytesPerPacket": 2.01
+            },
+            "DebugStats": {
+                "clientRawBytes": 241200,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 79.13813333333333,
+                "positiveGcBytesPerPacket": 79.13813333333333,
+                "apiPositiveGcKb": 7502,
+                "cyclePositiveGcKb": 9274,
+                "cycleNetGcKb": 9274,
+                "apiNetGcKb": 7502,
+                "netGcKb": 9274,
+                "positiveGcKb": 9274,
+                "apiPositiveGcBytesPerPacket": 64.01706666666666,
+                "cycleSamples": 600
+            },
+            "Duration": 10.013848500006134,
+            "Recieve": 120000
+        }
+    },
+    "Strings": {
+        "warp": {
+            "DrainDuration": 4.033372416670318,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                7.32128801382343,
+                3.391742406354812,
+                9.591667675537394,
+                10.495249341925543,
+                11.436692834323985,
+                11.436692834323985
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                7.321287631988525,
+                3.39174222946167,
+                9.591667175292969,
+                10.495248794555664,
+                11.436692237854004,
+                11.436692237854004
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "encodedBytes": 259922300,
+                "rawBytesPerCommit": 452036.7826086957,
+                "encodedBytesPerCommit": 452038.7826086957,
+                "encodedZeroRatio": 0.9433289871627021,
+                "encodeCalls": 575,
+                "encodedZeroBytes": 245192240,
+                "encodedBytesPerPacket": 2166.0191666666665,
+                "bytesPerPacket": 2166.0191666666665,
+                "rawBytes": 259921150,
+                "rawBytesPerPacket": 2166.0095833333335
+            },
+            "DebugStats": {
+                "clientEncodeCalls": 575,
+                "clientEncodedZeroBytes": 245192240,
+                "clientEncodedBytes": 259922300,
+                "clientRawBytes": 259921150
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 5958.7072,
+                "positiveGcBytesPerPacket": 5958.7072,
+                "apiPositiveGcKb": 16878,
+                "cyclePositiveGcKb": 698286,
+                "cycleNetGcKb": 6916,
+                "apiNetGcKb": 16878,
+                "netGcKb": 6916,
+                "positiveGcKb": 698286,
+                "apiPositiveGcBytesPerPacket": 144.0256,
+                "cycleSamples": 600
+            },
+            "Duration": 10.01603766666085,
+            "Recieve": 120000
+        },
+        "ion": {
+            "DrainDuration": 6.117438291672443,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                765.2865389362387,
+                746.3376243737571,
+                788.0021773279827,
+                795.3267016357677,
+                795.3267016357677,
+                795.3267016357677
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                765.2864990234375,
+                746.3375854492188,
+                788.0021362304688,
+                795.32666015625,
+                795.32666015625,
+                795.32666015625
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 4200,
+                "rawBytesPerCommit": 61885.71428571428,
+                "bytesPerPacket": 2166,
+                "rawBytes": 259920000,
+                "rawBytesPerPacket": 2166
+            },
+            "DebugStats": {
+                "clientRawBytes": 259920000,
+                "clientSendCalls": 4200
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 2159.0613333333336,
+                "positiveGcBytesPerPacket": 2159.0613333333336,
+                "apiPositiveGcKb": 226740,
+                "cyclePositiveGcKb": 253015,
+                "cycleNetGcKb": -5001,
+                "apiNetGcKb": 215429,
+                "netGcKb": -5001,
+                "positiveGcKb": 253015,
+                "apiPositiveGcBytesPerPacket": 1934.848,
+                "cycleSamples": 600
+            },
+            "Duration": 10.014927249998436,
+            "Recieve": 120000
+        },
+        "netray_compile": {
+            "DrainDuration": 5.884286041669839,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                96.44699599689943,
+                90.95801255632978,
+                96.81126145779189,
+                96.84003953546465,
+                96.96769457141926,
+                96.96769457141926
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                96.44699096679688,
+                90.9580078125,
+                96.8112564086914,
+                96.84003448486328,
+                96.96768951416016,
+                96.96768951416016
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 432804,
+                "bytesPerPacket": 2164.02,
+                "rawBytes": 259682400,
+                "rawBytesPerPacket": 2164.02
+            },
+            "DebugStats": {
+                "clientRawBytes": 259682400,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 2107.3152,
+                "positiveGcBytesPerPacket": 2107.3152,
+                "apiPositiveGcKb": 513,
+                "cyclePositiveGcKb": 246951,
+                "cycleNetGcKb": 7293,
+                "apiNetGcKb": 513,
+                "netGcKb": 7293,
+                "positiveGcKb": 246951,
+                "apiPositiveGcBytesPerPacket": 4.3776,
+                "cycleSamples": 600
+            },
+            "Duration": 10.016381500005082,
+            "Recieve": 120000
+        },
+        "zap": {
+            "DrainDuration": 6.066947624996828,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                100.55637884061497,
+                94.22157016061959,
+                101.14716866634893,
+                101.437169597001,
+                101.437169597001,
+                101.437169597001
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                100.5563735961914,
+                94.22156524658203,
+                101.14826965332031,
+                101.43716430664062,
+                101.43716430664062,
+                101.43716430664062
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 453400,
+                "bytesPerPacket": 2267,
+                "rawBytes": 272040000,
+                "rawBytesPerPacket": 2267
+            },
+            "DebugStats": {
+                "clientRawBytes": 272040000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 6659.8656,
+                "positiveGcBytesPerPacket": 6659.8656,
+                "apiPositiveGcKb": 544679,
+                "cyclePositiveGcKb": 780453,
+                "cycleNetGcKb": 7307,
+                "apiNetGcKb": -257382,
+                "netGcKb": 7307,
+                "positiveGcKb": 780453,
+                "apiPositiveGcBytesPerPacket": 4647.927466666667,
+                "cycleSamples": 600
+            },
+            "Duration": 10.014099916661507,
+            "Recieve": 120000
+        },
+        "courier": {
+            "DrainDuration": 6.08443987499777,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                96.56425979696053,
+                90.2484101633641,
+                96.96330003994007,
+                97.01944475722371,
+                97.13519793708883,
+                97.13519793708883
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                96.56425476074219,
+                90.24840545654297,
+                96.96329498291016,
+                97.01943969726562,
+                97.13519287109375,
+                97.13519287109375
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 428200,
+                "bytesPerPacket": 2141,
+                "rawBytes": 256920000,
+                "rawBytesPerPacket": 2141
+            },
+            "DebugStats": {
+                "clientRawBytes": 256920000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 2073.762133333333,
+                "positiveGcBytesPerPacket": 2073.762133333333,
+                "apiPositiveGcKb": 2,
+                "cyclePositiveGcKb": 243019,
+                "cycleNetGcKb": 3171,
+                "apiNetGcKb": 2,
+                "netGcKb": 3171,
+                "positiveGcKb": 243019,
+                "apiPositiveGcBytesPerPacket": 0.017066666666666667,
+                "cycleSamples": 600
+            },
+            "Duration": 10.013856291669072,
+            "Recieve": 120000
+        },
+        "jolt": {
+            "DrainDuration": 5.999503458333493,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                96.6126911959708,
+                89.92437450193307,
+                97.09375506383367,
+                97.15533191030687,
+                97.54079945970744,
+                97.54079945970744
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                96.61268615722656,
+                89.92436981201172,
+                97.09375,
+                97.15532684326172,
+                97.5407943725586,
+                97.5407943725586
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 433800,
+                "bytesPerPacket": 2169,
+                "rawBytes": 260280000,
+                "rawBytesPerPacket": 2169
+            },
+            "DebugStats": {
+                "clientRawBytes": 260280000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 6588.0490666666665,
+                "positiveGcBytesPerPacket": 6588.0490666666665,
+                "apiPositiveGcKb": 543734,
+                "cyclePositiveGcKb": 772037,
+                "cycleNetGcKb": 432,
+                "apiNetGcKb": -255603,
+                "netGcKb": 432,
+                "positiveGcKb": 772037,
+                "apiPositiveGcBytesPerPacket": 4639.863466666667,
+                "cycleSamples": 600
+            },
+            "Duration": 10.01567954166967,
+            "Recieve": 120000
+        },
+        "blinkblox": {
+            "DrainDuration": 6.233691916662792,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                33290.282986223465,
+                30045.38047323862,
+                35364.568250655866,
+                35745.31436426332,
+                36120.31441746076,
+                36120.31441746076
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                33290.28125,
+                30045.37890625,
+                35364.56640625,
+                35745.3125,
+                36120.3125,
+                36120.3125
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 40200,
+                "rawBytesPerCommit": 6465.671641791045,
+                "bytesPerPacket": 2166,
+                "rawBytes": 259920000,
+                "rawBytesPerPacket": 2166
+            },
+            "DebugStats": {
+                "clientRawBytes": 259920000,
+                "clientSendCalls": 40200
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 2131.2426666666665,
+                "positiveGcBytesPerPacket": 2131.2426666666665,
+                "apiPositiveGcKb": 1406,
+                "cyclePositiveGcKb": 249755,
+                "cycleNetGcKb": -1194,
+                "apiNetGcKb": 1406,
+                "netGcKb": -1194,
+                "positiveGcKb": 249755,
+                "apiPositiveGcBytesPerPacket": 11.997866666666667,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015411416665302,
+            "Recieve": 120000
+        },
+        "blink": {
+            "DrainDuration": 6.065558958332986,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                101.019010090329,
+                92.60171991744642,
+                101.41653971311257,
+                101.60465007448579,
+                101.60465007448579,
+                101.60465007448579
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                101.01900482177734,
+                92.60171508789062,
+                101.41653442382812,
+                101.60464477539062,
+                101.60464477539062,
+                101.60464477539062
+            ],
+            "WireShape": {
+                "byteSource": "measured-buffer",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 453400,
+                "bytesPerPacket": 2267,
+                "rawBytes": 272040000,
+                "rawBytesPerPacket": 2267
+            },
+            "DebugStats": {
+                "clientRawBytes": 272040000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 8170.333866666667,
+                "positiveGcBytesPerPacket": 8170.333866666667,
+                "apiPositiveGcKb": 832103,
+                "cyclePositiveGcKb": 957461,
+                "cycleNetGcKb": 8168,
+                "apiNetGcKb": 755516,
+                "netGcKb": 8168,
+                "positiveGcKb": 957461,
+                "apiPositiveGcBytesPerPacket": 7100.612266666667,
+                "cycleSamples": 600
+            },
+            "Duration": 10.01613708333025,
+            "Recieve": 120000
+        },
+        "virtualnet": {
+            "DrainDuration": 5.848856666671054,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                96.14873243153909,
+                90.23279279194412,
+                97.02718096368187,
+                97.12244697967267,
+                97.12244697967267,
+                97.12244697967267
+            ],
+            "Framerate": [
+                60,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                96.14872741699219,
+                90.2327880859375,
+                96.9153823852539,
+                97.02717590332031,
+                97.02717590332031,
+                97.02717590332031
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 1,
+                "rawBytesPerCommit": 259680000,
+                "bytesPerPacket": 2164,
+                "rawBytes": 259680000,
+                "rawBytesPerPacket": 2164
+            },
+            "DebugStats": {
+                "clientRawBytes": 259680000,
+                "clientSendCalls": 1
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 27.400533333333332,
+                "positiveGcBytesPerPacket": 27.400533333333332,
+                "apiPositiveGcKb": 1017,
+                "cyclePositiveGcKb": 3211,
+                "cycleNetGcKb": 3211,
+                "apiNetGcKb": 1017,
+                "netGcKb": 3211,
+                "positiveGcKb": 3211,
+                "apiPositiveGcBytesPerPacket": 8.6784,
+                "cycleSamples": 600
+            },
+            "Duration": 10.015736041663331,
+            "Recieve": 120000
+        },
+        "lync": {
+            "DrainDuration": 6.05146441666875,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                96.09989667459757,
+                89.16709602005511,
+                96.78277329712643,
+                96.9229557995547,
+                97.01469927357778,
+                97.01469927357778
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                96.09989166259766,
+                89.1670913696289,
+                96.78276824951172,
+                96.9229507446289,
+                97.01469421386719,
+                97.01469421386719
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 433000,
+                "bytesPerPacket": 2165,
+                "rawBytes": 259800000,
+                "rawBytesPerPacket": 2165
+            },
+            "DebugStats": {
+                "clientRawBytes": 259800000,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 4082.133333333333,
+                "positiveGcBytesPerPacket": 4082.133333333333,
+                "apiPositiveGcKb": 240142,
+                "cyclePositiveGcKb": 478375,
+                "cycleNetGcKb": 12455,
+                "apiNetGcKb": -227293,
+                "netGcKb": 12455,
+                "positiveGcKb": 478375,
+                "apiPositiveGcBytesPerPacket": 2049.2117333333335,
+                "cycleSamples": 600
+            },
+            "Duration": 10.014648541669885,
+            "Recieve": 120000
+        },
+        "relay": {
+            "Framerate": [],
+            "Bandwidth": [],
+            "SkipReason": "Relay arrays cap at 64 elements, payload holds 100",
+            "DrainDuration": 0,
+            "Status": "skipped",
+            "Sent": 0,
+            "Recieve": 0,
+            "NormalizedBandwidth": []
+        },
+        "roblox": {
+            "DrainDuration": 6.63415562499722,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                130247.7036075471,
+                117122.56079591723,
+                184826.71276446374,
+                203744.24500108988,
+                203744.24500108988,
+                203744.24500108988
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                129707.25,
+                117122.5546875,
+                184826.703125,
+                203744.234375,
+                203744.234375,
+                203744.234375
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "bytesPerPacket": 2266,
+                "estimatedBytesPerPacket": 2266
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 11.690666666666667,
+                "positiveGcBytesPerPacket": 11.690666666666667,
+                "apiPositiveGcKb": 0,
+                "cyclePositiveGcKb": 1370,
+                "cycleNetGcKb": -3301,
+                "apiNetGcKb": 0,
+                "netGcKb": -3301,
+                "positiveGcKb": 1370,
+                "apiPositiveGcBytesPerPacket": 0,
+                "cycleSamples": 600
+            },
+            "Duration": 9.998174666667182,
+            "Recieve": 120000
+        },
+        "satset": {
+            "DrainDuration": 3.4999824999977136,
+            "PayloadVariant": "static",
+            "ServerDebugStats": {
+                "deltaTransposed": 0,
+                "unreliableCommits": 0,
+                "receiveDecodeGcKb": 0,
+                "groupedRuns": 0,
+                "exactBufferPoolRejectedBySizeCap": 0,
+                "reliableCommits": 0,
+                "deltaSkipped": 1,
+                "listenerCallGcSamples": 120000,
+                "packetDecodeGcSamples": 120000,
+                "exactBufferPoolRejectedBySizeClassCap": 0,
+                "deltaEncoded": 0,
+                "exactBufferPoolHits": 0,
+                "adapterGcSamples": 0,
+                "sendGcSamples": 0,
+                "deltaTransposedBytes": 0,
+                "listenerDispatchGcKb": 0,
+                "exactBufferPoolBytes": 0,
+                "adapterGcKb": 0,
+                "exactBufferPoolSizeClasses": 0,
+                "deltaXorChosen": 0,
+                "reliableCommitBytes": 0,
+                "commitGcKb": 0,
+                "receiveDecodeGcSamples": 120600,
+                "commitGcSamples": 0,
+                "listenerCallGcKb": 2,
+                "streamGrowths": 0,
+                "streamGrowthBytes": 0,
+                "listenerDispatchGcSamples": 0,
+                "packetDecodeGcKb": -60671,
+                "exactBufferPoolMisses": 0,
+                "groupedPackets": 0,
+                "ungroupedPackets": 0,
+                "groupedDecodeBytes": 271920000,
+                "deltaDecoded": 599,
+                "groupedHeaderBytesSaved": 0,
+                "exactBufferPoolRejectedByTotalByteCap": 0,
+                "exactBufferPoolRejectedByPerSizeCap": 0,
+                "deltaZeroBytes": 0,
+                "deltaStoredBytes": 271923000,
+                "deltaRawChosen": 0,
+                "sendGcKb": 0,
+                "unreliableCommitBytes": 0,
+                "deltaInputBytes": 0,
+                "exactBufferPoolAcceptedReleases": 0
+            },
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                3.4009370193374,
+                3.3484613257589046,
+                3.573013968848411,
+                3.621716688215848,
+                3.6318850027262695,
+                3.6318850027262695
+            ],
+            "Framerate": [
+                60,
+                60,
+                60,
+                60,
+                60,
+                60
+            ],
+            "Bandwidth": [
+                3.4009368419647217,
+                3.348461151123047,
+                3.5730137825012207,
+                3.6217164993286133,
+                3.631884813308716,
+                3.631884813308716
+            ],
+            "WireShape": {
+                "reliableCommitBytes": 271923000,
+                "deltaZeroBytes": 271468597,
+                "groupedRuns": 600,
+                "reliableCommits": 600,
+                "bytesPerPacket": 2266.025,
+                "rawBytes": 271923000,
+                "rawBytesPerPacket": 2266.025,
+                "byteSource": "measured-buffer",
+                "deltaRawChosen": 0,
+                "deltaTransposedBytes": 0,
+                "rawBytesPerCommit": 453205,
+                "groupedHeaderBytesSaved": 358200,
+                "groupedHeaderBytesSavedPerCommit": 597,
+                "deltaTransposed": 0,
+                "deltaXorChosen": 599,
+                "deltaZeroRatio": 0.9983289276743784,
+                "groupedPackets": 120000,
+                "deltaInputBytes": 271923000,
+                "bytesPerCommit": 453205
+            },
+            "DebugStats": {
+                "exactBufferPoolAcceptedReleases": 600,
+                "unreliableCommits": 0,
+                "receiveDecodeGcKb": 0,
+                "groupedRuns": 600,
+                "exactBufferPoolRejectedBySizeCap": 0,
+                "reliableCommits": 600,
+                "deltaSkipped": 1,
+                "listenerCallGcSamples": 0,
+                "packetDecodeGcSamples": 0,
+                "exactBufferPoolRejectedBySizeClassCap": 0,
+                "streamGrowths": 2,
+                "exactBufferPoolHits": 599,
+                "adapterGcSamples": 120000,
+                "sendGcSamples": 240002,
+                "deltaTransposedBytes": 0,
+                "listenerDispatchGcKb": 0,
+                "exactBufferPoolBytes": 604820,
+                "adapterGcKb": 0,
+                "exactBufferPoolSizeClasses": 4,
+                "deltaXorChosen": 599,
+                "reliableCommitBytes": 271923000,
+                "commitGcKb": 443,
+                "receiveDecodeGcSamples": 0,
+                "commitGcSamples": 600,
+                "packetDecodeGcKb": 0,
+                "deltaTransposed": 0,
+                "streamGrowthBytes": 786432,
+                "deltaRawChosen": 0,
+                "groupedPackets": 120000,
+                "exactBufferPoolMisses": 1,
+                "deltaZeroBytes": 271468597,
+                "listenerDispatchGcSamples": 0,
+                "deltaEncoded": 599,
+                "deltaDecoded": 0,
+                "groupedHeaderBytesSaved": 358200,
+                "groupedDecodeBytes": 0,
+                "exactBufferPoolRejectedByPerSizeCap": 0,
+                "ungroupedPackets": 0,
+                "deltaStoredBytes": 271923000,
+                "exactBufferPoolRejectedByTotalByteCap": 0,
+                "sendGcKb": 769,
+                "unreliableCommitBytes": 0,
+                "deltaInputBytes": 271923000,
+                "listenerCallGcKb": 0
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 33.91146666666667,
+                "positiveGcBytesPerPacket": 33.91146666666667,
+                "apiPositiveGcKb": 769,
+                "cyclePositiveGcKb": 3974,
+                "cycleNetGcKb": 3974,
+                "apiNetGcKb": 769,
+                "netGcKb": 3974,
+                "positiveGcKb": 3974,
+                "apiPositiveGcBytesPerPacket": 6.562133333333334,
+                "cycleSamples": 600
+            },
+            "Duration": 9.999951999998302,
+            "Recieve": 120000
+        },
+        "quicknet": {
+            "DrainDuration": 5.90074466666556,
+            "PayloadVariant": "static",
+            "Sent": 120000,
+            "Frames": 600,
+            "NormalizedBandwidth": [
+                96.81068316916628,
+                90.80636307332298,
+                97.2628682318333,
+                97.27827198019526,
+                97.27827198019526,
+                97.27827198019526
+            ],
+            "Framerate": [
+                61,
+                60,
+                61,
+                61,
+                61,
+                61
+            ],
+            "Bandwidth": [
+                96.77591705322266,
+                90.80635833740234,
+                97.26286315917969,
+                97.27826690673828,
+                97.27826690673828,
+                97.27826690673828
+            ],
+            "WireShape": {
+                "byteSource": "schema-estimate",
+                "sendCalls": 600,
+                "rawBytesPerCommit": 453402,
+                "bytesPerPacket": 2267.01,
+                "rawBytes": 272041200,
+                "rawBytesPerPacket": 2267.01
+            },
+            "DebugStats": {
+                "clientRawBytes": 272041200,
+                "clientSendCalls": 600
+            },
+            "EventsPerFrame": 200,
+            "GcShape": {
+                "apiSamples": 600,
+                "scope": "client-api-call-and-frame-cycle",
+                "samples": 600,
+                "cyclePositiveGcBytesPerPacket": 5770.171733333334,
+                "positiveGcBytesPerPacket": 5770.171733333334,
+                "apiPositiveGcKb": 674112,
+                "cyclePositiveGcKb": 676192,
+                "cycleNetGcKb": -1948,
+                "apiNetGcKb": -4208,
+                "netGcKb": -1948,
+                "positiveGcKb": 676192,
+                "apiPositiveGcBytesPerPacket": 5752.4224,
+                "cycleSamples": 600
+            },
+            "Duration": 10.014480791665846,
+            "Recieve": 120000
+        }
+    }
+}

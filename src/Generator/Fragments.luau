@@ -166,12 +166,20 @@ local function InboundGuard(Options: Grammar.Options): { string }
 	local Rate = Options.InboundBytesPerSecond or (MaxPacketSize * Grammar.DEFAULTS.InboundRatePackets)
 	local Burst = Options.InboundBurst or math.max(Rate, MaxPacketSize)
 	local Floor = Grammar.DEFAULTS.InboundFloor
-
-	return {
-		'if typeof(Buffer) ~= "buffer" or type(Instances) ~= "table" then\n',
+	local AllowMissingInstances = Options.ReliableDelta ~= nil and Options.ReliableDelta ~= "Off"
+	local Guard = {
+		if AllowMissingInstances
+			then 'if typeof(Buffer) ~= "buffer" or (type(Instances) ~= "table" and Instances ~= nil) then\n'
+			else 'if typeof(Buffer) ~= "buffer" or type(Instances) ~= "table" then\n',
 		'\tReportDrop(Player, "Malformed", 0)\n',
 		"\treturn\n",
 		"end\n",
+	}
+	if AllowMissingInstances then
+		table.insert(Guard, "if Instances == nil then\n\tInstances = {}\nend\n")
+	end
+
+	local Rest = {
 		`if buffer.len(Buffer) > {MaxPacketSize} then\n`,
 		'\tReportDrop(Player, "Oversized", buffer.len(Buffer))\n',
 		"\treturn\n",
@@ -184,6 +192,10 @@ local function InboundGuard(Options: Grammar.Options): { string }
 		"\treturn\n",
 		"end\n",
 	}
+	for _, Line in Rest do
+		table.insert(Guard, Line)
+	end
+	return Guard
 end
 
 --> CFrame<quat>. Spliced in only when a schema uses it; see `Prefabs.Required`.

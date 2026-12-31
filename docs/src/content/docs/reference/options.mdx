@@ -47,6 +47,7 @@ page explains each one in full.
 | [`TrafficStats`](/BlinkBlox/language/options/#trafficstats) | boolean | `false` | Count bytes, events and packets sent and received, per event and per channel, behind `GetTrafficStats()` and `ResetTrafficStats()`. Emits nothing when off. |
 | [`PackedBooleanReader`](/BlinkBlox/language/options/#packedbooleanreader) | `"Auto"`, `"Bits"` or `"Rows"` | `"Auto"` | How a received `boolean[]` is unpacked: testing each bit, copying rows of eight, or whichever the module measured faster as it loaded. |
 | [`BatchUnreliable`](/BlinkBlox/language/options/#batchunreliable) | boolean | `true` | Gather a frame's unreliable events into as few packets as `MaxUnreliableSize` allows, sent at the flush. |
+| [`ReliableDelta`](/BlinkBlox/language/options/#reliabledelta) | `"Off"`, `"Auto"`, `"Xor"` or `"Transpose"` | `"Off"` | Compress each reliable client batch against that client's previous batch, optionally transposing the payload matrix. Changes the wire and the schema signature. |
 | [`VectorPacking`](/BlinkBlox/language/options/#vectorpacking) | `Auto`, `Off` or `On` | `Auto` | Pack three consecutive plain `f32` struct fields into one buffer call where the engine supports it. |
 | `UseColon` | boolean | none | Deprecated and ignored; warns `W3017`. Delete it. |
 
@@ -67,8 +68,7 @@ casing or reader. An option after the first declaration is `E3016`; one set twic
 
 ## What the options do not change
 
-None of these options changes the bytes on the wire, so none of them is part of the
-[schema signature](/BlinkBlox/reference/wire-compatibility/). A server and a client built from the
-same declarations with different options still talk to each other. `RemoteScope` is the exception in
-practice: it changes the remotes' names, so a client with a different scope never finds the server's
-remotes at all.
+The options that change bytes on the wire are [`ReliableDelta`](/BlinkBlox/language/options/#reliabledelta),
+which is part of the signature, and `RemoteScope` in practice: it changes the remotes' names, so a
+client with a different scope never finds the server's remotes at all. Every other option leaves
+the bytes, and the signature, alone.

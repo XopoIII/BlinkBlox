@@ -80,6 +80,7 @@ require("./DocBridges")
 require("./DocGenerated")
 require("./StateSpec")
 require("./StateInbound")
+require("./ReliableDelta")
 
 --> LAST, and deliberately so: the CLI specs delete ../Network to prove the compiler recreates a
 --> missing output directory, and then recompile only Test.blink. Everything generated from the other

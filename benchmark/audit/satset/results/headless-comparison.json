@@ -1,0 +1,168 @@
+{
+  "rows": [
+    {
+      "variant": "moving",
+      "bench": "Vectors",
+      "satset_studio_kbps": 1294.8883,
+      "blinkblox_published_studio_kbps": 20704.0909,
+      "blinkblox_fixed_headless_kbps": 3013.195,
+      "blinkblox_delta_headless_kbps": 1259.973,
+      "delta_vs_satset": 0.973,
+      "cpu_ms_fixed": 10.7605,
+      "cpu_ms_delta": 11.1837,
+      "commits": 600,
+      "calls_per_frame": 1.0
+    },
+    {
+      "variant": "moving",
+      "bench": "Booleans",
+      "satset_studio_kbps": 14.8411,
+      "blinkblox_published_studio_kbps": 724.3041,
+      "blinkblox_fixed_headless_kbps": 201.32,
+      "blinkblox_delta_headless_kbps": 10.178,
+      "delta_vs_satset": 0.6858,
+      "cpu_ms_fixed": 1.8916,
+      "cpu_ms_delta": 2.0753,
+      "commits": 600,
+      "calls_per_frame": 1.0
+    },
+    {
+      "variant": "moving",
+      "bench": "Mixed",
+      "satset_studio_kbps": 47.5738,
+      "blinkblox_published_studio_kbps": 257.7258,
+      "blinkblox_fixed_headless_kbps": 127.889,
+      "blinkblox_delta_headless_kbps": 43.999,
+      "delta_vs_satset": 0.9249,
+      "cpu_ms_fixed": 0.2402,
+      "cpu_ms_delta": 0.2615,
+      "commits": 600,
+      "calls_per_frame": 1.0
+    },
+    {
+      "variant": "moving",
+      "bench": "Entities",
+      "satset_studio_kbps": 399.1628,
+      "blinkblox_published_studio_kbps": 10269.6753,
+      "blinkblox_fixed_headless_kbps": 7043.848,
+      "blinkblox_delta_headless_kbps": 275.884,
+      "delta_vs_satset": 0.6912,
+      "cpu_ms_fixed": 3.3166,
+      "cpu_ms_delta": 4.463,
+      "commits": 600,
+      "calls_per_frame": 1.0
+    },
+    {
+      "variant": "moving",
+      "bench": "SingleValue",
+      "satset_studio_kbps": 5.9325,
+      "blinkblox_published_studio_kbps": 23.9043,
+      "blinkblox_fixed_headless_kbps": 12.422,
+      "blinkblox_delta_headless_kbps": 4.527,
+      "delta_vs_satset": 0.7631,
+      "cpu_ms_fixed": 0.0317,
+      "cpu_ms_delta": 0.0323,
+      "commits": 600,
+      "calls_per_frame": 1.0
+    },
+    {
+      "variant": "moving",
+      "bench": "Strings",
+      "satset_studio_kbps": 1365.8604,
+      "blinkblox_published_studio_kbps": 45910.6782,
+      "blinkblox_fixed_headless_kbps": 1356.115,
+      "blinkblox_delta_headless_kbps": 126.775,
+      "delta_vs_satset": 0.0928,
+      "cpu_ms_fixed": 2.1096,
+      "cpu_ms_delta": 4.8461,
+      "commits": 600,
+      "calls_per_frame": 1.0
+    },
+    {
+      "variant": "static",
+      "bench": "Vectors",
+      "satset_studio_kbps": 2.7289,
+      "blinkblox_published_studio_kbps": 3844.9665,
+      "blinkblox_fixed_headless_kbps": 36.738,
+      "blinkblox_delta_headless_kbps": 1.465,
+      "delta_vs_satset": 0.5368,
+      "cpu_ms_fixed": 7.7674,
+      "cpu_ms_delta": 8.2489,
+      "commits": 600,
+      "calls_per_frame": 1.0
+    },
+    {
+      "variant": "static",
+      "bench": "Booleans",
+      "satset_studio_kbps": 2.5305,
+      "blinkblox_published_studio_kbps": 39.7249,
+      "blinkblox_fixed_headless_kbps": 8.789,
+      "blinkblox_delta_headless_kbps": 1.113,
+      "delta_vs_satset": 0.4398,
+      "cpu_ms_fixed": 1.3718,
+      "cpu_ms_delta": 1.401,
+      "commits": 600,
+      "calls_per_frame": 1.0
+    },
+    {
+      "variant": "static",
+      "bench": "Mixed",
+      "satset_studio_kbps": 2.5596,
+      "blinkblox_published_studio_kbps": 18.8461,
+      "blinkblox_fixed_headless_kbps": 2.988,
+      "blinkblox_delta_headless_kbps": 1.289,
+      "delta_vs_satset": 0.5036,
+      "cpu_ms_fixed": 0.2217,
+      "cpu_ms_delta": 0.2352,
+      "commits": 600,
+      "calls_per_frame": 1.0
+    },
+    {
+      "variant": "static",
+      "bench": "Entities",
+      "satset_studio_kbps": 2.7969,
+      "blinkblox_published_studio_kbps": 690.9334,
+      "blinkblox_fixed_headless_kbps": 36.738,
+      "blinkblox_delta_headless_kbps": 1.465,
+      "delta_vs_satset": 0.5238,
+      "cpu_ms_fixed": 0.8865,
+      "cpu_ms_delta": 1.1851,
+      "commits": 600,
+      "calls_per_frame": 1.0
+    },
+    {
+      "variant": "static",
+      "bench": "SingleValue",
+      "satset_studio_kbps": 2.4132,
+      "blinkblox_published_studio_kbps": 8.3533,
+      "blinkblox_fixed_headless_kbps": 1.172,
+      "blinkblox_delta_headless_kbps": 1.055,
+      "delta_vs_satset": 0.4372,
+      "cpu_ms_fixed": 0.0318,
+      "cpu_ms_delta": 0.0321,
+      "commits": 600,
+      "calls_per_frame": 1.0
+    },
+    {
+      "variant": "static",
+      "bench": "Strings",
+      "satset_studio_kbps": 3.4009,
+      "blinkblox_published_studio_kbps": 33290.283,
+      "blinkblox_fixed_headless_kbps": 93.281,
+      "blinkblox_delta_headless_kbps": 1.992,
+      "delta_vs_satset": 0.5857,
+      "cpu_ms_fixed": 1.6213,
+      "cpu_ms_delta": 2.2602,
+      "commits": 600,
+      "calls_per_frame": 1.0
+    }
+  ],
+  "summary": {
+    "moving": {
+      "geomean_delta_vs_satset": 0.5581
+    },
+    "static": {
+      "geomean_delta_vs_satset": 0.5017
+    }
+  }
+}

@@ -1,0 +1,76 @@
+-- Satset benchmark schema with BlinkBlox's batch limits raised and vectors matched
+-- to Satset's f16 precision. Payloads and events are otherwise identical to the
+-- published Satset v0.7.0 benchmark schema.
+option ServerOutput = "./Server.luau"
+option ClientOutput = "./Client.luau"
+option TypesOutput = "./Types.luau"
+option MaxPacketSize = 2097152
+option MaxEventsPerPacket = 2048
+option InboundBytesPerSecond = 1073741824
+option InboundBurst = 1073741824
+option ReliableDelta = "Auto"
+option BatchUnreliable = true
+option RemoteScope = "BLINKBLOX"
+
+struct Entity {
+	id: u8,
+	x: u8,
+	y: u8,
+	z: u8,
+	orientation: u8,
+	animation: u8
+}
+
+struct MixedStruct {
+	id: u8,
+	health: u8,
+	position: vector<f16>,
+	velocity: vector<f16>,
+	name: string(0..32),
+	isRunning: boolean,
+	animation: u8,
+	team: u8
+}
+
+event Booleans {
+	From: Client,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: boolean[1000]
+}
+
+event Entities {
+	From: Client,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: Entity[100]
+}
+
+event Vectors {
+	From: Client,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: vector<f16>[100]
+}
+
+event Strings {
+	From: Client,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: string(0..32)[100]
+}
+
+event Mixed {
+	From: Client,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: MixedStruct
+}
+
+event SingleValue {
+	From: Client,
+	Type: Reliable,
+	Call: SingleSync,
+	Data: u8
+}
+

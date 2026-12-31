@@ -102,6 +102,10 @@ export type State = {
 	--- event rather than one holding the loop (Packets.CloseDecode).
 	Channels: { [string]: { Count: number, Branches: { Branch }, Called: boolean } },
 
+	--- Reliable client event index to compression profile (0 general, 1 text, 2 bit-packed
+	--- booleans), filled while events are generated for `option ReliableDelta`.
+	ReliableProfiles: { [number]: number },
+
 	--- What a decode branch writes to leave its event and go on with the packet's next one. The
 	--- channel's decoder turns it into `return` or `continue` when it is closed, as its shape needs.
 	NEXT_EVENT: string,
@@ -122,6 +126,7 @@ local State: State = {
 	Return = Builder.new(),
 	Streams = Builder.new(),
 	States = Builder.new(),
+	ReliableProfiles = {},
 	StateCount = 0,
 	UsesStates = false,
 	StateReliableIndex = nil,
@@ -163,6 +168,7 @@ function State.Reset()
 	State.Return = Builder.new()
 	State.Streams = Builder.new()
 	State.States = Builder.new()
+	State.ReliableProfiles = {}
 	State.StateCount = 0
 	State.UsesStates = false
 	State.StateReliableIndex = nil

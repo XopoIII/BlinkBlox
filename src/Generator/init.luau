@@ -20,6 +20,7 @@ local Outbound = require("@self/Outbound")
 local Packets = require("@self/Packets")
 local Prefabs = require("@self/Prefabs")
 local Rates = require("@self/Rates")
+local ReliableDelta = require("@self/ReliableDelta")
 local Returns = require("@self/Returns")
 local Serde = require("@self/Serde")
 local StateChannels = require("@self/StateChannels")
@@ -300,6 +301,7 @@ function Generator.Generate(FileContext: Context, AbstractSyntaxTree: Parser.Bod
 		State.Noop.DumpLines(),
 		string.split(Outbound.Flush(Traffic.Template(Source[2])), "\r"),
 		Batches.Body(),
+		ReliableDelta.ServerRuntimeFor(State.Context, State.Options),
 		Stamps.Runtime(),
 		(
 			if State.UsesStreams

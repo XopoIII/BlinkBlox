@@ -45,6 +45,7 @@ A few rules hold for all of them:
 | `ClientFlushRate` | sends a second | `60` | [Runtime behaviour](#clientflushrate) |
 | `ClientPollingLimit` | events | unbounded | [Runtime behaviour](#clientpollinglimit) |
 | `BatchUnreliable` | boolean | `true` | [Runtime behaviour](#batchunreliable) |
+| `ReliableDelta` | `"Off"`, `"Auto"`, `"Xor"`, `"Transpose"` | `"Off"` | [Runtime behaviour](#reliabledelta) |
 | `UsePolling` | boolean | `false` | [Runtime behaviour](#usepolling) |
 | `Predict` | boolean | `false` | [Runtime behaviour](#predict) |
 | `PackedBooleanReader` | `"Auto"`, `"Bits"`, `"Rows"` | `"Auto"` | [Runtime behaviour](#packedbooleanreader) |
@@ -400,6 +401,42 @@ to one player does.
 ```blink
 option BatchUnreliable = false
 ```
+
+### `ReliableDelta`
+Default: `"Off"`
+Values: `"Off"`, `"Auto"`, `"Xor"`, `"Transpose"`
+
+Compresses a client's reliable batch against the previous reliable batch from that client. With the
+option enabled, every reliable client packet starts with a one-byte mode:
+
+- `0` -- raw batch, unchanged;
+- `1` -- byte-wise XOR with the previous same-size batch;
+- `2` -- XOR with the previous same-size batch, with the payload matrix transposed so equal byte
+  positions of repeated events line up;
+- `3` -- byte-wise subtraction with the previous same-size batch, transposed the same way. For smooth
+  numeric fields this leaves smaller and more zero bytes than XOR; the server adds the previous bytes
+  back.
+
+The server reconstructs the raw batch before decoding it and stores one previous buffer per player.
+A packet whose size differs from the previous one, or a first packet, travels raw. Only
+client-to-server reliable packets are affected; server broadcasts, unreliable sends, and the
+packet's own run header are not.
+
+`"Auto"` picks per packet. Text events stay raw unless nearly every byte of a sampled prefix is
+unchanged, or their adjacent rows are near duplicates (a repeated fixed-width template), in which
+case they use XOR or the transposed subtract. Bit-packed boolean arrays and other events use plain
+XOR for short runs, the transposed XOR when fixed-width bit-packed runs are at least 16 events and
+512 payload bytes, and the transposed subtract for general fixed-width runs. `"Xor"` forces plain
+XOR for every same-size packet; `"Transpose"` forces the transposed XOR for any eligible run. The option changes the wire bytes and is part of the
+[schema signature](/BlinkBlox/reference/wire-compatibility/), so rebuild both sides together.
+
+```blink
+option ReliableDelta = "Auto"
+```
+
+The transposed path copies the batch once more on each side; it is meant for large frames of
+repeated fixed-shape events, not for tiny sends. The default stays `"Off"` so existing schemas and
+their bytes are unchanged.
 
 ### `UsePolling`
 Default: `false`

@@ -5,10 +5,28 @@ description: Highlights of each BlinkBlox release -- 1.6's inlined writes and ba
 
 import { Aside } from '@astrojs/starlight/components';
 
-The current release is 1.10.3. This page keeps highlights from recent releases and an archive of
+The current release is 1.11.0. This page keeps highlights from recent releases and an archive of
 older ones for reference. Entries before 1.0 describe earlier versions of the fork; for what the
 compiler does now, read the language and reference pages. Every release is in the
 [Changelog](/BlinkBlox/changelog/).
+
+## 1.11.0
+
+A bandwidth release that adds opt-in compression for reliable client batches. Schemas without the
+new option compile to the same bytes and signature as 1.10.3.
+
+- **`option ReliableDelta`.** Reliable client batches can travel as XOR, transposed XOR or
+  transposed byte subtraction against that client's previous same-size batch. `"Off"` remains the
+  default. `"Auto"` leaves text raw unless static or a repeated template, uses transposed XOR for
+  bit-packed booleans and transposed subtraction for general fixed-width runs, and omits an empty
+  `Instances` table from the remote call. A non-`"Off"` value is part of the schema signature.
+- **Corrected Satset benchmark audit.** The published Satset Studio capture measured BlinkBlox with
+  default 8,192-byte / 64-event packet limits, f32 vectors and no batch delta, while Satset ran with
+  its batching and delta active. With matching packet limits, `vector<f16>`, fixed-length arrays and
+  `ReliableDelta = "Auto"`, the three-run Studio capture measures a 0.400x moving bandwidth
+  geometric mean against Satset (2.5x less traffic) and a 0.993x static mean at Roblox's framing
+  floor. The full evidence and a measurement checklist are in
+  [How the Satset benchmark measures](/BlinkBlox/guides/benchmark-methodology/).
 
 ## 1.10.3
 

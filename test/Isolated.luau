@@ -75,8 +75,8 @@ local function Remote(
 		IsA = function(_self, Queried: string)
 			return Queried == ClassName
 		end,
-		FireServer = function(_self, Buffer: buffer, Instances: { any })
-			table.insert(Sent, Copy(Buffer, Instances))
+		FireServer = function(_self, Buffer: buffer, Instances: { any }?)
+			table.insert(Sent, Copy(Buffer, Instances or {}))
 		end,
 		FireClient = function(_self, Player: any, Buffer: buffer, Instances: { any })
 			table.insert(Delivered, Copy(Buffer, Instances))
